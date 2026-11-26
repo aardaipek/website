@@ -43,7 +43,7 @@ const sources: ProjectSource[] = [
       en: 'My independent product studio — one engineer and a team of AI agents, shipping AI-powered apps for iPhone, Mac and the web.',
       tr: 'Bağımsız ürün stüdyom — bir mühendis ve bir AI ajan ekibi; iPhone, Mac ve web için AI destekli uygulamalar.',
     },
-    links: [{ kind: 'website', href: 'https://hiroo-studio.vercel.app' }],
+    links: [{ kind: 'website', href: 'https://hiroostudio.app' }],
     stack: ['Claude Code', 'Codex', 'MCP', 'AI Gateway', 'Next.js', 'SwiftUI'],
     detail: {
       intro: [
@@ -91,7 +91,7 @@ const sources: ProjectSource[] = [
       tr: 'iPhone için AI destekli Chat Wrapped: bir WhatsApp sohbetini paylaşılabilir bir fişe çeviriyor.',
     },
     links: [
-      { kind: 'website', href: 'https://hiroo-studio.vercel.app/en/apps/receipts' },
+      { kind: 'website', href: 'https://hiroostudio.app/en/apps/receipts' },
       { kind: 'appStore', href: 'https://apps.apple.com/app/id6816905001' },
     ],
     stack: ['SwiftUI', 'RevenueCat', 'TypeScript', 'Vercel', 'AI Gateway', 'Claude'],
@@ -140,7 +140,7 @@ const sources: ProjectSource[] = [
       en: 'Run an Etsy shop from Claude: listings, orders and AI-filled drafts over MCP.',
       tr: 'Etsy mağazasını Claude’dan yönet: MCP üzerinden ilanlar, siparişler ve AI ile doldurulan taslaklar.',
     },
-    links: [{ kind: 'website', href: 'https://hiroo-studio.vercel.app/shopthread/' }],
+    links: [{ kind: 'website', href: 'https://hiroostudio.app/shopthread/' }],
     stack: ['MCP', 'TypeScript', 'Node.js', 'React', 'Vite', 'PostgreSQL', 'Drizzle', 'Railway', 'Vercel'],
     detail: {
       intro: [

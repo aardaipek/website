@@ -65,7 +65,7 @@ function story(locale: Locale) {
         </p>
         <p>
           Mesaimin dışında bağımsız ürün stüdyom{' '}
-          <InlineLink href="https://hiroo-studio.vercel.app">Hiroo Studio</InlineLink>
+          <InlineLink href="https://hiroostudio.app">Hiroo Studio</InlineLink>
           ’yu yürütüyorum. Orada bir <Strong>agentic engineer</Strong> olarak
           çalışıyorum: ürün kararları, mimari ve son kontrol bende; kodun,
           testlerin ve dokümantasyonun büyük kısmını Claude Code ve Codex gibi
@@ -129,7 +129,7 @@ function story(locale: Locale) {
       </p>
       <p>
         Outside of work I run{' '}
-        <InlineLink href="https://hiroo-studio.vercel.app">Hiroo Studio</InlineLink>,
+        <InlineLink href="https://hiroostudio.app">Hiroo Studio</InlineLink>,
         my independent product studio. I work there as an{' '}
         <Strong>agentic engineer</Strong>: I own the product decisions, the
         architecture and the final review, while AI agents such as Claude Code
