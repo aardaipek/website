@@ -1,0 +1,10 @@
+@media (hover: hover) and (pointer: fine) {
+  .previewCaption {
+    opacity: 0;
+  }
+
+  .projectPreview:hover .previewCaption,
+  .projectPreview:focus-visible .previewCaption {
+    opacity: 1;
+  }
+}
