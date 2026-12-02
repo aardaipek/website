@@ -23,3 +23,6 @@ next-env.d.ts
 # Local agent skills (not part of the site)
 .claude/
 skills-lock.json
+
+# Impeccable per-machine consent
+.impeccable/config.local.json

@@ -121,8 +121,6 @@ const en = {
   },
   photos: {
     title: 'Photos',
-    // TBD: meta description, Arda writes it. Empty falls back to the site description.
-    description: '',
   },
   newsletter: {
     title: 'Bülten & Defter',
@@ -257,8 +255,6 @@ const tr: Dictionary = {
   },
   photos: {
     title: 'Fotoğraflar',
-    // TBD: meta açıklaması, Arda yazacak. Boşken sitenin genel açıklaması kullanılır.
-    description: '',
   },
   newsletter: {
     title: 'Bülten & Defter',
