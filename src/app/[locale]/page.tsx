@@ -50,7 +50,14 @@ export default async function Home({ params }: Props) {
   ]
 
   return (
-    <div>
+    <div className="relative">
+      {/* Newsletter on xl: in the empty right margin, level with the greeting; scrolls with the page */}
+      <NewsletterClipping
+        t={newsletter}
+        variant="margin"
+        className="hidden xl:block absolute top-0 left-full ml-12 2xl:ml-[88px]"
+      />
+
       {/* Intro — personality first */}
       <section className="mb-20">
         <h1 className="font-serif text-4xl mb-6">
@@ -209,7 +216,7 @@ export default async function Home({ params }: Props) {
         </section>
       ) : null}
 
-      {/* Newsletter — inline below xl; wide screens show the pinned corner clipping */}
+      {/* Newsletter — inline below xl; wide screens show it in the right margin beside the intro */}
       <NewsletterClipping t={newsletter} variant="inline" className="xl:hidden mb-20" />
 
       {/* Connect */}

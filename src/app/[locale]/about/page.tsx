@@ -9,6 +9,36 @@ import { pageMetadata } from '@/i18n/metadata'
 
 type Props = { params: Promise<{ locale: string }> }
 
+/** Cycling pair beside the bike paragraph: riding (3:4) and the bike (4:3), one shared row height. */
+function CyclingPhotos({ locale }: { locale: Locale }) {
+  const photos = [
+    { src: '/photos/bisiklet-surus.jpg', w: 1800, h: 2400, alt: { tr: 'Arda bisiklet sürerken', en: 'Arda riding his bike' } },
+    { src: '/photos/bisiklet.jpg', w: 2400, h: 1800, alt: { tr: 'Arda’nın yol bisikleti, deniz kenarında', en: 'Arda’s road bike by the sea' } },
+  ]
+  return (
+    <div className="flex gap-2 !my-8">
+      {photos.map((p) => {
+        const ratio = p.w / p.h
+        return (
+          <div
+            key={p.src}
+            style={{ flexGrow: ratio, flexBasis: 0, aspectRatio: `${ratio}` }}
+            className="relative overflow-hidden rounded-xl bg-stone-200 dark:bg-stone-800"
+          >
+            <Image
+              src={p.src}
+              alt={p.alt[locale]}
+              fill
+              sizes="(max-width: 672px) 60vw, 380px"
+              className="object-cover"
+            />
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
   if (!isLocale(locale)) return {}
@@ -95,6 +125,7 @@ function story(locale: Locale) {
           bir F1 yarışı izlerken ya da evin asıl patronu kedim Luna ile koltukta
           bulabilirsin.
         </p>
+        <CyclingPhotos locale={locale} />
         <p>
           Bu site bütün bunların bir araya geldiği yer. Öğrendiklerimi yazıyor,
           geliştirdiklerimi paylaşıyor ve unutmak istemediğim şeylerin kaydını
@@ -158,6 +189,7 @@ function story(locale: Locale) {
         around Istanbul, watching an F1 race, or on the couch with Luna (my
         cat, who runs the house).
       </p>
+      <CyclingPhotos locale={locale} />
       <p>
         This website is where all of these things come together. I write about
         what I learn, share what I build, and keep a record of things I

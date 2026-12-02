@@ -7,9 +7,9 @@ import { Analytics } from '@vercel/analytics/next'
 import { ThemeProvider } from '@/components/theme-provider'
 import { Nav } from '@/components/nav'
 import { Footer } from '@/components/footer'
-import { NewsletterClipping } from '@/components/newsletter-clipping'
 import { isLocale, localeTags, localizePath, locales } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
+import { photos } from '@/lib/photos'
 import '../globals.css'
 
 const instrumentSerif = Instrument_Serif({
@@ -71,11 +71,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function RootLayout({ children, params }: Props) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
-  const { nav, newsletter } = getDictionary(locale)
+  const { nav } = getDictionary(locale)
 
-  const links = (
-    ['writing', 'investing', 'projects', 'bookshelf', 'resources', 'about'] as const
-  ).map((key) => ({ href: localizePath(locale, `/${key}`), label: nav[key] }))
+  // Top menu keeps five pages so it fits the column; Bookshelf and Resources live in the footer.
+  // "Photos" appears only once the manifest has something in it.
+  const pages = [
+    'writing',
+    'investing',
+    'projects',
+    ...(photos.length > 0 ? (['photos'] as const) : []),
+    'about',
+  ] as const
+  const toLink = (key: (typeof pages)[number] | 'bookshelf' | 'resources') => ({
+    href: localizePath(locale, `/${key}`),
+    label: nav[key],
+  })
+  const links = pages.map(toLink)
+  const footerPages = (['bookshelf', 'resources'] as const).map(toLink)
 
   return (
     <html
@@ -97,13 +109,7 @@ export default async function RootLayout({ children, params }: Props) {
           <main className="flex-1 w-full max-w-2xl mx-auto px-6 py-12">
             {children}
           </main>
-          <Footer />
-          {/* Wide screens: the clipping is pinned in the empty right margin. Narrower screens get it inline on the home page. */}
-          <NewsletterClipping
-            t={newsletter}
-            variant="corner"
-            className="hidden xl:block"
-          />
+          <Footer pages={footerPages} />
         </ThemeProvider>
         <Analytics />
       </body>

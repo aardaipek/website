@@ -1,79 +1,109 @@
+import Image from 'next/image'
 import type { Dictionary } from '@/i18n/dictionaries'
 import { EditionCountdown } from '@/components/edition-countdown'
 
 /** Substack publication that owns the subscriber list. */
 const SUBSCRIBE_URL = 'https://bultenvedefter.substack.com/subscribe'
 
+/**
+ * The photograph that carries the card. A real frame from Arda's own archive;
+ * swap the file here when a newer one is chosen. 768x1024 portrait.
+ */
+const PHOTO = { src: '/arda.jpg', width: 768, height: 1024, position: 'object-[50%_38%]' }
+
 type Props = {
   t: Dictionary['newsletter']
-  /** `corner`: pinned to the right edge on wide screens. `inline`: sits in the page flow. */
-  variant: 'corner' | 'inline'
+  /**
+   * `margin`: sits in the empty right margin beside the home intro on xl screens and scrolls with the page.
+   * `inline`: in the page flow on narrower screens, small photo beside the title.
+   */
+  variant: 'margin' | 'inline'
   className?: string
 }
 
 /**
- * A newspaper clipping that collects emails for the Substack newsletter.
+ * Newsletter signup for Bülten & Defter, carried by a real photograph.
  * Plain GET form: Substack receives `?email=` prefilled and the reader confirms there,
  * so the list stays on Substack and the page needs no client JavaScript.
  */
 export function NewsletterClipping({ t, variant, className = '' }: Props) {
   const inputId = `newsletter-email-${variant}`
-  // Position lives here, not in `className`: Tailwind orders `.relative` after `.fixed`, so mixing them breaks the pin.
-  const placement =
-    variant === 'corner'
-      ? 'fixed right-8 top-28 w-64 z-10 rotate-[1.5deg] hover:rotate-0'
-      : 'relative sm:-rotate-[0.6deg]'
+  const titleId = `${inputId}-title`
+  const isMargin = variant === 'margin'
 
-  return (
-    <aside
-      aria-labelledby={`${inputId}-title`}
-      className={`bg-[#f6f1e6] text-stone-800 dark:bg-stone-900 dark:text-stone-200 border border-dashed border-stone-400/70 dark:border-stone-600 px-5 pt-5 pb-4 shadow-[0_1px_0_rgba(0,0,0,0.04),0_8px_24px_-12px_rgba(0,0,0,0.25)] transition-transform duration-300 motion-reduce:transition-none ${placement} ${className}`}
+  const photo = (
+    <figure
+      className={`m-0 overflow-hidden rounded-md bg-stone-200 dark:bg-stone-800 ${
+        isMargin ? 'h-80' : 'h-36 self-end'
+      }`}
     >
-      <span
-        aria-hidden="true"
-        className="absolute -top-3 left-4 bg-stone-50 dark:bg-stone-950 px-1 text-stone-400 dark:text-stone-500 text-sm leading-none"
-      >
-        &#x2702;
-      </span>
+      <Image
+        src={PHOTO.src}
+        alt=""
+        width={PHOTO.width}
+        height={PHOTO.height}
+        sizes={isMargin ? '256px' : '112px'}
+        className={`h-full w-full object-cover ${PHOTO.position}`}
+      />
+    </figure>
+  )
 
-      <h2
-        id={`${inputId}-title`}
-        className="font-serif text-[1.75rem] leading-none border-t-2 border-double border-stone-800 dark:border-stone-300 pt-3 text-stone-900 dark:text-stone-100"
+  const form = (
+    <form
+      action={SUBSCRIBE_URL}
+      method="get"
+      target="_blank"
+      className={isMargin ? 'mt-4 grid gap-2' : 'col-span-2 mt-4 flex gap-2'}
+    >
+      <label htmlFor={inputId} className="sr-only">
+        {t.emailLabel}
+      </label>
+      <input
+        id={inputId}
+        name="email"
+        type="email"
+        required
+        autoComplete="email"
+        inputMode="email"
+        placeholder={t.placeholder}
+        className="min-w-0 flex-1 rounded-md border border-stone-300 bg-white px-3 py-2.5 text-[15px] text-stone-900 placeholder:text-stone-500 focus-visible:border-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700/30 dark:border-stone-700 dark:bg-stone-950 dark:text-stone-100 dark:focus-visible:border-amber-500"
+      />
+      <button
+        type="submit"
+        className="rounded-md bg-stone-900 px-4 py-2.5 text-[15px] font-medium text-stone-50 transition-colors hover:bg-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 motion-reduce:transition-none dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-amber-500 dark:focus-visible:ring-offset-stone-950"
       >
+        {t.submit}
+      </button>
+    </form>
+  )
+
+  const text = (
+    <div className={isMargin ? 'mt-4' : 'self-end'}>
+      <h2 id={titleId} className="font-serif text-[1.75rem] leading-tight text-stone-900 dark:text-stone-100">
         {t.title}
       </h2>
-      <p className="text-[15px] leading-snug mt-3 text-stone-700 dark:text-stone-300 [text-wrap:pretty]">{t.body}</p>
+      <p className="mt-1.5 text-[15px] leading-relaxed text-stone-600 dark:text-stone-400">{t.body}</p>
       {t.countdown ? (
         <EditionCountdown
           template={t.countdown}
-          className="font-mono text-xs leading-relaxed mt-2 text-stone-600 dark:text-stone-400"
+          className="mt-1.5 text-[15px] leading-relaxed text-stone-600 dark:text-stone-400"
         />
       ) : null}
+    </div>
+  )
 
-      <form action={SUBSCRIBE_URL} method="get" target="_blank" className="mt-4">
-        <label htmlFor={inputId} className="sr-only">
-          {t.emailLabel}
-        </label>
-        <div className={variant === 'inline' ? 'flex flex-col sm:flex-row gap-2' : 'flex flex-col gap-2'}>
-          <input
-            id={inputId}
-            name="email"
-            type="email"
-            required
-            autoComplete="email"
-            placeholder={t.placeholder}
-            className="min-w-0 flex-1 bg-white/80 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 px-3 py-2 text-sm placeholder:text-stone-500 focus:outline-none focus:border-amber-700 dark:focus:border-amber-500"
-          />
-          <button
-            type="submit"
-            className="bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900 px-4 py-2 text-sm font-medium hover:bg-amber-700 dark:hover:bg-amber-500 transition-colors"
-          >
-            {t.submit}
-          </button>
-        </div>
-      </form>
-
-      <p className="font-mono text-xs text-stone-600 dark:text-stone-400 mt-3">{t.fine}</p>
+  return (
+    <aside
+      aria-labelledby={titleId}
+      className={
+        isMargin
+          ? `w-56 2xl:w-64 ${className}`
+          : `grid grid-cols-[112px_minmax(0,1fr)] gap-x-4 ${className}`
+      }
+    >
+      {photo}
+      {text}
+      {form}
     </aside>
   )
 }

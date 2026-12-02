@@ -11,6 +11,7 @@ const en = {
     projects: 'Projects',
     bookshelf: 'Bookshelf',
     resources: 'Resources',
+    photos: 'Photos',
     about: 'About',
     toggleMenu: 'Toggle menu',
     toggleTheme: 'Toggle theme',
@@ -118,14 +119,18 @@ const en = {
     now: 'Now',
     lastUpdated: 'Last updated: November 2026',
   },
+  photos: {
+    title: 'Photos',
+    // TBD: meta description, Arda writes it. Empty falls back to the site description.
+    description: '',
+  },
   newsletter: {
     title: 'Bülten & Defter',
-    body: 'I ship products on my own and I’m learning to invest. I write down what happened, with the numbers, misses included.',
+    body: 'Notes on products, investing and how I work.',
     countdown: 'In Turkish for now. English edition in {days} days.',
     emailLabel: 'Email address',
-    placeholder: 'ada@lovelace.dev',
+    placeholder: 'Your email',
     submit: 'Subscribe',
-    fine: 'Sent by Substack. One click to leave.',
   },
 }
 
@@ -142,6 +147,7 @@ const tr: Dictionary = {
     projects: 'Projeler',
     bookshelf: 'Kitaplık',
     resources: 'Kaynaklar',
+    photos: 'Fotoğraflar',
     about: 'Hakkımda',
     toggleMenu: 'Menüyü aç/kapat',
     toggleTheme: 'Temayı değiştir',
@@ -249,14 +255,18 @@ const tr: Dictionary = {
     now: 'Şimdi',
     lastUpdated: 'Son güncelleme: Kasım 2026',
   },
+  photos: {
+    title: 'Fotoğraflar',
+    // TBD: meta açıklaması, Arda yazacak. Boşken sitenin genel açıklaması kullanılır.
+    description: '',
+  },
   newsletter: {
     title: 'Bülten & Defter',
-    body: 'Tek başıma ürün çıkarıyor, bir yandan yatırımı öğreniyorum. Olanı rakamlarıyla yazıyorum, tutmayanlar dahil.',
+    body: 'Ürünler, yatırım ve çalışma biçimim üzerine notlar.',
     countdown: '',
     emailLabel: 'E-posta adresi',
-    placeholder: 'cahit.arf@matematik.edu.tr',
+    placeholder: 'E-posta adresin',
     submit: 'Abone ol',
-    fine: 'Substack üzerinden gelir. Çıkmak tek tık.',
   },
 }
 
