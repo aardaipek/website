@@ -26,12 +26,12 @@ export default async function InvestingPage({ params }: Props) {
 
   return (
     <div>
-      <h1 className="font-serif text-3xl mb-2">{t.title}</h1>
+      <h1 className="type-title text-3xl mb-2">{t.title}</h1>
       <p className="text-stone-500 dark:text-stone-400 mb-12">{t.intro}</p>
 
       {/* Principles */}
       <section className="mb-16">
-        <h2 className="font-mono text-xs font-medium text-stone-500 dark:text-stone-400 uppercase tracking-[0.14em] mb-6">
+        <h2 className="type-label text-stone-500 dark:text-stone-400 mb-6">
           {t.principlesTitle}
         </h2>
         <ul className="space-y-3 text-stone-600 dark:text-stone-400 text-sm leading-relaxed">
@@ -48,7 +48,7 @@ export default async function InvestingPage({ params }: Props) {
 
       {/* Journal from Notion */}
       <section>
-        <h2 className="font-mono text-xs font-medium text-stone-500 dark:text-stone-400 uppercase tracking-[0.14em] mb-6">
+        <h2 className="type-label text-stone-500 dark:text-stone-400 mb-6">
           {t.journal}
         </h2>
         {posts.length > 0 ? (

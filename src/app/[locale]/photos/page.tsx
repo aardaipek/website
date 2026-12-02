@@ -23,7 +23,7 @@ export default async function PhotosPage({ params }: Props) {
 
   return (
     <>
-      <h1 className="font-serif text-3xl mb-10">{t.title}</h1>
+      <h1 className="type-title text-3xl mb-10">{t.title}</h1>
       <PhotoGallery
         photos={photos.map((photo) => ({
           src: photo.src,

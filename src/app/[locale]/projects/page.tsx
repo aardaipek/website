@@ -30,14 +30,14 @@ export default async function ProjectsPage({ params }: Props) {
   return (
     <DirectionalTransition>
       <div>
-        <h1 className="font-serif text-3xl mb-2">{t.title}</h1>
+        <h1 className="type-title text-3xl mb-2">{t.title}</h1>
         <p className="text-stone-500 dark:text-stone-400 mb-12 leading-relaxed">
           {t.intro}
         </p>
 
         {groups.map(({ title, items }) => (
           <section key={title} className="mb-14 last:mb-0">
-            <h2 className="font-mono text-xs font-medium text-stone-500 dark:text-stone-400 uppercase tracking-[0.14em] mb-4">
+            <h2 className="type-label text-stone-500 dark:text-stone-400 mb-4">
               {title}
             </h2>
             <div className="space-y-2">

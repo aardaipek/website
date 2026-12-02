@@ -2,10 +2,22 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Newsreader sets narrow; 18px keeps the column near a 75-character measure. */
 body {
-  font-size: 1.125rem;
-  font-synthesis: none;
+  font-size: 1rem;
+  font-synthesis: style;
+}
+
+.type-title,
+.prose h2,
+.prose h3 {
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+
+.type-label {
+  @apply text-xs uppercase;
+  font-weight: 600;
+  letter-spacing: 0.1em;
 }
 
 ::selection {
@@ -18,15 +30,15 @@ body {
 }
 
 .prose {
-  @apply text-stone-700 dark:text-stone-300 leading-relaxed;
+  @apply text-[1.0625rem] leading-[1.7] text-stone-700 dark:text-stone-300;
 }
 
 .prose h2 {
-  @apply font-serif text-xl text-stone-900 dark:text-stone-100 mt-10 mb-4;
+  @apply text-xl text-stone-900 dark:text-stone-100 mt-10 mb-4;
 }
 
 .prose h3 {
-  @apply font-serif text-lg text-stone-900 dark:text-stone-100 mt-8 mb-3;
+  @apply text-lg text-stone-900 dark:text-stone-100 mt-8 mb-3;
 }
 
 .prose p {

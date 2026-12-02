@@ -84,7 +84,7 @@ export default async function BookshelfPage({ params }: Props) {
 
   return (
     <div>
-      <h1 className="font-serif text-3xl mb-2">{t.title}</h1>
+      <h1 className="type-title text-3xl mb-2">{t.title}</h1>
       <p className="text-stone-500 dark:text-stone-400 mb-12">{t.intro}</p>
 
       {categories.map((category) => (

@@ -65,7 +65,7 @@ export default async function Home({ params }: Props) {
 
       {/* Intro — personality first */}
       <section className="mb-20">
-        <h1 className="font-serif text-4xl mb-6">
+        <h1 className="type-title text-4xl mb-6">
           {t.greeting}{' '}
           <span className="inline-block animate-[wave_2s_ease-in-out_infinite] motion-reduce:animate-none origin-[70%_70%]">
             &#x270B;
@@ -101,7 +101,7 @@ export default async function Home({ params }: Props) {
             className="aspect-[14/9] w-full scale-[1.03] object-cover blur-[1.1px]"
           />
           <span className={`absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black via-black/50 to-transparent p-3 motion-safe:transition-opacity ${styles.previewCaption}`}>
-            <span className="font-serif text-lg leading-tight">{galata.name}</span>
+            <span className="type-title text-lg leading-tight">{galata.name}</span>
             <span className="text-sm leading-tight text-stone-200">{t.galataPreview}</span>
           </span>
           <span className="absolute right-2 top-2 grid size-4 place-items-center rounded-full border border-emerald-400/60 bg-emerald-950">
@@ -114,7 +114,7 @@ export default async function Home({ params }: Props) {
       {/* Building — featured project first */}
       {featured ? (
         <section className="mb-20">
-          <h2 className="font-mono text-xs font-medium text-stone-500 dark:text-stone-400 uppercase tracking-[0.14em] mb-6">
+          <h2 className="type-label text-stone-500 dark:text-stone-400 mb-6">
             {t.building}
           </h2>
 
@@ -124,7 +124,7 @@ export default async function Home({ params }: Props) {
             className="group block rounded-xl border border-stone-200 dark:border-stone-800 bg-white/70 dark:bg-stone-900/40 p-6 hover:border-amber-700/40 dark:hover:border-amber-500/40 transition-colors"
           >
             <div className="flex items-start justify-between gap-4">
-              <h3 className="font-serif text-2xl text-stone-900 dark:text-stone-100 group-hover:text-amber-700 dark:group-hover:text-amber-500 transition-colors">
+              <h3 className="type-title text-2xl text-stone-900 dark:text-stone-100 group-hover:text-amber-700 dark:group-hover:text-amber-500 transition-colors">
                 {featured.name}
               </h3>
               <StatusBadge status={featured.status} label={pt.status[featured.status]} />
@@ -197,7 +197,7 @@ export default async function Home({ params }: Props) {
 
       {/* What I'm into */}
       <section className="mb-20">
-        <h2 className="font-mono text-xs font-medium text-stone-500 dark:text-stone-400 uppercase tracking-[0.14em] mb-6">
+        <h2 className="type-label text-stone-500 dark:text-stone-400 mb-6">
           {t.into}
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -221,7 +221,7 @@ export default async function Home({ params }: Props) {
       {/* Recent writing */}
       {posts.length > 0 ? (
         <section className="mb-20">
-          <h2 className="font-mono text-xs font-medium text-stone-500 dark:text-stone-400 uppercase tracking-[0.14em] mb-6">
+          <h2 className="type-label text-stone-500 dark:text-stone-400 mb-6">
             {t.recentlyWritten}
           </h2>
           <div className="space-y-4">
@@ -261,7 +261,7 @@ export default async function Home({ params }: Props) {
 
       {/* Connect */}
       <section>
-        <h2 className="font-mono text-xs font-medium text-stone-500 dark:text-stone-400 uppercase tracking-[0.14em] mb-6">
+        <h2 className="type-label text-stone-500 dark:text-stone-400 mb-6">
           {t.elsewhere}
         </h2>
         <div className="flex flex-wrap gap-x-6 gap-y-2">

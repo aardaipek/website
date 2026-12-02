@@ -28,7 +28,7 @@ export function Nav({ homeHref, links, labels }: Props) {
       <div className="flex items-center justify-between">
         <Link
           href={homeHref}
-          className="shrink-0 whitespace-nowrap font-serif text-xl text-stone-900 dark:text-stone-100 hover:text-amber-700 dark:hover:text-amber-500 transition-colors"
+          className="shrink-0 whitespace-nowrap type-title text-xl text-stone-900 dark:text-stone-100 hover:text-amber-700 dark:hover:text-amber-500 transition-colors"
         >
           arda ipek
         </Link>
@@ -37,7 +37,7 @@ export function Nav({ homeHref, links, labels }: Props) {
         <div className="hidden md:flex items-center">
           <div className="flex items-center gap-4">
             {links.map(({ href, label }) => (
-              <Link key={href} href={href} className={`text-sm ${linkClass(href)}`}>
+              <Link key={href} href={href} className={`text-sm font-medium ${linkClass(href)}`}>
                 {label}
               </Link>
             ))}
@@ -94,7 +94,7 @@ export function Nav({ homeHref, links, labels }: Props) {
                 key={href}
                 href={href}
                 onClick={() => setOpen(false)}
-                className={`text-sm ${linkClass(href)}`}
+                className={`text-sm font-medium ${linkClass(href)}`}
               >
                 {label}
               </Link>

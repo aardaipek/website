@@ -43,7 +43,7 @@ export default async function PostPage({ params }: Props) {
   return (
     <article>
       <header className="mb-10">
-        <h1 className="font-serif text-3xl mb-3">{post.title}</h1>
+        <h1 className="type-title text-3xl mb-3">{post.title}</h1>
         <div className="flex items-center gap-3 text-sm text-stone-400 dark:text-stone-500">
           <time dateTime={post.date}>
             {formatDate(post.date, locale, {

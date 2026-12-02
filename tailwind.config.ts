@@ -6,10 +6,7 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        // `sans` is the default body utility across the site; it now points at the reading serif.
-        sans: ['var(--font-body)', 'ui-serif', 'Georgia', 'serif'],
-        serif: ['var(--font-display)', 'ui-serif', 'Georgia', 'serif'],
-        mono: ['var(--font-mono)', 'ui-monospace', 'monospace'],
+        sans: ['var(--font-aspekta)', 'system-ui', 'sans-serif'],
       },
     },
   },

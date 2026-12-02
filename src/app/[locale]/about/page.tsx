@@ -270,7 +270,7 @@ export default async function AboutPage({ params }: Props) {
 
   return (
     <div>
-      <h1 className="font-serif text-3xl mb-8">{t.title}</h1>
+      <h1 className="type-title text-3xl mb-8">{t.title}</h1>
 
       <div className="relative w-full aspect-[3/2] rounded-xl overflow-hidden mb-10 bg-stone-200 dark:bg-stone-800">
         <Image
@@ -288,7 +288,7 @@ export default async function AboutPage({ params }: Props) {
       </div>
 
       <section className="mt-16">
-        <h2 className="font-mono text-xs font-medium text-stone-500 dark:text-stone-400 uppercase tracking-[0.14em] mb-6">
+        <h2 className="type-label text-stone-500 dark:text-stone-400 mb-6">
           {t.now}
         </h2>
         <div className="space-y-3 text-stone-600 dark:text-stone-400 text-sm leading-relaxed">

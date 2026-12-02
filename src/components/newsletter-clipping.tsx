@@ -70,7 +70,7 @@ export function NewsletterClipping({ t, variant, className = '' }: Props) {
       />
       <button
         type="submit"
-        className="rounded-md bg-stone-900 px-4 py-2.5 text-[15px] font-medium text-stone-50 transition-colors hover:bg-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 motion-reduce:transition-none dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-amber-500 dark:focus-visible:ring-offset-stone-950"
+        className="rounded-md bg-stone-900 px-4 py-2.5 text-[15px] font-semibold text-stone-50 transition-colors hover:bg-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 motion-reduce:transition-none dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-amber-500 dark:focus-visible:ring-offset-stone-950"
       >
         {t.submit}
       </button>
@@ -79,7 +79,7 @@ export function NewsletterClipping({ t, variant, className = '' }: Props) {
 
   const text = (
     <div className={isMargin ? 'mt-4' : 'self-end'}>
-      <h2 id={titleId} className="font-serif text-[1.75rem] leading-tight text-stone-900 dark:text-stone-100">
+      <h2 id={titleId} className="type-title text-[1.75rem] leading-tight text-stone-900 dark:text-stone-100">
         {t.title}
       </h2>
       <p className="mt-1.5 text-[15px] leading-relaxed text-stone-600 dark:text-stone-400">{t.body}</p>

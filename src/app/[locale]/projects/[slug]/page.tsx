@@ -75,7 +75,7 @@ export default async function ProjectPage({ params }: Props) {
         <header className="mb-10">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-3">
             <ViewTransition name={projectTitleName(project.slug)} share="text-morph">
-              <h1 className="font-serif text-4xl">{project.name}</h1>
+              <h1 className="type-title text-4xl">{project.name}</h1>
             </ViewTransition>
             <StatusBadge status={project.status} label={t.status[project.status]} />
           </div>
@@ -119,7 +119,7 @@ export default async function ProjectPage({ params }: Props) {
         </div>
 
         <section className="mb-12">
-          <h2 className="font-mono text-xs font-medium text-stone-500 dark:text-stone-400 uppercase tracking-[0.14em] mb-5">
+          <h2 className="type-label text-stone-500 dark:text-stone-400 mb-5">
             {t.whatItDoes}
           </h2>
           <ul className="space-y-3 text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
@@ -135,7 +135,7 @@ export default async function ProjectPage({ params }: Props) {
         </section>
 
         <section className="mb-12">
-          <h2 className="font-mono text-xs font-medium text-stone-500 dark:text-stone-400 uppercase tracking-[0.14em] mb-5">
+          <h2 className="type-label text-stone-500 dark:text-stone-400 mb-5">
             {t.whereItStands}
           </h2>
           <p className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
@@ -145,7 +145,7 @@ export default async function ProjectPage({ params }: Props) {
 
         {project.stack ? (
           <section>
-            <h2 className="font-mono text-xs font-medium text-stone-500 dark:text-stone-400 uppercase tracking-[0.14em] mb-5">
+            <h2 className="type-label text-stone-500 dark:text-stone-400 mb-5">
               {t.builtWith}
             </h2>
             <TagList tags={project.stack} />
