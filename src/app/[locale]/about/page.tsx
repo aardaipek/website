@@ -294,10 +294,17 @@ export default async function AboutPage({ params }: Props) {
         <div className="space-y-3 text-stone-600 dark:text-stone-400 text-sm leading-relaxed">
           {now(locale)}
         </div>
-        <p className="text-xs text-stone-300 dark:text-stone-600 mt-4">
+        <p className="text-xs text-stone-600 dark:text-stone-400 mt-4">
           {t.lastUpdated}
         </p>
       </section>
+
+      <a
+        href="mailto:ardaipek66@gmail.com"
+        className="mt-10 inline-flex min-h-11 items-center text-sm font-medium text-stone-900 dark:text-stone-100 underline underline-offset-2 decoration-stone-300 dark:decoration-stone-600 hover:decoration-amber-700 dark:hover:decoration-amber-500 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-500 focus-visible:outline-offset-2"
+      >
+        {locale === 'tr' ? 'E-posta' : 'Email'}
+      </a>
     </div>
   )
 }

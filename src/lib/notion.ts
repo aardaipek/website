@@ -2,6 +2,7 @@ import { cache } from 'react'
 import { Client } from '@notionhq/client'
 import { NotionToMarkdown } from 'notion-to-md'
 import type { PageObjectResponse } from '@notionhq/client/build/src/api-endpoints'
+import type { Locale } from '@/i18n/config'
 
 const MAX_RETRIES = 4
 
@@ -35,6 +36,8 @@ export type NotionPost = {
   date: string
   summary: string
   category: string
+  /** Language the post is written in, independent of the interface locale. */
+  language: Locale
   content: string
 }
 
@@ -62,6 +65,28 @@ function getProperty(page: PageObjectResponse, name: string) {
   }
 }
 
+/**
+ * Reads the optional `Language` property (select or text). The existing posts
+ * are Turkish and carry no value, so anything but an English value means `tr`.
+ */
+function parseLanguage(value: string): Locale {
+  // `'İngilizce'.toLowerCase()` leaves a combining dot behind the `i`.
+  const normalized = value.trim().toLowerCase().replace(/\u0307/g, '')
+  return ['en', 'english', 'ingilizce'].includes(normalized) ? 'en' : 'tr'
+}
+
+function toPost(page: PageObjectResponse, slug: string, content = ''): NotionPost {
+  return {
+    slug,
+    title: getProperty(page, 'Title') as string,
+    date: getProperty(page, 'Date') as string,
+    summary: getProperty(page, 'Summary') as string,
+    category: getProperty(page, 'Category') as string,
+    language: parseLanguage(getProperty(page, 'Language') as string),
+    content,
+  }
+}
+
 export async function getAllNotionPosts(): Promise<NotionPost[]> {
   if (!hasNotion || !databaseId) return []
 
@@ -80,14 +105,7 @@ export async function getAllNotionPosts(): Promise<NotionPost[]> {
     if (!('properties' in page)) continue
     const p = page as PageObjectResponse
 
-    posts.push({
-      slug: (getProperty(p, 'Slug') as string) || p.id,
-      title: getProperty(p, 'Title') as string,
-      date: getProperty(p, 'Date') as string,
-      summary: getProperty(p, 'Summary') as string,
-      category: getProperty(p, 'Category') as string,
-      content: '', // loaded on demand
-    })
+    posts.push(toPost(p, (getProperty(p, 'Slug') as string) || p.id))
   }
 
   return posts
@@ -115,14 +133,7 @@ export async function getNotionPostsByCategory(
     if (!('properties' in page)) continue
     const p = page as PageObjectResponse
 
-    posts.push({
-      slug: (getProperty(p, 'Slug') as string) || p.id,
-      title: getProperty(p, 'Title') as string,
-      date: getProperty(p, 'Date') as string,
-      summary: getProperty(p, 'Summary') as string,
-      category: getProperty(p, 'Category') as string,
-      content: '',
-    })
+    posts.push(toPost(p, (getProperty(p, 'Slug') as string) || p.id))
   }
 
   return posts
@@ -190,12 +201,5 @@ export const getNotionPostBySlug = cache(async function getNotionPostBySlug(
   const mdBlocks = await n2m.pageToMarkdown(page.id)
   const mdString = n2m.toMarkdownString(mdBlocks)
 
-  return {
-    slug,
-    title: getProperty(p, 'Title') as string,
-    date: getProperty(p, 'Date') as string,
-    summary: getProperty(p, 'Summary') as string,
-    category: getProperty(p, 'Category') as string,
-    content: mdString.parent,
-  }
+  return toPost(p, slug, mdString.parent)
 })

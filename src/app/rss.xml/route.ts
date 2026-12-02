@@ -1,4 +1,6 @@
 import { getAllPosts } from '@/lib/writing'
+import { localizePath } from '@/i18n/config'
+import { getDictionary } from '@/i18n/dictionaries'
 
 export async function GET() {
   const posts = await getAllPosts()
@@ -9,7 +11,7 @@ export async function GET() {
   <channel>
     <title>Arda Ipek</title>
     <link>${siteUrl}</link>
-    <description>Agentic engineer building AI-powered products at Hiroo Studio. Investor, researcher, cyclist.</description>
+    <description>${escapeXml(getDictionary('tr').writing.description)}</description>
     <language>tr</language>
     <atom:link href="${siteUrl}/rss.xml" rel="self" type="application/rss+xml"/>
     ${posts
@@ -17,7 +19,7 @@ export async function GET() {
         (post) => `
     <item>
       <title>${escapeXml(post.title)}</title>
-      <link>${siteUrl}/writing/${post.slug}</link>
+      <link>${siteUrl}${localizePath(post.language, `/writing/${post.slug}`)}</link>
       <guid>${siteUrl}/writing/${post.slug}</guid>
       <pubDate>${new Date(post.date).toUTCString()}</pubDate>
       ${post.summary ? `<description>${escapeXml(post.summary)}</description>` : ''}

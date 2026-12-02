@@ -1,10 +1,11 @@
 import { notFound } from 'next/navigation'
-import { getPostBySlug, getAllPosts } from '@/lib/writing'
+import { getPostBySlug, getAllPosts, getCategoryLabel, getLanguageLabel } from '@/lib/writing'
+import { WritingNewsletterLink } from '@/components/writing-newsletter-link'
 import { formatDate } from '@/lib/format'
 import { MDXRemote } from 'next-mdx-remote/rsc'
 import remarkGfm from 'remark-gfm'
 import type { Metadata } from 'next'
-import { isLocale } from '@/i18n/config'
+import { isLocale, localeTags, localizePath } from '@/i18n/config'
 import { pageMetadata } from '@/i18n/metadata'
 
 export const revalidate = 60
@@ -28,9 +29,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: post.title,
     description: post.summary,
   })
+  // A post exists in one language only: both interface routes point at the
+  // route that matches it, and no translation is advertised through hreflang.
+  const url = localizePath(post.language, `/writing/${slug}`)
   return {
     ...base,
-    openGraph: { ...base.openGraph, type: 'article', publishedTime: post.date },
+    alternates: {
+      canonical: url,
+      languages: { [localeTags[post.language]]: url },
+    },
+    openGraph: {
+      ...base.openGraph,
+      url,
+      locale: localeTags[post.language].replace('-', '_'),
+      type: 'article',
+      publishedTime: post.date,
+    },
   }
 }
 
@@ -39,12 +53,13 @@ export default async function PostPage({ params }: Props) {
   if (!isLocale(locale)) notFound()
   const post = await getPostBySlug(slug)
   if (!post) notFound()
+  const languageLabel = getLanguageLabel(post, locale)
 
   return (
     <article>
       <header className="mb-10">
-        <h1 className="type-title text-3xl mb-3">{post.title}</h1>
-        <div className="flex items-center gap-3 text-sm text-stone-400 dark:text-stone-500">
+        <h1 lang={post.language} className="type-title text-3xl mb-3">{post.title}</h1>
+        <div className="flex items-center gap-3 text-sm text-stone-500 dark:text-stone-400">
           <time dateTime={post.date}>
             {formatDate(post.date, locale, {
               year: 'numeric',
@@ -54,18 +69,25 @@ export default async function PostPage({ params }: Props) {
           </time>
           {post.category ? (
             <>
-              <span className="text-stone-300 dark:text-stone-600">/</span>
-              <span>{post.category}</span>
+              <span aria-hidden="true">/</span>
+              <span>{getCategoryLabel(post.category, locale)}</span>
+            </>
+          ) : null}
+          {languageLabel ? (
+            <>
+              <span aria-hidden="true">/</span>
+              <span>{languageLabel}</span>
             </>
           ) : null}
         </div>
       </header>
-      <div className="prose">
+      <div lang={post.language} className="prose">
         <MDXRemote
           source={post.content}
           options={{ mdxOptions: { remarkPlugins: [remarkGfm] } }}
         />
       </div>
+      <WritingNewsletterLink locale={locale} />
     </article>
   )
 }

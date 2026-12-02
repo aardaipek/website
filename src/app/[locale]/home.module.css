@@ -1,10 +1,41 @@
+.receiptStage,
+.galataStage {
+  position: relative;
+  height: 11rem;
+  overflow: hidden;
+}
+
+.receiptStage {
+  background-color: #bd3934;
+}
+
+.receiptImage {
+  position: absolute;
+  top: -2.2rem;
+  left: 50%;
+  width: clamp(9.5rem, 44%, 11rem);
+  height: auto;
+  transform: translateX(-50%) rotate(-9deg);
+}
+
+.galataStage {
+  background-color: #141714;
+}
+
+.galataImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .previewCaption {
+  .previewDetail {
     opacity: 0;
   }
 
-  .projectPreview:hover .previewCaption,
-  .projectPreview:focus-visible .previewCaption {
+  .projectPreview:hover .previewDetail,
+  .projectPreview:focus-visible .previewDetail {
     opacity: 1;
   }
 }

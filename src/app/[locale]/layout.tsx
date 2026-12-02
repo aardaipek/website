@@ -96,6 +96,12 @@ export default async function RootLayout({ children, params }: Props) {
     >
       <body className="bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100 antialiased font-sans min-h-screen flex flex-col transition-colors duration-300">
         <ThemeProvider>
+          <a
+            href="#main-content"
+            className="fixed left-4 top-2 z-50 flex min-h-11 -translate-y-[200%] items-center rounded-full bg-stone-900 px-4 text-sm font-medium text-stone-50 focus:translate-y-0 dark:bg-stone-100 dark:text-stone-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-500 focus-visible:outline-offset-2"
+          >
+            {locale === 'tr' ? 'Ana içeriğe geç' : 'Skip to content'}
+          </a>
           <Nav
             homeHref={localizePath(locale, '/')}
             links={links}
@@ -105,7 +111,11 @@ export default async function RootLayout({ children, params }: Props) {
               language: nav.language,
             }}
           />
-          <main className="flex-1 w-full max-w-2xl mx-auto px-6 py-12">
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="flex-1 w-full max-w-2xl mx-auto px-6 py-12"
+          >
             {children}
           </main>
           <Footer pages={footerPages} />

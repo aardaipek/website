@@ -2,17 +2,15 @@ import Link from 'next/link'
 import Image from 'next/image'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { getAllPosts } from '@/lib/writing'
+import { getAllPosts, getLanguageLabel } from '@/lib/writing'
 import { getProjects } from '@/lib/projects'
 import { formatDate } from '@/lib/format'
-import { StatusBadge } from '@/components/status-badge'
-import { TagList } from '@/components/tag-list'
-import { TransitionLink } from '@/components/transition-link'
 import { NewsletterClipping } from '@/components/newsletter-clipping'
 import { isLocale, localizePath } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { pageMetadata } from '@/i18n/metadata'
 import galataDashboard from '../../../public/projects/galata-finance-dashboard.webp'
+import { HomeProjects } from './home-projects'
 import styles from './home.module.css'
 
 export const revalidate = 60
@@ -42,32 +40,15 @@ export default async function Home({ params }: Props) {
 
   const posts = (await getAllPosts()).slice(0, 3)
   const projects = getProjects(locale)
-  const featured = projects.find((p) => p.featured)
-  const others = projects.filter((p) => !p.featured && p.slug !== 'ardaipek-net')
-  const galata = others.find((p) => p.slug === 'galata-finance' && p.status === 'live')
+  const galata = projects.find((project) => project.slug === 'galata-finance' && project.status === 'live')
   const galataWebApp = galata?.links?.find((link) => link.kind === 'webApp')?.href
-  const projectHref = (slug: string) => localizePath(locale, `/projects/${slug}`)
-
-  const interests = [
-    { ...t.interests.investing, link: localizePath(locale, '/investing') },
-    { ...t.interests.writing, link: localizePath(locale, '/writing') },
-    { ...t.interests.reading, link: localizePath(locale, '/bookshelf') },
-  ]
 
   return (
     <div className="relative">
-      {/* Newsletter on xl: in the empty right margin, level with the greeting; scrolls with the page */}
-      <NewsletterClipping
-        t={newsletter}
-        variant="margin"
-        className="hidden xl:block absolute top-0 left-full ml-12 2xl:ml-[88px]"
-      />
-
-      {/* Intro — personality first */}
-      <section className="mb-20">
-        <h1 className="type-title text-4xl mb-6">
+      <section className="mb-8 sm:mb-10">
+        <h1 className="type-title mb-4 text-balance text-3xl sm:text-4xl">
           {t.greeting}{' '}
-          <span className="inline-block animate-[wave_2s_ease-in-out_infinite] motion-reduce:animate-none origin-[70%_70%]">
+          <span aria-hidden="true" className="inline-block motion-safe:animate-[wave_2s_ease-in-out_1] origin-[70%_70%]">
             &#x270B;
           </span>
         </h1>
@@ -84,10 +65,20 @@ export default async function Home({ params }: Props) {
             </a>
             {t.introAfterLink}
           </p>
-          <p>{t.studioNow}</p>
-          <p>{t.introSecond}</p>
+          <Link
+            href={localizePath(locale, '/investing')}
+            className="inline-block text-sm font-medium text-stone-700 underline decoration-stone-400 underline-offset-4 dark:text-stone-300 dark:decoration-stone-500"
+          >
+            {t.investmentJournal}
+          </Link>
         </div>
       </section>
+
+      <NewsletterClipping
+        locale={locale}
+        t={newsletter}
+        className="mb-12 xl:absolute xl:left-full xl:top-0 xl:ml-12 xl:mb-0 xl:w-56 2xl:ml-[88px] 2xl:w-64"
+      />
 
       {galata && galataWebApp && (
         <a
@@ -100,9 +91,11 @@ export default async function Home({ params }: Props) {
             sizes="224px"
             className="aspect-[14/9] w-full scale-[1.03] object-cover blur-[1.1px]"
           />
-          <span className={`absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black via-black/50 to-transparent p-3 motion-safe:transition-opacity ${styles.previewCaption}`}>
+          <span className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black via-black/70 to-transparent p-3">
             <span className="type-title text-lg leading-tight">{galata.name}</span>
-            <span className="text-sm leading-tight text-stone-200">{t.galataPreview}</span>
+            <span className={`text-xs leading-tight text-stone-200 motion-safe:transition-opacity ${styles.previewDetail}`}>
+              {pt.links.webApp}
+            </span>
           </span>
           <span className="absolute right-2 top-2 grid size-4 place-items-center rounded-full border border-emerald-400/60 bg-emerald-950">
             <span className="size-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
@@ -111,136 +104,34 @@ export default async function Home({ params }: Props) {
         </a>
       )}
 
-      {/* Building — featured project first */}
-      {featured ? (
-        <section className="mb-20">
-          <h2 className="type-label text-stone-500 dark:text-stone-400 mb-6">
-            {t.building}
-          </h2>
-
-          <TransitionLink
-            href={projectHref(featured.slug)}
-            direction="nav-forward"
-            className="group block rounded-xl border border-stone-200 dark:border-stone-800 bg-white/70 dark:bg-stone-900/40 p-6 hover:border-amber-700/40 dark:hover:border-amber-500/40 transition-colors"
-          >
-            <div className="flex items-start justify-between gap-4">
-              <h3 className="type-title text-2xl text-stone-900 dark:text-stone-100 group-hover:text-amber-700 dark:group-hover:text-amber-500 transition-colors">
-                {featured.name}
-              </h3>
-              <StatusBadge status={featured.status} label={pt.status[featured.status]} />
-            </div>
-            <p className="text-sm text-stone-600 dark:text-stone-400 mt-3 leading-relaxed">
-              {featured.tagline}
-            </p>
-            <div className="mt-4">
-              <TagList tags={featured.platforms} />
-            </div>
-          </TransitionLink>
-
-          <ul className="mt-4">
-            {others.map((project) => {
-              const row = (
-                <>
-                  {project === galata && galataWebApp && (
-                    <Image
-                      src={galataDashboard}
-                      alt=""
-                      sizes="112px"
-                      className="aspect-[14/9] w-28 self-start rounded-md object-cover xl:hidden"
-                    />
-                  )}
-                  <span className="flex items-center gap-3 shrink-0">
-                    <span className="text-stone-900 dark:text-stone-100 group-hover:text-amber-700 dark:group-hover:text-amber-500 transition-colors">
-                      {project.name}
-                    </span>
-                    <StatusBadge status={project.status} label={pt.status[project.status]} />
-                  </span>
-                  <span className="text-sm text-stone-500 dark:text-stone-400 sm:text-right">
-                    {project.tagline}
-                  </span>
-                </>
-              )
-              const rowClass =
-                'group flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-6 py-2.5 px-3 -mx-3 rounded-lg'
-              const linkClass = `${rowClass} hover:bg-stone-100 dark:hover:bg-stone-900 transition-colors`
-
-              return (
-                <li key={project.slug}>
-                  {project === galata && galataWebApp ? (
-                    <a href={galataWebApp} className={linkClass}>
-                      {row}
-                    </a>
-                  ) : project.detail ? (
-                    <TransitionLink
-                      href={projectHref(project.slug)}
-                      direction="nav-forward"
-                      className={linkClass}
-                    >
-                      {row}
-                    </TransitionLink>
-                  ) : (
-                    <div className={rowClass}>{row}</div>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-
-          <Link
-            href={localizePath(locale, '/projects')}
-            className="inline-block mt-6 text-sm text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition-colors"
-          >
-            {t.allProjects} &rarr;
-          </Link>
-        </section>
-      ) : null}
-
-      {/* What I'm into */}
-      <section className="mb-20">
-        <h2 className="type-label text-stone-500 dark:text-stone-400 mb-6">
-          {t.into}
-        </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {interests.map(({ label, description, link }) => (
-            <Link
-              key={link}
-              href={link}
-              className="group block p-4 -m-4 sm:m-0 sm:p-4 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-900 transition-colors"
-            >
-              <h3 className="text-stone-900 dark:text-stone-100 font-medium group-hover:text-amber-700 dark:group-hover:text-amber-500 transition-colors">
-                {label}
-              </h3>
-              <p className="text-sm text-stone-500 dark:text-stone-400 mt-1">
-                {description}
-              </p>
-            </Link>
-          ))}
-        </div>
-      </section>
-
       {/* Recent writing */}
       {posts.length > 0 ? (
-        <section className="mb-20">
-          <h2 className="type-label text-stone-500 dark:text-stone-400 mb-6">
+        <section className="mb-14">
+          <h2 className="type-title mb-3 text-2xl">
             {t.recentlyWritten}
           </h2>
-          <div className="space-y-4">
+          <div className="divide-y divide-stone-200 dark:divide-stone-800">
             {posts.map((post) => (
               <Link
                 key={post.slug}
                 href={localizePath(locale, `/writing/${post.slug}`)}
-                className="group block"
+                className="group block py-2.5"
               >
-                <div className="flex items-baseline justify-between gap-4">
-                  <h3 className="text-stone-900 dark:text-stone-100 group-hover:text-amber-700 dark:group-hover:text-amber-500 transition-colors">
-                    {post.title}
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                  <h3 className="min-w-0 font-medium text-stone-900 group-hover:underline dark:text-stone-100">
+                    <span lang={post.language}>{post.title}</span>
+                    {getLanguageLabel(post, locale) && (
+                      <span className="ml-2 text-xs font-normal text-stone-700 dark:text-stone-300">
+                        {getLanguageLabel(post, locale)}
+                      </span>
+                    )}
                   </h3>
-                  <span className="text-sm text-stone-400 dark:text-stone-500 shrink-0 tabular-nums">
+                  <span className="shrink-0 text-sm tabular-nums text-stone-600 dark:text-stone-400">
                     {formatDate(post.date, locale, { month: 'short', day: 'numeric' })}
                   </span>
                 </div>
                 {post.summary ? (
-                  <p className="text-sm text-stone-500 dark:text-stone-400 mt-1">
+                  <p lang={post.language} className="mt-1 line-clamp-2 text-sm text-stone-700 dark:text-stone-300">
                     {post.summary}
                   </p>
                 ) : null}
@@ -249,19 +140,18 @@ export default async function Home({ params }: Props) {
           </div>
           <Link
             href={localizePath(locale, '/writing')}
-            className="inline-block mt-6 text-sm text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition-colors"
+            className="mt-3 inline-block text-sm font-medium text-stone-700 underline decoration-stone-400 underline-offset-4 dark:text-stone-300 dark:decoration-stone-500"
           >
-            {t.allPosts} &rarr;
+            {t.allPosts}
           </Link>
         </section>
       ) : null}
 
-      {/* Newsletter — inline below xl; wide screens show it in the right margin beside the intro */}
-      <NewsletterClipping t={newsletter} variant="inline" className="xl:hidden mb-20" />
+      <HomeProjects locale={locale} projects={projects} />
 
       {/* Connect */}
       <section>
-        <h2 className="type-label text-stone-500 dark:text-stone-400 mb-6">
+        <h2 className="type-label text-stone-600 dark:text-stone-400 mb-6">
           {t.elsewhere}
         </h2>
         <div className="flex flex-wrap gap-x-6 gap-y-2">

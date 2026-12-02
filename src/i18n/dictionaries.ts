@@ -20,30 +20,12 @@ const en = {
   home: {
     greeting: 'Hey, I’m Arda',
     introBeforeLink:
-      'I’m an agentic engineer based in Istanbul. I build backend systems during the day, and the rest of the time I build my own AI-powered products — with AI agents as my engineering team. They all live under ',
+      'I’m based in Istanbul and work on backend systems. I build my own apps at ',
     introAfterLink: ', my independent product studio.',
-    introSecond:
-      'This is my corner of the internet — a place where I share what I’m building, what I’m learning, and what I’m thinking about. No algorithm, no feed. Just me.',
-    studioNow:
-      'Right now the studio is launching Receipts, an AI Chat Wrapped app for iPhone that just went live on the App Store, and opening early access to Shopthread, which lets Etsy sellers run their shop from Claude. Galata Finance and Place Timer are already live.',
-    galataPreview: 'Portfolio tracking',
+    investmentJournal: 'Investment journal',
     building: 'Building',
+    sampleData: 'Sample data',
     allProjects: 'All projects',
-    into: 'What I’m into',
-    interests: {
-      investing: {
-        label: 'Investing',
-        description: 'Long-term thinking, market research, portfolio management',
-      },
-      writing: {
-        label: 'Writing',
-        description: 'Software, finance, personal notes',
-      },
-      reading: {
-        label: 'Reading',
-        description: 'Finance, psychology, business, engineering',
-      },
-    },
     recentlyWritten: 'Recently written',
     allPosts: 'All posts',
     elsewhere: 'Elsewhere',
@@ -57,6 +39,7 @@ const en = {
     inTheWorks: 'In the works',
     status: {
       live: 'Live',
+      earlyAccess: 'Early access',
       soon: 'Coming soon',
       building: 'In development',
       paused: 'On hold',
@@ -126,7 +109,7 @@ const en = {
   newsletter: {
     title: 'Bülten & Defter',
     body: 'Notes on products, investing and how I work.',
-    countdown: 'In Turkish for now. English edition in {days} days.',
+    languageNote: 'Currently published in Turkish.',
     emailLabel: 'Email address',
     placeholder: 'Your email',
     submit: 'Subscribe',
@@ -155,30 +138,12 @@ const tr: Dictionary = {
   home: {
     greeting: 'Selam, ben Arda',
     introBeforeLink:
-      'İstanbul’da yaşayan bir agentic engineer’ım. Gündüzleri backend sistemleri, kalan zamanda ise AI ajanlarını mühendislik ekibim olarak kullanıp kendi AI destekli ürünlerimi geliştiriyorum. Hepsi bağımsız ürün stüdyom ',
-    introAfterLink: ' çatısı altında.',
-    introSecond:
-      'Burası internetteki köşem — ne geliştirdiğimi, ne öğrendiğimi ve ne düşündüğümü paylaştığım bir yer. Algoritma yok, akış yok. Sadece ben.',
-    studioNow:
-      'Stüdyo şu sıralar App Store’da yeni yayına çıkan, iPhone için AI destekli Chat Wrapped uygulaması Receipts’in lansmanını yapıyor ve Etsy satıcılarının mağazalarını Claude’dan yönetmesini sağlayan Shopthread’in erken erişimini açıyor. Galata Finance ve Place Timer zaten yayında.',
-    galataPreview: 'Portföy takibi',
+      'İstanbul’da yaşıyorum. Gündüzleri backend sistemleriyle çalışıyorum. Kendi uygulamalarımı bağımsız stüdyom ',
+    introAfterLink: ' çatısı altında geliştiriyorum.',
+    investmentJournal: 'Yatırım günlüğü',
     building: 'Geliştirdiklerim',
+    sampleData: 'Örnek veri',
     allProjects: 'Tüm projeler',
-    into: 'İlgi alanlarım',
-    interests: {
-      investing: {
-        label: 'Yatırım',
-        description: 'Uzun vadeli düşünme, piyasa araştırması, portföy yönetimi',
-      },
-      writing: {
-        label: 'Yazı',
-        description: 'Yazılım, finans, kişisel notlar',
-      },
-      reading: {
-        label: 'Okuma',
-        description: 'Finans, psikoloji, iş dünyası, mühendislik',
-      },
-    },
     recentlyWritten: 'Son yazılar',
     allPosts: 'Tüm yazılar',
     elsewhere: 'Bağlantılar',
@@ -192,6 +157,7 @@ const tr: Dictionary = {
     inTheWorks: 'Yolda',
     status: {
       live: 'Yayında',
+      earlyAccess: 'Erken erişim',
       soon: 'Yakında',
       building: 'Geliştiriliyor',
       paused: 'Beklemede',
@@ -261,7 +227,7 @@ const tr: Dictionary = {
   newsletter: {
     title: 'Bülten & Defter',
     body: 'Ürünler, yatırım ve çalışma biçimim üzerine notlar.',
-    countdown: '',
+    languageNote: '',
     emailLabel: 'E-posta adresi',
     placeholder: 'E-posta adresin',
     submit: 'Abone ol',

@@ -9,19 +9,22 @@ export function ThemeToggle({ label }: { label: string }) {
 
   useEffect(() => setMounted(true), [])
 
+  // 44px hit area; the visible circle (::before) stays 28px.
   const className =
-    'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-stone-200 dark:border-stone-800 bg-stone-100/70 dark:bg-stone-900/70 text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:border-stone-300 dark:hover:border-stone-700 transition-colors [&>svg]:h-[15px] [&>svg]:w-[15px]'
+    'relative isolate inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition-colors before:absolute before:inset-2 before:-z-10 before:rounded-full before:border before:border-stone-200 dark:before:border-stone-800 before:bg-stone-100/70 dark:before:bg-stone-900/70 before:transition-colors hover:before:border-stone-300 dark:hover:before:border-stone-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-500 focus-visible:-outline-offset-2 md:w-9 md:before:inset-x-1 [&>svg]:h-[15px] [&>svg]:w-[15px]'
 
   if (!mounted) return <div className={className} aria-hidden />
 
   return (
     <button
+      type="button"
       onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
       className={className}
       aria-label={label}
     >
       {theme === 'dark' ? (
         <svg
+          aria-hidden="true"
           width="18"
           height="18"
           viewBox="0 0 24 24"
@@ -43,6 +46,7 @@ export function ThemeToggle({ label }: { label: string }) {
         </svg>
       ) : (
         <svg
+          aria-hidden="true"
           width="18"
           height="18"
           viewBox="0 0 24 24"

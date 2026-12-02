@@ -2,7 +2,7 @@ import type { Locale } from '@/i18n/config'
 
 type Localized = Record<Locale, string>
 
-export type ProjectStatus = 'live' | 'soon' | 'building' | 'paused'
+export type ProjectStatus = 'live' | 'earlyAccess' | 'soon' | 'building' | 'paused'
 export type Platform = 'Web' | 'iOS' | 'macOS'
 export type ProjectLinkKind = 'website' | 'webApp' | 'appStore' | 'macAppStore'
 
@@ -133,7 +133,7 @@ const sources: ProjectSource[] = [
   {
     slug: 'shopthread',
     name: 'Shopthread',
-    status: 'soon',
+    status: 'earlyAccess',
     platforms: ['Web'],
     startedAt: '2026-10',
     tagline: {

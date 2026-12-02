@@ -13,7 +13,7 @@ export function Footer({ pages }: Props) {
   return (
     <footer className="w-full max-w-2xl mx-auto px-6 py-8">
       <div className="border-t border-stone-200 dark:border-stone-800 pt-8">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-sm text-stone-400 dark:text-stone-500">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-sm text-stone-600 dark:text-stone-400">
           <p>Arda Ipek</p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             {pages.map(({ href, label }) => (

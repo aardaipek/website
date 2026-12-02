@@ -24,7 +24,9 @@ export default async function ProjectsPage({ params }: Props) {
 
   const groups: { title: string; items: Project[] }[] = [
     { title: t.shipped, items: projects.filter((p) => p.status === 'live') },
-    { title: t.inTheWorks, items: projects.filter((p) => p.status !== 'live') },
+    { title: t.status.earlyAccess, items: projects.filter((p) => p.status === 'earlyAccess') },
+    { title: t.inTheWorks, items: projects.filter((p) => p.status === 'soon' || p.status === 'building') },
+    { title: t.status.paused, items: projects.filter((p) => p.status === 'paused') },
   ]
 
   return (
@@ -35,7 +37,7 @@ export default async function ProjectsPage({ params }: Props) {
           {t.intro}
         </p>
 
-        {groups.map(({ title, items }) => (
+        {groups.filter(({ items }) => items.length > 0).map(({ title, items }) => (
           <section key={title} className="mb-14 last:mb-0">
             <h2 className="type-label text-stone-500 dark:text-stone-400 mb-4">
               {title}

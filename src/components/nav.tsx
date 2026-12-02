@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ThemeToggle } from './theme-toggle'
 import { LanguageSwitch } from './language-switch'
 
@@ -15,12 +15,24 @@ type Props = {
 export function Nav({ homeHref, links, labels }: Props) {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
+  const toggleRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setOpen(false)
+      toggleRef.current?.focus()
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [open])
 
   const linkClass = (href: string) =>
-    `transition-colors ${
+    `transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-500 focus-visible:outline-offset-2 ${
       pathname === href || pathname.startsWith(href + '/')
         ? 'text-stone-900 dark:text-stone-100'
-        : 'text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
+        : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
     }`
 
   return (
@@ -28,7 +40,7 @@ export function Nav({ homeHref, links, labels }: Props) {
       <div className="flex items-center justify-between">
         <Link
           href={homeHref}
-          className="shrink-0 whitespace-nowrap type-title text-xl text-stone-900 dark:text-stone-100 hover:text-amber-700 dark:hover:text-amber-500 transition-colors"
+          className="shrink-0 whitespace-nowrap type-title text-xl text-stone-900 dark:text-stone-100 hover:text-amber-700 dark:hover:text-amber-500 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-500 focus-visible:outline-offset-2"
         >
           arda ipek
         </Link>
@@ -43,23 +55,27 @@ export function Nav({ homeHref, links, labels }: Props) {
             ))}
           </div>
           {/* Controls sit apart from the links so they read as settings, not pages. */}
-          <div className="flex items-center gap-1.5 ml-4 pl-4 border-l border-stone-200 dark:border-stone-800">
+          <div className="flex items-center ml-3 pl-2 border-l border-stone-200 dark:border-stone-800">
             <LanguageSwitch label={labels.language} />
             <ThemeToggle label={labels.toggleTheme} />
           </div>
         </div>
 
         {/* Mobile toggle */}
-        <div className="flex items-center gap-2 md:hidden">
+        <div className="-mr-3 flex items-center md:hidden">
           <LanguageSwitch label={labels.language} />
           <ThemeToggle label={labels.toggleTheme} />
           <button
+            ref={toggleRef}
+            type="button"
             onClick={() => setOpen((o) => !o)}
-            className="ml-2 text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition-colors"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-500 focus-visible:-outline-offset-2"
             aria-label={labels.toggleMenu}
             aria-expanded={open}
+            aria-controls="mobile-menu"
           >
             <svg
+              aria-hidden="true"
               width="20"
               height="20"
               viewBox="0 0 24 24"
@@ -86,22 +102,24 @@ export function Nav({ homeHref, links, labels }: Props) {
       </div>
 
       {/* Mobile menu */}
-      {open && (
-        <div className="md:hidden mt-4 pb-2 border-t border-stone-200 dark:border-stone-800 pt-4">
-          <div className="flex flex-col gap-3">
-            {links.map(({ href, label }) => (
-              <Link
-                key={href}
-                href={href}
-                onClick={() => setOpen(false)}
-                className={`text-sm font-medium ${linkClass(href)}`}
-              >
-                {label}
-              </Link>
-            ))}
-          </div>
+      <div
+        id="mobile-menu"
+        hidden={!open}
+        className="md:hidden mt-4 pb-2 border-t border-stone-200 dark:border-stone-800 pt-2"
+      >
+        <div className="flex flex-col">
+          {links.map(({ href, label }) => (
+            <Link
+              key={href}
+              href={href}
+              onClick={() => setOpen(false)}
+              className={`flex min-h-11 items-center text-sm font-medium ${linkClass(href)}`}
+            >
+              {label}
+            </Link>
+          ))}
         </div>
-      )}
+      </div>
     </nav>
   )
 }

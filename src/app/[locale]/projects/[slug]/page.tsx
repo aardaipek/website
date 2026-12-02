@@ -67,7 +67,7 @@ export default async function ProjectPage({ params }: Props) {
         <TransitionLink
           href={localizePath(locale, '/projects')}
           direction="nav-back"
-          className="inline-block text-sm text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition-colors mb-10"
+          className="inline-block text-sm text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition-colors mb-10"
         >
           &larr; {t.back}
         </TransitionLink>
@@ -106,7 +106,7 @@ export default async function ProjectPage({ params }: Props) {
         <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4 py-5 mb-10 border-y border-stone-200 dark:border-stone-800 text-sm">
           {meta.map(({ label, value }) => (
             <div key={label}>
-              <dt className="text-stone-400 dark:text-stone-500">{label}</dt>
+              <dt className="text-stone-600 dark:text-stone-400">{label}</dt>
               <dd className="text-stone-900 dark:text-stone-100 mt-0.5">{value}</dd>
             </div>
           ))}

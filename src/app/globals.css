@@ -7,6 +7,12 @@ body {
   font-synthesis: style;
 }
 
+@layer base {
+  :where(a, button, input):focus-visible {
+    @apply outline outline-2 outline-offset-4 outline-amber-700 dark:outline-amber-400;
+  }
+}
+
 .type-title,
 .prose h2,
 .prose h3 {
