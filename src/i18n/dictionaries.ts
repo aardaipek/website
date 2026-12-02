@@ -11,6 +11,7 @@ const en = {
     projects: 'Projects',
     bookshelf: 'Bookshelf',
     resources: 'Resources',
+    photos: 'Photos',
     about: 'About',
     toggleMenu: 'Toggle menu',
     toggleTheme: 'Toggle theme',
@@ -118,6 +119,19 @@ const en = {
     now: 'Now',
     lastUpdated: 'Last updated: November 2026',
   },
+  photos: {
+    title: 'Photos',
+    // TBD: meta description, Arda writes it. Empty falls back to the site description.
+    description: '',
+  },
+  newsletter: {
+    title: 'Bülten & Defter',
+    body: 'Notes on products, investing and how I work.',
+    countdown: 'In Turkish for now. English edition in {days} days.',
+    emailLabel: 'Email address',
+    placeholder: 'Your email',
+    submit: 'Subscribe',
+  },
 }
 
 export type Dictionary = typeof en
@@ -133,6 +147,7 @@ const tr: Dictionary = {
     projects: 'Projeler',
     bookshelf: 'Kitaplık',
     resources: 'Kaynaklar',
+    photos: 'Fotoğraflar',
     about: 'Hakkımda',
     toggleMenu: 'Menüyü aç/kapat',
     toggleTheme: 'Temayı değiştir',
@@ -239,6 +254,19 @@ const tr: Dictionary = {
     description: 'Kişinin arkasındaki hikâye.',
     now: 'Şimdi',
     lastUpdated: 'Son güncelleme: Kasım 2026',
+  },
+  photos: {
+    title: 'Fotoğraflar',
+    // TBD: meta açıklaması, Arda yazacak. Boşken sitenin genel açıklaması kullanılır.
+    description: '',
+  },
+  newsletter: {
+    title: 'Bülten & Defter',
+    body: 'Ürünler, yatırım ve çalışma biçimim üzerine notlar.',
+    countdown: '',
+    emailLabel: 'E-posta adresi',
+    placeholder: 'E-posta adresin',
+    submit: 'Abone ol',
   },
 }
 

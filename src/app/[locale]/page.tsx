@@ -7,6 +7,7 @@ import { formatDate } from '@/lib/format'
 import { StatusBadge } from '@/components/status-badge'
 import { TagList } from '@/components/tag-list'
 import { TransitionLink } from '@/components/transition-link'
+import { NewsletterClipping } from '@/components/newsletter-clipping'
 import { isLocale, localizePath } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { pageMetadata } from '@/i18n/metadata'
@@ -34,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Home({ params }: Props) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
-  const { home: t, projects: pt } = getDictionary(locale)
+  const { home: t, projects: pt, newsletter } = getDictionary(locale)
 
   const posts = (await getAllPosts()).slice(0, 3)
   const projects = getProjects(locale)
@@ -49,7 +50,14 @@ export default async function Home({ params }: Props) {
   ]
 
   return (
-    <div>
+    <div className="relative">
+      {/* Newsletter on xl: in the empty right margin, level with the greeting; scrolls with the page */}
+      <NewsletterClipping
+        t={newsletter}
+        variant="margin"
+        className="hidden xl:block absolute top-0 left-full ml-12 2xl:ml-[88px]"
+      />
+
       {/* Intro — personality first */}
       <section className="mb-20">
         <h1 className="font-serif text-4xl mb-6">
@@ -207,6 +215,9 @@ export default async function Home({ params }: Props) {
           </Link>
         </section>
       ) : null}
+
+      {/* Newsletter — inline below xl; wide screens show it in the right margin beside the intro */}
+      <NewsletterClipping t={newsletter} variant="inline" className="xl:hidden mb-20" />
 
       {/* Connect */}
       <section>

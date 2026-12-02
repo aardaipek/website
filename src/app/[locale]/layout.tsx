@@ -9,6 +9,7 @@ import { Nav } from '@/components/nav'
 import { Footer } from '@/components/footer'
 import { isLocale, localeTags, localizePath, locales } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
+import { photos } from '@/lib/photos'
 import '../globals.css'
 
 const instrumentSerif = Instrument_Serif({
@@ -72,9 +73,21 @@ export default async function RootLayout({ children, params }: Props) {
   if (!isLocale(locale)) notFound()
   const { nav } = getDictionary(locale)
 
-  const links = (
-    ['writing', 'investing', 'projects', 'bookshelf', 'resources', 'about'] as const
-  ).map((key) => ({ href: localizePath(locale, `/${key}`), label: nav[key] }))
+  // Top menu keeps five pages so it fits the column; Bookshelf and Resources live in the footer.
+  // "Photos" appears only once the manifest has something in it.
+  const pages = [
+    'writing',
+    'investing',
+    'projects',
+    ...(photos.length > 0 ? (['photos'] as const) : []),
+    'about',
+  ] as const
+  const toLink = (key: (typeof pages)[number] | 'bookshelf' | 'resources') => ({
+    href: localizePath(locale, `/${key}`),
+    label: nav[key],
+  })
+  const links = pages.map(toLink)
+  const footerPages = (['bookshelf', 'resources'] as const).map(toLink)
 
   return (
     <html
@@ -96,7 +109,7 @@ export default async function RootLayout({ children, params }: Props) {
           <main className="flex-1 w-full max-w-2xl mx-auto px-6 py-12">
             {children}
           </main>
-          <Footer />
+          <Footer pages={footerPages} />
         </ThemeProvider>
         <Analytics />
       </body>
