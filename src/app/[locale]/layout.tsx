@@ -7,6 +7,7 @@ import { Analytics } from '@vercel/analytics/next'
 import { ThemeProvider } from '@/components/theme-provider'
 import { Nav } from '@/components/nav'
 import { Footer } from '@/components/footer'
+import { NewsletterClipping } from '@/components/newsletter-clipping'
 import { isLocale, localeTags, localizePath, locales } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import '../globals.css'
@@ -70,7 +71,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function RootLayout({ children, params }: Props) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
-  const { nav } = getDictionary(locale)
+  const { nav, newsletter } = getDictionary(locale)
 
   const links = (
     ['writing', 'investing', 'projects', 'bookshelf', 'resources', 'about'] as const
@@ -97,6 +98,12 @@ export default async function RootLayout({ children, params }: Props) {
             {children}
           </main>
           <Footer />
+          {/* Wide screens: the clipping is pinned in the empty right margin. Narrower screens get it inline on the home page. */}
+          <NewsletterClipping
+            t={newsletter}
+            variant="corner"
+            className="hidden xl:block"
+          />
         </ThemeProvider>
         <Analytics />
       </body>

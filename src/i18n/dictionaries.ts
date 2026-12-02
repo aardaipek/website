@@ -118,6 +118,15 @@ const en = {
     now: 'Now',
     lastUpdated: 'Last updated: November 2026',
   },
+  newsletter: {
+    title: 'Bülten & Defter',
+    body: 'I ship products on my own and I’m learning to invest. I write down what happened, with the numbers, misses included.',
+    countdown: 'In Turkish for now. English edition in {days} days.',
+    emailLabel: 'Email address',
+    placeholder: 'ada@lovelace.dev',
+    submit: 'Subscribe',
+    fine: 'Sent by Substack. One click to leave.',
+  },
 }
 
 export type Dictionary = typeof en
@@ -239,6 +248,15 @@ const tr: Dictionary = {
     description: 'Kişinin arkasındaki hikâye.',
     now: 'Şimdi',
     lastUpdated: 'Son güncelleme: Kasım 2026',
+  },
+  newsletter: {
+    title: 'Bülten & Defter',
+    body: 'Tek başıma ürün çıkarıyor, bir yandan yatırımı öğreniyorum. Olanı rakamlarıyla yazıyorum, tutmayanlar dahil.',
+    countdown: '',
+    emailLabel: 'E-posta adresi',
+    placeholder: 'cahit.arf@matematik.edu.tr',
+    submit: 'Abone ol',
+    fine: 'Substack üzerinden gelir. Çıkmak tek tık.',
   },
 }
 
