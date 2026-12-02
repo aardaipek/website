@@ -288,7 +288,7 @@ export default async function AboutPage({ params }: Props) {
       </div>
 
       <section className="mt-16">
-        <h2 className="text-sm font-medium text-stone-400 dark:text-stone-500 uppercase tracking-wider mb-6">
+        <h2 className="font-mono text-xs font-medium text-stone-500 dark:text-stone-400 uppercase tracking-[0.14em] mb-6">
           {t.now}
         </h2>
         <div className="space-y-3 text-stone-600 dark:text-stone-400 text-sm leading-relaxed">

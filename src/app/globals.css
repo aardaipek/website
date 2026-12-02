@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Newsreader sets narrow; 18px keeps the column near a 75-character measure. */
+body {
+  font-size: 1.125rem;
+  font-synthesis: none;
+}
+
 ::selection {
   background-color: #b45309;
   color: white;
