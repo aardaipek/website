@@ -55,10 +55,28 @@ export const photos: Photo[] = [
     alt: { tr: 'Kırmızı bir pagoda', en: 'A red pagoda' },
   },
   {
+    src: '/photos/gokkusagi.jpg',
+    width: 1800,
+    height: 2400,
+    alt: { tr: 'Ağaçların üzerinde gökkuşağı', en: 'A rainbow over the trees' },
+  },
+  {
     src: '/photos/tapinak.jpg',
     width: 2400,
     height: 1800,
     alt: { tr: 'Taş fenerli küçük bir tapınak', en: 'A small shrine with stone lanterns' },
+  },
+  {
+    src: '/photos/sahil-ogleden-sonra.jpg',
+    width: 2400,
+    height: 1800,
+    alt: { tr: 'Kayalıklardan denize ve kıyıdaki binalara bakış', en: 'The sea and the buildings on the shore, seen from the rocks' },
+  },
+  {
+    src: '/photos/bisiklet.jpg',
+    width: 2400,
+    height: 1800,
+    alt: { tr: 'Arda’nın yol bisikleti', en: 'Arda’s road bike' },
   },
 ]
 

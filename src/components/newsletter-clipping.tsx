@@ -6,10 +6,10 @@ import { EditionCountdown } from '@/components/edition-countdown'
 const SUBSCRIBE_URL = 'https://bultenvedefter.substack.com/subscribe'
 
 /**
- * The photograph that carries the card. A real frame from Arda's own archive;
- * swap the file here when a newer one is chosen. 768x1024 portrait.
+ * The photograph that carries the card: Arda's own frame of a remote-work day.
+ * The laptop screen is blurred in the file. Swap the file here when a newer one is chosen.
  */
-const PHOTO = { src: '/arda.jpg', width: 768, height: 1024, position: 'object-[50%_38%]' }
+const PHOTO = { src: '/photos/uzaktan-calisma.jpg', width: 1800, height: 2400, position: 'object-center' }
 
 type Props = {
   t: Dictionary['newsletter']

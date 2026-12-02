@@ -11,11 +11,9 @@ type Props = { params: Promise<{ locale: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
   if (!isLocale(locale) || photos.length === 0) return {}
-  const { title, description } = getDictionary(locale).photos
-  return pageMetadata(locale, '/photos', {
-    title,
-    description: description || undefined,
-  })
+  const { title } = getDictionary(locale).photos
+  // Not indexed by choice (2 Dec 2026): the page is for visitors, not search.
+  return { ...pageMetadata(locale, '/photos', { title }), robots: { index: false, follow: true } }
 }
 
 export default async function PhotosPage({ params }: Props) {
