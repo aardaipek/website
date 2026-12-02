@@ -87,7 +87,7 @@ export default async function Home({ params }: Props) {
       {/* Building — featured project first */}
       {featured ? (
         <section className="mb-20">
-          <h2 className="text-sm font-medium text-stone-400 dark:text-stone-500 uppercase tracking-wider mb-6">
+          <h2 className="font-mono text-xs font-medium text-stone-500 dark:text-stone-400 uppercase tracking-[0.14em] mb-6">
             {t.building}
           </h2>
 
@@ -157,7 +157,7 @@ export default async function Home({ params }: Props) {
 
       {/* What I'm into */}
       <section className="mb-20">
-        <h2 className="text-sm font-medium text-stone-400 dark:text-stone-500 uppercase tracking-wider mb-6">
+        <h2 className="font-mono text-xs font-medium text-stone-500 dark:text-stone-400 uppercase tracking-[0.14em] mb-6">
           {t.into}
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -181,7 +181,7 @@ export default async function Home({ params }: Props) {
       {/* Recent writing */}
       {posts.length > 0 ? (
         <section className="mb-20">
-          <h2 className="text-sm font-medium text-stone-400 dark:text-stone-500 uppercase tracking-wider mb-6">
+          <h2 className="font-mono text-xs font-medium text-stone-500 dark:text-stone-400 uppercase tracking-[0.14em] mb-6">
             {t.recentlyWritten}
           </h2>
           <div className="space-y-4">
@@ -221,7 +221,7 @@ export default async function Home({ params }: Props) {
 
       {/* Connect */}
       <section>
-        <h2 className="text-sm font-medium text-stone-400 dark:text-stone-500 uppercase tracking-wider mb-6">
+        <h2 className="font-mono text-xs font-medium text-stone-500 dark:text-stone-400 uppercase tracking-[0.14em] mb-6">
           {t.elsewhere}
         </h2>
         <div className="flex flex-wrap gap-x-6 gap-y-2">

@@ -119,7 +119,7 @@ export default async function ProjectPage({ params }: Props) {
         </div>
 
         <section className="mb-12">
-          <h2 className="text-sm font-medium text-stone-400 dark:text-stone-500 uppercase tracking-wider mb-5">
+          <h2 className="font-mono text-xs font-medium text-stone-500 dark:text-stone-400 uppercase tracking-[0.14em] mb-5">
             {t.whatItDoes}
           </h2>
           <ul className="space-y-3 text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
@@ -135,7 +135,7 @@ export default async function ProjectPage({ params }: Props) {
         </section>
 
         <section className="mb-12">
-          <h2 className="text-sm font-medium text-stone-400 dark:text-stone-500 uppercase tracking-wider mb-5">
+          <h2 className="font-mono text-xs font-medium text-stone-500 dark:text-stone-400 uppercase tracking-[0.14em] mb-5">
             {t.whereItStands}
           </h2>
           <p className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
@@ -145,7 +145,7 @@ export default async function ProjectPage({ params }: Props) {
 
         {project.stack ? (
           <section>
-            <h2 className="text-sm font-medium text-stone-400 dark:text-stone-500 uppercase tracking-wider mb-5">
+            <h2 className="font-mono text-xs font-medium text-stone-500 dark:text-stone-400 uppercase tracking-[0.14em] mb-5">
               {t.builtWith}
             </h2>
             <TagList tags={project.stack} />

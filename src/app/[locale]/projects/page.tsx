@@ -37,7 +37,7 @@ export default async function ProjectsPage({ params }: Props) {
 
         {groups.map(({ title, items }) => (
           <section key={title} className="mb-14 last:mb-0">
-            <h2 className="text-sm font-medium text-stone-400 dark:text-stone-500 uppercase tracking-wider mb-4">
+            <h2 className="font-mono text-xs font-medium text-stone-500 dark:text-stone-400 uppercase tracking-[0.14em] mb-4">
               {title}
             </h2>
             <div className="space-y-2">

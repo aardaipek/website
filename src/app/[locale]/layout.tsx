@@ -1,8 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { GeistSans } from 'geist/font/sans'
-import { GeistMono } from 'geist/font/mono'
-import { Instrument_Serif } from 'next/font/google'
+import { Gloock, IBM_Plex_Mono, Newsreader } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { ThemeProvider } from '@/components/theme-provider'
 import { Nav } from '@/components/nav'
@@ -12,10 +10,27 @@ import { getDictionary } from '@/i18n/dictionaries'
 import { photos } from '@/lib/photos'
 import '../globals.css'
 
-const instrumentSerif = Instrument_Serif({
+// Type system: a newsprint headline face over a reading serif, mono for labels.
+// latin-ext carries the Turkish letters (ğ, ş, ı, İ).
+const display = Gloock({
   weight: '400',
   subsets: ['latin', 'latin-ext'],
-  variable: '--font-serif',
+  variable: '--font-display',
+  display: 'swap',
+})
+
+const body = Newsreader({
+  subsets: ['latin', 'latin-ext'],
+  style: ['normal', 'italic'],
+  axes: ['opsz'],
+  variable: '--font-body',
+  display: 'swap',
+})
+
+const mono = IBM_Plex_Mono({
+  weight: ['400', '500'],
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-mono',
   display: 'swap',
 })
 
@@ -92,7 +107,7 @@ export default async function RootLayout({ children, params }: Props) {
   return (
     <html
       lang={locale}
-      className={`${GeistSans.variable} ${GeistMono.variable} ${instrumentSerif.variable}`}
+      className={`${display.variable} ${body.variable} ${mono.variable}`}
       suppressHydrationWarning
     >
       <body className="bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100 antialiased font-sans min-h-screen flex flex-col transition-colors duration-300">
