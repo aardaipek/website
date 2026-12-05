@@ -28,8 +28,8 @@ const books: Book[] = [
     author: 'Benjamin Graham',
     category: 'Finance',
     note: {
-      en: 'The bible of value investing. Dense but essential.',
-      tr: 'Değer yatırımının kutsal kitabı. Yoğun ama vazgeçilmez.',
+      en: 'The classic on value investing. Slow to read, worth it.',
+      tr: 'Değer yatırımının klasiği. Yavaş okunuyor ama değiyor.',
     },
   },
   {
@@ -46,8 +46,8 @@ const books: Book[] = [
     author: 'Martin Kleppmann',
     category: 'Engineering',
     note: {
-      en: 'The best technical book I have read. Period.',
-      tr: 'Okuduğum en iyi teknik kitap. Nokta.',
+      en: 'The best technical book I’ve read.',
+      tr: 'Okuduğum en iyi teknik kitap.',
     },
   },
   {
@@ -60,8 +60,8 @@ const books: Book[] = [
     author: 'James Clear',
     category: 'Self',
     note: {
-      en: 'Small changes, remarkable results. I keep coming back to this.',
-      tr: 'Küçük değişiklikler, dikkat çekici sonuçlar. Tekrar tekrar dönüyorum.',
+      en: 'I keep going back to it.',
+      tr: 'Tekrar tekrar dönüyorum.',
     },
   },
 ]

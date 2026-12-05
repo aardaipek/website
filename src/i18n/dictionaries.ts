@@ -83,7 +83,7 @@ const en = {
     title: 'Bookshelf',
     description: 'Books that shaped my thinking.',
     intro:
-      'Books that shaped my thinking. Not a complete list — just the ones that stuck.',
+      'Books that changed how I think. There are others; these are the ones I remember best.',
     categories: {
       Finance: 'Finance',
       Engineering: 'Engineering',
@@ -201,7 +201,7 @@ const tr: Dictionary = {
     title: 'Kitaplık',
     description: 'Düşünce biçimimi şekillendiren kitaplar.',
     intro:
-      'Düşünce biçimimi şekillendiren kitaplar. Eksiksiz bir liste değil — sadece akılda kalanlar.',
+      'Düşünme biçimimi değiştiren kitaplar. Başkaları da var; en çok aklımda kalanlar bunlar.',
     categories: {
       Finance: 'Finans',
       Engineering: 'Mühendislik',
