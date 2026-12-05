@@ -121,15 +121,13 @@ function story(locale: Locale) {
           ikisi de uzun vadeli düşünmeyi ödüllendiriyor.
         </p>
         <p>
-          Ekran başında değilsem beni İstanbul’un bir yerlerinde bisiklette,
-          bir F1 yarışı izlerken ya da evin asıl patronu kedim Luna ile koltukta
-          bulabilirsin.
+          Ekran başında değilsem genelde İstanbul’da bisiklet sürüyorum, F1
+          izliyorum ya da evin asıl patronu kedim Luna ile koltuktayım.
         </p>
         <CyclingPhotos locale={locale} />
         <p>
-          Bu site bütün bunların bir araya geldiği yer. Öğrendiklerimi yazıyor,
-          geliştirdiklerimi paylaşıyor ve unutmak istemediğim şeylerin kaydını
-          tutuyorum.
+          Bu sitede öğrendiklerimi ve yaptıklarımı yazıyor, kaybetmek
+          istemediğim notları tutuyorum.
         </p>
       </>
     )
@@ -185,15 +183,13 @@ function story(locale: Locale) {
         they&apos;re both systems, and both reward long-term thinking.
       </p>
       <p>
-        When I&apos;m not at a screen, you&apos;ll find me on my bike somewhere
-        around Istanbul, watching an F1 race, or on the couch with Luna (my
-        cat, who runs the house).
+        Away from the screen I&apos;m usually cycling around Istanbul,
+        watching F1, or on the couch with my cat Luna, who runs the house.
       </p>
       <CyclingPhotos locale={locale} />
       <p>
-        This website is where all of these things come together. I write about
-        what I learn, share what I build, and keep a record of things I
-        don&apos;t want to forget.
+        On this site I write about what I&apos;m learning and what I build,
+        and keep notes I don&apos;t want to lose.
       </p>
     </>
   )
@@ -215,12 +211,11 @@ function now(locale: Locale) {
     return (
       <>
         <p>
-          Prisync’te Senior Full-Stack Developer olarak çalışıyorum &mdash;
-          Node.js, React, AWS ve aradaki her şey.
+          Prisync’te Senior Full-Stack Developer (Node.js, React, AWS).
         </p>
         <p>
-          Hiroo Studio’yu agentic engineer olarak yürütüyorum &mdash; AI
-          ajanlarıyla AI destekli ürünler geliştiriyorum.
+          Hiroo Studio’yu agentic engineer olarak yürütüyorum; kodun büyük
+          kısmını AI ajanları benimle birlikte yazıyor.
         </p>
         <p>
           iPhone için AI destekli Chat Wrapped uygulaması Receipts App
@@ -242,12 +237,11 @@ function now(locale: Locale) {
   return (
     <>
       <p>
-        Working at Prisync as a Senior Full-Stack Developer &mdash; Node.js,
-        React, AWS, and everything in between.
+        Senior Full-Stack Developer at Prisync (Node.js, React, AWS).
       </p>
       <p>
-        Running Hiroo Studio as an agentic engineer &mdash; building AI-powered
-        products with a team of AI agents.
+        Running Hiroo Studio as an agentic engineer; AI agents write much of
+        the code with me.
       </p>
       <p>
         Receipts, an AI Chat Wrapped app for iPhone, is live on the App Store.
