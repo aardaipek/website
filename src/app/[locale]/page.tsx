@@ -10,6 +10,7 @@ import { isLocale, localizePath } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { pageMetadata } from '@/i18n/metadata'
 import galataDashboard from '../../../public/projects/galata-finance-dashboard.webp'
+import { HomeActivity } from './home-activity'
 import { HomeProjects } from './home-projects'
 import styles from './home.module.css'
 
@@ -148,6 +149,7 @@ export default async function Home({ params }: Props) {
       ) : null}
 
       <HomeProjects locale={locale} projects={projects} />
+      <HomeActivity locale={locale} />
 
       {/* Connect */}
       <section>
