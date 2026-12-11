@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { ProjectFigureBlock } from '@/components/project-figure'
 import { StatusBadge } from '@/components/status-badge'
 import { TagList } from '@/components/tag-list'
 import { TransitionLink } from '@/components/transition-link'
@@ -133,6 +134,23 @@ export default async function ProjectPage({ params }: Props) {
             ))}
           </ul>
         </section>
+
+        {detail.figures?.map((figure) => (
+          <ProjectFigureBlock key={figure.title} figure={figure} />
+        ))}
+
+        {detail.decision ? (
+          <section className="mb-12">
+            <h2 className="type-label text-stone-500 dark:text-stone-400 mb-5">
+              {detail.decision.title}
+            </h2>
+            <div className="space-y-4 text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
+              {detail.decision.paragraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+          </section>
+        ) : null}
 
         <section className="mb-12">
           <h2 className="type-label text-stone-500 dark:text-stone-400 mb-5">

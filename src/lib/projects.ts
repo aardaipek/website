@@ -6,6 +6,39 @@ export type ProjectStatus = 'live' | 'earlyAccess' | 'soon' | 'building' | 'paus
 export type Platform = 'Web' | 'iOS' | 'macOS'
 export type ProjectLinkKind = 'website' | 'webApp' | 'appStore' | 'macAppStore'
 
+export type FigureTone = 'device' | 'ai'
+
+type InventoryFigureSource = {
+  kind: 'inventory'
+  title: Localized
+  caption: Localized
+  legend: Record<FigureTone, Localized>
+  rows: { label: Localized; counts: Record<FigureTone, number> }[]
+}
+
+type QuotesFigureSource = {
+  kind: 'quotes'
+  title: Localized
+  caption: Localized
+  legend: { found: Localized; missing: Localized }
+  groups: {
+    label: Localized
+    runs: { model: string; produced: number; verified: number }[]
+  }[]
+}
+
+type FigureSource = InventoryFigureSource | QuotesFigureSource
+
+type Localize<T> = T extends Localized
+  ? string
+  : T extends (infer U)[]
+    ? Localize<U>[]
+    : T extends object
+      ? { [K in keyof T]: Localize<T[K]> }
+      : T
+
+export type ProjectFigure = Localize<FigureSource>
+
 type ProjectSource = {
   slug: string
   name: string
@@ -22,13 +55,23 @@ type ProjectSource = {
   detail?: {
     intro: Localized[]
     highlights: Localized[]
+    /** Charts shown between the highlights and the current status. */
+    figures?: FigureSource[]
+    /** A short decision case, shown after the figures. */
+    decision?: { title: Localized; paragraphs: Localized[] }
     now: Localized
   }
 }
 
 export type Project = Omit<ProjectSource, 'tagline' | 'detail'> & {
   tagline: string
-  detail?: { intro: string[]; highlights: string[]; now: string }
+  detail?: {
+    intro: string[]
+    highlights: string[]
+    figures?: ProjectFigure[]
+    decision?: { title: string; paragraphs: string[] }
+    now: string
+  }
 }
 
 const sources: ProjectSource[] = [
@@ -124,6 +167,91 @@ const sources: ProjectSource[] = [
           tr: 'Ücretsiz önizleme, tek seferlik sohbet kilidi ya da abonelik',
         },
       ],
+      figures: [
+        {
+          kind: 'inventory',
+          title: { en: 'Receipt architecture', tr: 'Fişin mimarisi' },
+          caption: {
+            en: 'Each square counts one row in the original card design (27 September 2026). Device cards are calculated on the iPhone. AI cards run only with permission, on a sample where names are replaced by codes. Sections added in later versions are not counted.',
+            tr: 'Her kare ilk tasarım belgesindeki kart tablosunun bir satırı (27 Eylül 2026). Cihazdaki kartlar iPhone’da hesaplanıyor. AI kartları yalnızca izinle, isimlerin kodlandığı bir örnek üzerinde çalışıyor. Sonraki sürümlerde eklenen bölümler sayıya dahil değil.',
+          },
+          legend: {
+            device: { en: 'Calculated on the device', tr: 'Cihazda hesaplanıyor' },
+            ai: { en: 'AI', tr: 'AI' },
+          },
+          rows: [
+            {
+              label: { en: 'One-on-one chat', tr: 'Birebir sohbet' },
+              counts: { device: 10, ai: 4 },
+            },
+            {
+              label: { en: 'Group chat', tr: 'Grup sohbeti' },
+              counts: { device: 8, ai: 3 },
+            },
+          ],
+        },
+        {
+          kind: 'quotes',
+          title: {
+            en: 'Which quotes passed verification?',
+            tr: 'Hangi alıntılar doğrulamadan geçti?',
+          },
+          caption: {
+            en: 'Three synthetic chats, two models, one run per scenario for each configuration shown (29 September 2026). Both used the new prompt. A separate Sonnet run at medium effort gave the same counts. Each cell is a quote the model produced. A quote counts as verified if it matches part of a message from the same person after case and spacing are normalized, and contains at least four non-space characters. The outlined square in the Gemini group run is 👀. It appeared in the chat but was too short to pass. The sample is small, so it says nothing about which model is better.',
+            tr: 'Üç sentetik sohbet, iki model, grafikteki her yapılandırma için senaryo başına tek koşu (29 Eylül 2026). İki modelde de yeni prompt kullanıldı. Sonnet’in orta düzey akıl yürütme ayarıyla yapılan ayrı koşuda da sayılar aynı çıktı. Her kutu modelin ürettiği bir alıntı. Alıntı, büyük-küçük harf ve boşluk farkları giderildikten sonra boşluklar hariç en az dört karakter içeriyorsa ve o kişinin örnek mesajlarında geçiyorsa doğrulanmış sayılıyor. Gemini grup koşusundaki içi boş kare 👀 mesajını gösteriyor. Mesaj sohbette geçiyordu ancak uzunluk eşiğinin altında kaldı. Örnek küçük, hangi modelin daha iyi olduğunu göstermez.',
+          },
+          legend: {
+            found: { en: 'Verified', tr: 'Doğrulandı' },
+            missing: { en: 'Not verified', tr: 'Doğrulanamadı' },
+          },
+          groups: [
+            {
+              label: { en: 'Turkish one-on-one', tr: 'TR birebir' },
+              runs: [
+                { model: 'Sonnet 5.5', produced: 9, verified: 9 },
+                { model: 'Gemini 3.8 Flash', produced: 8, verified: 8 },
+              ],
+            },
+            {
+              label: {
+                en: 'English chat, Turkish report',
+                tr: 'EN sohbet, TR rapor',
+              },
+              runs: [
+                { model: 'Sonnet 5.5', produced: 9, verified: 9 },
+                { model: 'Gemini 3.8 Flash', produced: 9, verified: 9 },
+              ],
+            },
+            {
+              label: { en: 'Turkish group', tr: 'TR grup' },
+              runs: [
+                { model: 'Sonnet 5.5', produced: 7, verified: 7 },
+                { model: 'Gemini 3.8 Flash', produced: 7, verified: 6 },
+              ],
+            },
+          ],
+        },
+      ],
+      decision: {
+        title: {
+          en: 'Why I dropped the country screen and chose postcards for sharing',
+          tr: 'Ülke ekranından neden vazgeçtim, paylaşım için neden kartpostalı seçtim?',
+        },
+        paragraphs: [
+          {
+            en: 'On 1 December I had an idea: a screen that shows, country by country, the most-read book, the most-played song, the most-watched show and the most-visited place, built from the answers people give in a Wrapped they fill in themselves.',
+            tr: '1 Aralık’ta bir fikir geldi: kullanıcıların kendi Wrapped’ına yazdığı cevaplardan, ülke ülke en çok okunan kitabı, dinlenen şarkıyı, izlenen diziyi ve gidilen yeri gösteren bir ekran.',
+          },
+          {
+            en: 'On 2 December I decided not to build it. The answers would have to be collected on a server, which changes the promise that stats stay on the phone and the App Privacy label. Free text counts “Bali”, “bali” and “Bali 🌴” as three places, so people would have to pick from a catalogue. With a threshold of about 20 people per country, the screen would also sit mostly empty. What I wanted from the idea was fun, and an app that is more than chat analysis. The Wrapped people fill in themselves will cover the second part.',
+            tr: '2 Aralık’ta yapmamaya karar verdim. Cevapların bir sunucuda toplanması gerekirdi; bu da “istatistikler telefonda kalır” sözünü ve App Privacy etiketini değiştirirdi. Serbest metinde “Bali”, “bali” ve “Bali 🌴” üç ayrı yer sayıldığı için katalogdan seçim de gerekirdi. Ülke başına yaklaşık 20 kişilik bir eşikle ekran büyük ihtimalle boş kalırdı. Fikirden istediğim eğlenceydi ve uygulamanın yalnız sohbet analizi olmamasıydı; ikincisini kullanıcının kendi doldurduğu Wrapped karşılayacak.',
+          },
+          {
+            en: 'The social side was going to be a friend award card. I replaced it with a postcard. In the planned design, the browser reads the names and note from the part of the link after #. The browser omits that part when it requests the page from our server. Anyone with the full link can read the card. If the user base grows, the country screen can come back. Both the self-made Wrapped and the postcard are planned for version 1.0.2.',
+            tr: 'Sosyal tarafı arkadaşa verilen bir ödül kartı karşılayacaktı. Onun yerine kartpostal koydum. Tasarıma göre tarayıcı, isimleri ve notu bağlantının # işaretinden sonraki bölümünden okuyacak. Tarayıcı sayfayı sunucumuzdan isterken bu bölümü göndermiyor. Bağlantının tamamını alan herkes kartı okuyabilir. Kullanıcı sayısı büyürse ülke ekranı yeniden açılabilir. Kendi Wrapped’ın ve kartpostal 1.0.2 için planlandı.',
+          },
+        ],
+      },
       now: {
         en: 'Live on the App Store for iPhone since 20 November 2026. It’s the studio’s main focus right now.',
         tr: '20 Kasım 2026’dan beri iPhone için App Store’da yayında. Stüdyonun şu anki ana odağı.',
@@ -452,6 +580,25 @@ const sources: ProjectSource[] = [
   },
 ]
 
+function localizeFigure(figure: FigureSource, locale: Locale): ProjectFigure {
+  if (figure.kind === 'inventory') {
+    return {
+      kind: 'inventory',
+      title: figure.title[locale],
+      caption: figure.caption[locale],
+      legend: { device: figure.legend.device[locale], ai: figure.legend.ai[locale] },
+      rows: figure.rows.map((row) => ({ label: row.label[locale], counts: row.counts })),
+    }
+  }
+  return {
+    kind: 'quotes',
+    title: figure.title[locale],
+    caption: figure.caption[locale],
+    legend: { found: figure.legend.found[locale], missing: figure.legend.missing[locale] },
+    groups: figure.groups.map((group) => ({ label: group.label[locale], runs: group.runs })),
+  }
+}
+
 function localize(source: ProjectSource, locale: Locale): Project {
   const { tagline, detail, ...rest } = source
   return {
@@ -460,6 +607,11 @@ function localize(source: ProjectSource, locale: Locale): Project {
     detail: detail && {
       intro: detail.intro.map((p) => p[locale]),
       highlights: detail.highlights.map((h) => h[locale]),
+      figures: detail.figures?.map((figure) => localizeFigure(figure, locale)),
+      decision: detail.decision && {
+        title: detail.decision.title[locale],
+        paragraphs: detail.decision.paragraphs.map((p) => p[locale]),
+      },
       now: detail.now[locale],
     },
   }
