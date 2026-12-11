@@ -6,28 +6,29 @@ export type ProjectStatus = 'live' | 'earlyAccess' | 'soon' | 'building' | 'paus
 export type Platform = 'Web' | 'iOS' | 'macOS'
 export type ProjectLinkKind = 'website' | 'webApp' | 'appStore' | 'macAppStore'
 
-export type FigureTone = 'device' | 'ai'
-
-type InventoryFigureSource = {
-  kind: 'inventory'
+type EvidenceSource = {
   title: Localized
-  caption: Localized
-  legend: Record<FigureTone, Localized>
-  rows: { label: Localized; counts: Record<FigureTone, number> }[]
+  kpis: { label: Localized; value: Localized; note: Localized }[]
+  chart: {
+    title: Localized
+    unit: Localized
+    /** Right end of the time axis, in seconds. */
+    axisMax: number
+    legend: { mean: Localized; range: Localized }
+    groups: {
+      label: string
+      rows: {
+        label: Localized
+        meanMs: number
+        minMs: number
+        maxMs: number
+        tokens: number
+      }[]
+    }[]
+  }
+  /** What the numbers cover and what they do not. */
+  scope: Localized
 }
-
-type QuotesFigureSource = {
-  kind: 'quotes'
-  title: Localized
-  caption: Localized
-  legend: { found: Localized; missing: Localized }
-  groups: {
-    label: Localized
-    runs: { model: string; produced: number; verified: number }[]
-  }[]
-}
-
-type FigureSource = InventoryFigureSource | QuotesFigureSource
 
 type Localize<T> = T extends Localized
   ? string
@@ -37,7 +38,7 @@ type Localize<T> = T extends Localized
       ? { [K in keyof T]: Localize<T[K]> }
       : T
 
-export type ProjectFigure = Localize<FigureSource>
+export type ProjectEvidence = Localize<EvidenceSource>
 
 type ProjectSource = {
   slug: string
@@ -55,10 +56,8 @@ type ProjectSource = {
   detail?: {
     intro: Localized[]
     highlights: Localized[]
-    /** Charts shown between the highlights and the current status. */
-    figures?: FigureSource[]
-    /** A short decision case, shown after the figures. */
-    decision?: { title: Localized; paragraphs: Localized[] }
+    /** Measured numbers and a chart, shown between the highlights and the current status. */
+    evidence?: EvidenceSource
     now: Localized
   }
 }
@@ -68,8 +67,7 @@ export type Project = Omit<ProjectSource, 'tagline' | 'detail'> & {
   detail?: {
     intro: string[]
     highlights: string[]
-    figures?: ProjectFigure[]
-    decision?: { title: string; paragraphs: string[] }
+    evidence?: ProjectEvidence
     now: string
   }
 }
@@ -167,90 +165,124 @@ const sources: ProjectSource[] = [
           tr: 'Ücretsiz önizleme, tek seferlik sohbet kilidi ya da abonelik',
         },
       ],
-      figures: [
-        {
-          kind: 'inventory',
-          title: { en: 'Receipt architecture', tr: 'Fişin mimarisi' },
-          caption: {
-            en: 'Each square counts one row in the original card design (27 September 2026). Device cards are calculated on the iPhone. AI cards run only with permission, on a sample where names are replaced by codes. Sections added in later versions are not counted.',
-            tr: 'Her kare ilk tasarım belgesindeki kart tablosunun bir satırı (27 Eylül 2026). Cihazdaki kartlar iPhone’da hesaplanıyor. AI kartları yalnızca izinle, isimlerin kodlandığı bir örnek üzerinde çalışıyor. Sonraki sürümlerde eklenen bölümler sayıya dahil değil.',
-          },
-          legend: {
-            device: { en: 'Calculated on the device', tr: 'Cihazda hesaplanıyor' },
-            ai: { en: 'AI', tr: 'AI' },
-          },
-          rows: [
-            {
-              label: { en: 'One-on-one chat', tr: 'Birebir sohbet' },
-              counts: { device: 10, ai: 4 },
+      evidence: {
+        title: { en: 'What was measured', tr: 'Neler ölçüldü' },
+        kpis: [
+          {
+            label: { en: 'Eval runs completed', tr: 'Tamamlanan eval koşusu' },
+            value: { en: '15/15', tr: '15/15' },
+            note: {
+              en: '3 synthetic chats, 5 configurations, 1 run each (29 Sep 2026).',
+              tr: '3 sentetik sohbet, 5 yapılandırma, her biri tek koşu (29 Eylül 2026).',
             },
-            {
-              label: { en: 'Group chat', tr: 'Grup sohbeti' },
-              counts: { device: 8, ai: 3 },
+          },
+          {
+            label: { en: 'Tokens used', tr: 'Harcanan token' },
+            value: { en: '81,870', tr: '81.870' },
+            note: {
+              en: '59,083 input and 22,787 output, of which 6,778 were reasoning tokens. Sum of the 15 runs.',
+              tr: '59.083 girdi ve 22.787 çıktı; çıktının 6.778’i akıl yürütme tokenı. 15 koşunun toplamı.',
             },
-          ],
-        },
-        {
-          kind: 'quotes',
+          },
+          {
+            label: { en: 'Average response time', tr: 'Ortalama yanıt süresi' },
+            value: { en: '16.2 s', tr: '16,2 sn' },
+            note: {
+              en: 'Median 16.8 s, fastest 10.8 s, slowest 20.3 s, from the same 15 runs.',
+              tr: 'Medyan 16,8 sn, en hızlı 10,8 sn, en yavaş 20,3 sn; aynı 15 koşudan.',
+            },
+          },
+          {
+            label: { en: 'Quotes verified', tr: 'Doğrulanan alıntı' },
+            value: { en: '125/127', tr: '125/127' },
+            note: {
+              en: 'Quotes the models produced that matched a real message from the same person. Both misses were Gemini runs.',
+              tr: 'Modellerin ürettiği alıntılardan, aynı kişinin gerçek bir mesajıyla eşleşenler. İki eksik de Gemini koşularında.',
+            },
+          },
+          {
+            label: { en: 'Proxy tests passing', tr: 'Geçen proxy testi' },
+            value: { en: '98', tr: '98' },
+            note: {
+              en: '13 test files, run locally on 11 Dec 2026. The iPhone app’s tests are not counted.',
+              tr: '13 test dosyası, 11 Aralık 2026’da yerelde çalıştırıldı. iPhone uygulamasının testleri sayıya dahil değil.',
+            },
+          },
+          {
+            label: {
+              en: 'Claude models in the commit history',
+              tr: 'Commit geçmişindeki Claude modeli',
+            },
+            value: { en: '2', tr: '2' },
+            note: {
+              en: 'Opus 5.5 signed 155 commits (27 Sep to 30 Nov 2026), Sonnet 5.5 signed 3 (26 Nov 2026). The number of agents that worked on Receipts has no data: sessions are not logged per project, and a model is not an agent.',
+              tr: 'Opus 5.5 155 commit imzaladı (27 Eylül–30 Kasım 2026), Sonnet 5.5 3 commit (26 Kasım 2026). Receipts üzerinde çalışan ajan sayısı için veri yok: oturumlar proje bazında kaydedilmiyor ve model ajan demek değil.',
+            },
+          },
+        ],
+        chart: {
           title: {
-            en: 'Which quotes passed verification?',
-            tr: 'Hangi alıntılar doğrulamadan geçti?',
+            en: 'Response time by configuration',
+            tr: 'Yapılandırmaya göre yanıt süresi',
           },
-          caption: {
-            en: 'Three synthetic chats, two models, one run per scenario for each configuration shown (29 September 2026). Both used the new prompt. A separate Sonnet run at medium effort gave the same counts. Each cell is a quote the model produced. A quote counts as verified if it matches part of a message from the same person after case and spacing are normalized, and contains at least four non-space characters. The outlined square in the Gemini group run is 👀. It appeared in the chat but was too short to pass. The sample is small, so it says nothing about which model is better.',
-            tr: 'Üç sentetik sohbet, iki model, grafikteki her yapılandırma için senaryo başına tek koşu (29 Eylül 2026). İki modelde de yeni prompt kullanıldı. Sonnet’in orta düzey akıl yürütme ayarıyla yapılan ayrı koşuda da sayılar aynı çıktı. Her kutu modelin ürettiği bir alıntı. Alıntı, büyük-küçük harf ve boşluk farkları giderildikten sonra boşluklar hariç en az dört karakter içeriyorsa ve o kişinin örnek mesajlarında geçiyorsa doğrulanmış sayılıyor. Gemini grup koşusundaki içi boş kare 👀 mesajını gösteriyor. Mesaj sohbette geçiyordu ancak uzunluk eşiğinin altında kaldı. Örnek küçük, hangi modelin daha iyi olduğunu göstermez.',
-          },
+          unit: { en: 'seconds', tr: 'saniye' },
+          axisMax: 20,
           legend: {
-            found: { en: 'Verified', tr: 'Doğrulandı' },
-            missing: { en: 'Not verified', tr: 'Doğrulanamadı' },
+            mean: { en: 'Average of 3 runs', tr: '3 koşunun ortalaması' },
+            range: { en: 'Fastest to slowest run', tr: 'En hızlıdan en yavaşa' },
           },
           groups: [
             {
-              label: { en: 'Turkish one-on-one', tr: 'TR birebir' },
-              runs: [
-                { model: 'Sonnet 5.5', produced: 9, verified: 9 },
-                { model: 'Gemini 3.8 Flash', produced: 8, verified: 8 },
+              label: 'Sonnet 5.5',
+              rows: [
+                {
+                  label: { en: 'Previous prompt', tr: 'Önceki prompt' },
+                  meanMs: 18142,
+                  minMs: 14380,
+                  maxMs: 20269,
+                  tokens: 17087,
+                },
+                {
+                  label: { en: 'New prompt', tr: 'Yeni prompt' },
+                  meanMs: 15659,
+                  minMs: 12322,
+                  maxMs: 17770,
+                  tokens: 16365,
+                },
+                {
+                  label: { en: 'New prompt, medium effort', tr: 'Yeni prompt, orta düzey akıl yürütme' },
+                  meanMs: 15596,
+                  minMs: 11906,
+                  maxMs: 18111,
+                  tokens: 16189,
+                },
               ],
             },
             {
-              label: {
-                en: 'English chat, Turkish report',
-                tr: 'EN sohbet, TR rapor',
-              },
-              runs: [
-                { model: 'Sonnet 5.5', produced: 9, verified: 9 },
-                { model: 'Gemini 3.8 Flash', produced: 9, verified: 9 },
-              ],
-            },
-            {
-              label: { en: 'Turkish group', tr: 'TR grup' },
-              runs: [
-                { model: 'Sonnet 5.5', produced: 7, verified: 7 },
-                { model: 'Gemini 3.8 Flash', produced: 7, verified: 6 },
+              label: 'Gemini 3.8 Flash',
+              rows: [
+                {
+                  label: { en: 'Previous prompt', tr: 'Önceki prompt' },
+                  meanMs: 14965,
+                  minMs: 10787,
+                  maxMs: 20151,
+                  tokens: 15712,
+                },
+                {
+                  label: { en: 'New prompt', tr: 'Yeni prompt' },
+                  meanMs: 16574,
+                  minMs: 15527,
+                  maxMs: 18398,
+                  tokens: 16517,
+                },
               ],
             },
           ],
         },
-      ],
-      decision: {
-        title: {
-          en: 'Why I dropped the country screen and chose postcards for sharing',
-          tr: 'Ülke ekranından neden vazgeçtim, paylaşım için neden kartpostalı seçtim?',
+        scope: {
+          en: 'Scope: three synthetic chats (Turkish one-on-one, English chat with a Turkish report, Turkish group), one run per configuration. All 15 requests were sent at the same time, so the times are not what a single user waits. This is not real user data or live traffic, and the sample is too small to rank the models. There is no evidence of a real user count, so none is shown.',
+          tr: 'Kapsam: üç sentetik sohbet (TR birebir, EN sohbet TR rapor, TR grup), her yapılandırma için tek koşu. 15 isteğin hepsi aynı anda gönderildi; yani süreler tek bir kullanıcının beklediği süre değil. Gerçek kullanıcı verisi ya da canlı trafik değil, örnek de modelleri sıralamak için çok küçük. Gerçek kullanıcı sayısına dair kanıt yok, bu yüzden sayı gösterilmiyor.',
         },
-        paragraphs: [
-          {
-            en: 'On 1 December I had an idea: a screen that shows, country by country, the most-read book, the most-played song, the most-watched show and the most-visited place, built from the answers people give in a Wrapped they fill in themselves.',
-            tr: '1 Aralık’ta bir fikir geldi: kullanıcıların kendi Wrapped’ına yazdığı cevaplardan, ülke ülke en çok okunan kitabı, dinlenen şarkıyı, izlenen diziyi ve gidilen yeri gösteren bir ekran.',
-          },
-          {
-            en: 'On 2 December I decided not to build it. The answers would have to be collected on a server, which changes the promise that stats stay on the phone and the App Privacy label. Free text counts “Bali”, “bali” and “Bali 🌴” as three places, so people would have to pick from a catalogue. With a threshold of about 20 people per country, the screen would also sit mostly empty. What I wanted from the idea was fun, and an app that is more than chat analysis. The Wrapped people fill in themselves will cover the second part.',
-            tr: '2 Aralık’ta yapmamaya karar verdim. Cevapların bir sunucuda toplanması gerekirdi; bu da “istatistikler telefonda kalır” sözünü ve App Privacy etiketini değiştirirdi. Serbest metinde “Bali”, “bali” ve “Bali 🌴” üç ayrı yer sayıldığı için katalogdan seçim de gerekirdi. Ülke başına yaklaşık 20 kişilik bir eşikle ekran büyük ihtimalle boş kalırdı. Fikirden istediğim eğlenceydi ve uygulamanın yalnız sohbet analizi olmamasıydı; ikincisini kullanıcının kendi doldurduğu Wrapped karşılayacak.',
-          },
-          {
-            en: 'The social side was going to be a friend award card. I replaced it with a postcard. In the planned design, the browser reads the names and note from the part of the link after #. The browser omits that part when it requests the page from our server. Anyone with the full link can read the card. If the user base grows, the country screen can come back. Both the self-made Wrapped and the postcard are planned for version 1.0.2.',
-            tr: 'Sosyal tarafı arkadaşa verilen bir ödül kartı karşılayacaktı. Onun yerine kartpostal koydum. Tasarıma göre tarayıcı, isimleri ve notu bağlantının # işaretinden sonraki bölümünden okuyacak. Tarayıcı sayfayı sunucumuzdan isterken bu bölümü göndermiyor. Bağlantının tamamını alan herkes kartı okuyabilir. Kullanıcı sayısı büyürse ülke ekranı yeniden açılabilir. Kendi Wrapped’ın ve kartpostal 1.0.2 için planlandı.',
-          },
-        ],
       },
       now: {
         en: 'Live on the App Store for iPhone since 20 November 2026. It’s the studio’s main focus right now.',
@@ -580,22 +612,26 @@ const sources: ProjectSource[] = [
   },
 ]
 
-function localizeFigure(figure: FigureSource, locale: Locale): ProjectFigure {
-  if (figure.kind === 'inventory') {
-    return {
-      kind: 'inventory',
-      title: figure.title[locale],
-      caption: figure.caption[locale],
-      legend: { device: figure.legend.device[locale], ai: figure.legend.ai[locale] },
-      rows: figure.rows.map((row) => ({ label: row.label[locale], counts: row.counts })),
-    }
-  }
+function localizeEvidence(evidence: EvidenceSource, locale: Locale): ProjectEvidence {
+  const { chart } = evidence
   return {
-    kind: 'quotes',
-    title: figure.title[locale],
-    caption: figure.caption[locale],
-    legend: { found: figure.legend.found[locale], missing: figure.legend.missing[locale] },
-    groups: figure.groups.map((group) => ({ label: group.label[locale], runs: group.runs })),
+    title: evidence.title[locale],
+    kpis: evidence.kpis.map((kpi) => ({
+      label: kpi.label[locale],
+      value: kpi.value[locale],
+      note: kpi.note[locale],
+    })),
+    chart: {
+      title: chart.title[locale],
+      unit: chart.unit[locale],
+      axisMax: chart.axisMax,
+      legend: { mean: chart.legend.mean[locale], range: chart.legend.range[locale] },
+      groups: chart.groups.map((group) => ({
+        label: group.label,
+        rows: group.rows.map((row) => ({ ...row, label: row.label[locale] })),
+      })),
+    },
+    scope: evidence.scope[locale],
   }
 }
 
@@ -607,11 +643,7 @@ function localize(source: ProjectSource, locale: Locale): Project {
     detail: detail && {
       intro: detail.intro.map((p) => p[locale]),
       highlights: detail.highlights.map((h) => h[locale]),
-      figures: detail.figures?.map((figure) => localizeFigure(figure, locale)),
-      decision: detail.decision && {
-        title: detail.decision.title[locale],
-        paragraphs: detail.decision.paragraphs.map((p) => p[locale]),
-      },
+      evidence: detail.evidence && localizeEvidence(detail.evidence, locale),
       now: detail.now[locale],
     },
   }
