@@ -3,8 +3,10 @@ import Image from 'next/image'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getAllPosts, getLanguageLabel } from '@/lib/writing'
+import { getAgentStats } from '@/lib/agent-metrics'
 import { getProjects } from '@/lib/projects'
 import { formatDate } from '@/lib/format'
+import { AgentStatsSection } from '@/components/agent-stats'
 import { NewsletterClipping } from '@/components/newsletter-clipping'
 import { isLocale, localizePath } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
@@ -36,9 +38,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Home({ params }: Props) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
-  const { home: t, projects: pt, newsletter } = getDictionary(locale)
+  const { home: t, projects: pt, newsletter, stats: st } = getDictionary(locale)
 
-  const posts = (await getAllPosts()).slice(0, 3)
+  const [allPosts, stats] = await Promise.all([getAllPosts(), getAgentStats()])
+  const posts = allPosts.slice(0, 3)
   const projects = getProjects(locale)
   const galata = projects.find((project) => project.slug === 'galata-finance' && project.status === 'live')
   const galataWebApp = galata?.links?.find((link) => link.kind === 'webApp')?.href
@@ -148,6 +151,8 @@ export default async function Home({ params }: Props) {
       ) : null}
 
       <HomeProjects locale={locale} projects={projects} />
+
+      {stats ? <AgentStatsSection locale={locale} stats={stats} t={st} /> : null}
 
       {/* Connect */}
       <section>
