@@ -30,6 +30,21 @@ const en = {
     allPosts: 'All posts',
     elsewhere: 'Elsewhere',
   },
+  stats: {
+    title: 'AI usage',
+    period: 'Last 30 days',
+    tokens: 'Tokens',
+    tools: {
+      claude: 'Claude',
+      codex: 'Codex',
+      antigravity: 'Antigravity',
+      cursor: 'Cursor',
+    },
+    running: 'Agents running now',
+    reviews: 'Reviews',
+    mergedPrs: 'Merged PRs',
+    deploys: 'Deploys',
+  },
   projects: {
     title: 'Projects',
     description: 'AI-powered products I design, build and ship at Hiroo Studio.',
@@ -147,6 +162,21 @@ const tr: Dictionary = {
     recentlyWritten: 'Son yazılar',
     allPosts: 'Tüm yazılar',
     elsewhere: 'Bağlantılar',
+  },
+  stats: {
+    title: 'AI Kullanımı',
+    period: 'Son 30 gün',
+    tokens: 'Token',
+    tools: {
+      claude: 'Claude',
+      codex: 'Codex',
+      antigravity: 'Antigravity',
+      cursor: 'Cursor',
+    },
+    running: 'Şu an çalışan ajan',
+    reviews: 'İnceleme',
+    mergedPrs: 'Merge edilen PR',
+    deploys: 'Deploy',
   },
   projects: {
     title: 'Projeler',
