@@ -6,7 +6,7 @@ import { getAllPosts, getLanguageLabel } from '@/lib/writing'
 import { getAgentStats } from '@/lib/agent-metrics'
 import { getProjects } from '@/lib/projects'
 import { formatDate } from '@/lib/format'
-import { AgentStatsStrip } from '@/components/agent-stats'
+import { AgentStatsRail, AgentStatsStrip } from '@/components/agent-stats'
 import { NewsletterClipping } from '@/components/newsletter-clipping'
 import { isLocale, localizePath } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
@@ -48,7 +48,7 @@ export default async function Home({ params }: Props) {
 
   return (
     <div className="relative">
-      {stats ? <AgentStatsStrip locale={locale} stats={stats} t={st} /> : null}
+      {stats ? <AgentStatsStrip locale={locale} stats={stats} t={st} className="xl:hidden" /> : null}
 
       <section className="mb-8 sm:mb-10">
         <h1 className="type-title mb-4 text-balance text-3xl sm:text-4xl">
@@ -85,28 +85,35 @@ export default async function Home({ params }: Props) {
         className="mb-12 xl:absolute xl:left-full xl:top-0 xl:ml-12 xl:mb-0 xl:w-56 2xl:ml-[88px] 2xl:w-64"
       />
 
-      {galata && galataWebApp && (
-        <a
-          href={galataWebApp}
-          className={`absolute right-full top-0 mr-12 hidden w-56 overflow-hidden rounded-lg border border-white/10 bg-stone-950 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-500 xl:block 2xl:mr-[88px] ${styles.projectPreview}`}
-        >
-          <Image
-            src={galataDashboard}
-            alt=""
-            sizes="224px"
-            className="aspect-[14/9] w-full scale-[1.03] object-cover blur-[1.1px]"
-          />
-          <span className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black via-black/70 to-transparent p-3">
-            <span className="type-title text-lg leading-tight">{galata.name}</span>
-            <span className={`text-xs leading-tight text-stone-200 motion-safe:transition-opacity ${styles.previewDetail}`}>
-              {pt.links.webApp}
-            </span>
-          </span>
-          <span className="absolute right-2 top-2 grid size-4 place-items-center rounded-full border border-emerald-400/60 bg-emerald-950">
-            <span className="size-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-            <span className="sr-only">{pt.status[galata.status]}</span>
-          </span>
-        </a>
+      {(stats || (galata && galataWebApp)) && (
+        // Left edge from xl up: usage figures, then the Galata preview. Its top sits on the
+        // top of the h1 (the strip is hidden here), mirroring the newsletter on the right.
+        <div className="hidden xl:absolute xl:right-full xl:top-0 xl:mr-12 xl:flex xl:w-56 xl:flex-col xl:gap-8 2xl:mr-[88px]">
+          {stats ? <AgentStatsRail locale={locale} stats={stats} t={st} /> : null}
+          {galata && galataWebApp && (
+            <a
+              href={galataWebApp}
+              className={`relative block w-full overflow-hidden rounded-lg border border-stone-300 bg-stone-100 text-stone-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-600 dark:border-white/10 dark:bg-stone-950 dark:text-white dark:focus-visible:outline-emerald-500 ${styles.projectPreview}`}
+            >
+              <Image
+                src={galataDashboard}
+                alt=""
+                sizes="224px"
+                className={`aspect-[14/9] w-full scale-[1.03] object-cover blur-[1.1px] invert-[.92] hue-rotate-180 dark:invert-0 dark:hue-rotate-0`}
+              />
+              <span className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-stone-100 via-stone-100/70 to-transparent p-3 dark:from-black dark:via-black/70">
+                <span className="type-title text-lg leading-tight">{galata.name}</span>
+                <span className={`text-xs leading-tight text-stone-700 motion-safe:transition-opacity dark:text-stone-200 ${styles.previewDetail}`}>
+                  {pt.links.webApp}
+                </span>
+              </span>
+              <span className="absolute right-2 top-2 grid size-4 place-items-center rounded-full border border-emerald-600/50 bg-emerald-50 dark:border-emerald-400/60 dark:bg-emerald-950">
+                <span className="size-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" aria-hidden="true" />
+                <span className="sr-only">{pt.status[galata.status]}</span>
+              </span>
+            </a>
+          )}
+        </div>
       )}
 
       {/* Recent writing */}
