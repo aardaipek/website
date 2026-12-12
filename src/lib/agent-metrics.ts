@@ -9,6 +9,7 @@ import { unstable_cache } from 'next/cache'
 
 const REVALIDATE_SECONDS = 3600
 const REQUEST_TIMEOUT_MS = 5000
+const WINDOW_DAYS = 30
 const SNAPSHOT_MAX_AGE_MS = 3 * 60 * 60 * 1000
 
 export type ToolKey = 'claude' | 'codex' | 'antigravity' | 'cursor'
@@ -26,26 +27,21 @@ const RUNNING_AGENT_KEYS = ['claude', 'codex', 'antigravity'] as const
 const TOOL_ORDER: ToolKey[] = ['claude', 'codex', 'antigravity', 'cursor']
 
 type Raw = {
-  monthStart: string
   tokens: Record<ToolKey, number> | null
   snapshotMs: number | null
   running: number | null
-  specialists: number | null
-  weekRuns: number | null
   reviews: number | null
   mergedPrs: number | null
-  deploys: { production: number; preview: number } | null
+  deploys: number | null
 }
 
+/** Figures for the rolling window of the last 30 UTC days, today included. */
 export type AgentStats = {
-  monthStart: string
   tokens: { total: number; tools: { key: ToolKey; tokens: number }[] } | null
   running: number | null
-  specialists: number | null
-  weekRuns: number | null
   reviews: number | null
   mergedPrs: number | null
-  deploys: { total: number; production: number; preview: number } | null
+  deploys: number | null
 }
 
 type Row = Record<string, unknown>
@@ -79,30 +75,20 @@ async function fetchRaw(): Promise<Raw> {
   if (!conn) throw new Error('metrics not configured')
   const host = new URL(conn).hostname
 
+  // Rolling window: today (UTC) and the 29 days before it.
   const now = new Date()
-  const year = now.getUTCFullYear()
-  const month = now.getUTCMonth()
-  const monthStart = isoDay(new Date(Date.UTC(year, month, 1)))
-  const weekdayFromMonday = (now.getUTCDay() + 6) % 7
-  const weekStart = isoDay(new Date(Date.UTC(year, month, now.getUTCDate() - weekdayFromMonday)))
+  const windowStart = isoDay(
+    new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - (WINDOW_DAYS - 1))),
+  )
 
   const q = (sql: string, params: unknown[]) => query(conn, host, sql, params)
-  const [tokenRows, snapshotRows, prRows, reviewRows, deployRows, runRows] = await Promise.all([
-    q(
-      'SELECT driver, SUM(total_tokens)::text AS tokens FROM daily_agg WHERE day >= $1::date GROUP BY driver',
-      [monthStart],
-    ),
-    q(
-      'SELECT EXTRACT(EPOCH FROM collected_at)::text AS ts, running_agents, specialist_agents FROM snapshots ORDER BY collected_at DESC LIMIT 1',
-      [],
-    ),
-    q('SELECT merged_prs FROM monthly_merged_prs WHERE month = $1::date', [monthStart]),
-    q('SELECT reviews FROM monthly_reviews WHERE month = $1::date', [monthStart]),
-    q(
-      'SELECT environment, SUM(deploys)::text AS deploys FROM monthly_deploys WHERE month = $1::date GROUP BY environment',
-      [monthStart],
-    ),
-    q('SELECT agent_runs FROM weekly_agent_runs WHERE week_start = $1::date', [weekStart]),
+  const sum = (sql: string) => q(sql, [windowStart])
+  const [tokenRows, snapshotRows, reviewRows, prRows, deployRows] = await Promise.all([
+    sum('SELECT driver, SUM(total_tokens)::text AS tokens FROM daily_agg WHERE day >= $1::date GROUP BY driver'),
+    q('SELECT EXTRACT(EPOCH FROM collected_at)::text AS ts, running_agents FROM snapshots ORDER BY collected_at DESC LIMIT 1', []),
+    sum('SELECT SUM(reviews)::text AS n FROM daily_reviews WHERE day >= $1::date'),
+    sum('SELECT SUM(merged_prs)::text AS n FROM daily_merged_prs WHERE day >= $1::date'),
+    sum('SELECT SUM(deploys)::text AS n FROM daily_deploys WHERE day >= $1::date'),
   ])
 
   let tokens: Record<ToolKey, number> | null = null
@@ -121,35 +107,23 @@ async function fetchRaw(): Promise<Raw> {
     // Allow-list on purpose: `t3` is the T3 app's own process count, a host for the
     // claude/codex processes already counted separately, so it is not an agent.
     const byKey = runningAgents as Record<string, unknown>
-    running = RUNNING_AGENT_KEYS.reduce<number>((sum, key) => sum + (count(byKey[key]) ?? 0), 0)
+    running = RUNNING_AGENT_KEYS.reduce<number>((total, key) => total + (count(byKey[key]) ?? 0), 0)
   }
   const snapshotSeconds = count(snapshot?.ts)
 
-  let deploys: Raw['deploys'] = null
-  for (const row of deployRows) {
-    const value = count(row.deploys)
-    if (value === null) continue
-    deploys ??= { production: 0, preview: 0 }
-    if (row.environment === 'production') deploys.production += value
-    else deploys.preview += value
-  }
-
   return {
-    monthStart,
     tokens,
     snapshotMs: snapshotSeconds === null ? null : snapshotSeconds * 1000,
     running,
-    specialists: count(snapshot?.specialist_agents),
-    weekRuns: count(runRows[0]?.agent_runs),
-    reviews: count(reviewRows[0]?.reviews),
-    mergedPrs: count(prRows[0]?.merged_prs),
-    deploys,
+    reviews: count(reviewRows[0]?.n),
+    mergedPrs: count(prRows[0]?.n),
+    deploys: count(deployRows[0]?.n),
   }
 }
 
 // A failed fetch throws, and unstable_cache does not store a thrown result,
 // so an outage is retried on the next render instead of being cached for an hour.
-const getRaw = unstable_cache(fetchRaw, ['hiroo-agent-stats-v1'], { revalidate: REVALIDATE_SECONDS })
+const getRaw = unstable_cache(fetchRaw, ['hiroo-agent-stats-v2'], { revalidate: REVALIDATE_SECONDS })
 
 /** Returns null when the database is not configured, unreachable, or has nothing to show. */
 export async function getAgentStats(): Promise<AgentStats | null> {
@@ -164,11 +138,11 @@ export async function getAgentStats(): Promise<AgentStats | null> {
     return null
   }
 
-  const total = raw.tokens ? TOOL_ORDER.reduce((sum, key) => sum + raw.tokens![key], 0) : 0
+  const tokenTotal = raw.tokens ? TOOL_ORDER.reduce((total, key) => total + raw.tokens![key], 0) : 0
   const tokens =
-    raw.tokens && total > 0
+    raw.tokens && tokenTotal > 0
       ? {
-          total,
+          total: tokenTotal,
           tools: TOOL_ORDER.map((key) => ({ key, tokens: raw.tokens![key] })).filter((tool) => tool.tokens > 0),
         }
       : null
@@ -176,20 +150,13 @@ export async function getAgentStats(): Promise<AgentStats | null> {
   const snapshotFresh = raw.snapshotMs !== null && Date.now() - raw.snapshotMs <= SNAPSHOT_MAX_AGE_MS
 
   const stats: AgentStats = {
-    monthStart: raw.monthStart,
     tokens,
     running: snapshotFresh ? raw.running : null,
-    specialists: raw.specialists,
-    weekRuns: raw.weekRuns,
     reviews: raw.reviews,
     mergedPrs: raw.mergedPrs,
-    deploys: raw.deploys
-      ? { ...raw.deploys, total: raw.deploys.production + raw.deploys.preview }
-      : null,
+    deploys: raw.deploys,
   }
 
-  const hasAny =
-    stats.tokens || stats.running !== null || stats.specialists !== null || stats.weekRuns !== null ||
-    stats.reviews !== null || stats.mergedPrs !== null || stats.deploys
+  const hasAny = Object.values(stats).some((value) => value !== null)
   return hasAny ? stats : null
 }

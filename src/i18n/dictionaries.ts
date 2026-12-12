@@ -32,8 +32,8 @@ const en = {
   },
   stats: {
     title: 'AI usage',
-    period: 'Monthly figures: {month} (UTC)',
-    tokens: 'Tokens this month',
+    period: 'Last 30 days',
+    tokens: 'Tokens',
     tools: {
       claude: 'Claude',
       codex: 'Codex',
@@ -41,12 +41,9 @@ const en = {
       cursor: 'Cursor',
     },
     running: 'Agents running now',
-    weekRuns: 'Agent runs this week',
-    specialists: 'Specialist agents',
     reviews: 'Reviews',
     mergedPrs: 'Merged PRs',
     deploys: 'Deploys',
-    deploysNote: '{production} production, {preview} preview',
   },
   projects: {
     title: 'Projects',
@@ -167,9 +164,9 @@ const tr: Dictionary = {
     elsewhere: 'Bağlantılar',
   },
   stats: {
-    title: 'Yapay zekâ kullanımı',
-    period: 'Aylık rakamlar: {month} (UTC)',
-    tokens: 'Bu ay token',
+    title: 'AI Kullanımı',
+    period: 'Son 30 gün',
+    tokens: 'Token',
     tools: {
       claude: 'Claude',
       codex: 'Codex',
@@ -177,12 +174,9 @@ const tr: Dictionary = {
       cursor: 'Cursor',
     },
     running: 'Şu an çalışan ajan',
-    weekRuns: 'Bu hafta ajan çalıştırması',
-    specialists: 'Uzman ajan',
     reviews: 'İnceleme',
     mergedPrs: 'Merge edilen PR',
     deploys: 'Deploy',
-    deploysNote: '{production} production, {preview} preview',
   },
   projects: {
     title: 'Projeler',

@@ -6,7 +6,7 @@ import { getAllPosts, getLanguageLabel } from '@/lib/writing'
 import { getAgentStats } from '@/lib/agent-metrics'
 import { getProjects } from '@/lib/projects'
 import { formatDate } from '@/lib/format'
-import { AgentStatsSection } from '@/components/agent-stats'
+import { AgentStatsStrip } from '@/components/agent-stats'
 import { NewsletterClipping } from '@/components/newsletter-clipping'
 import { isLocale, localizePath } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
@@ -48,6 +48,8 @@ export default async function Home({ params }: Props) {
 
   return (
     <div className="relative">
+      {stats ? <AgentStatsStrip locale={locale} stats={stats} t={st} /> : null}
+
       <section className="mb-8 sm:mb-10">
         <h1 className="type-title mb-4 text-balance text-3xl sm:text-4xl">
           {t.greeting}{' '}
@@ -151,8 +153,6 @@ export default async function Home({ params }: Props) {
       ) : null}
 
       <HomeProjects locale={locale} projects={projects} />
-
-      {stats ? <AgentStatsSection locale={locale} stats={stats} t={st} /> : null}
 
       {/* Connect */}
       <section>
