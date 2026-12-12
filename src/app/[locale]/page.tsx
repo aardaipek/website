@@ -90,6 +90,10 @@ export default async function Home({ params }: Props) {
         // top of the h1 (the strip is hidden here), mirroring the newsletter on the right.
         <div className="hidden xl:absolute xl:right-full xl:top-0 xl:mr-12 xl:flex xl:w-56 xl:flex-col xl:gap-8 2xl:mr-[88px]">
           {stats ? <AgentStatsRail locale={locale} stats={stats} t={st} /> : null}
+          {stats && galata && galataWebApp ? (
+            // Decorative rule: keeps the usage figures from reading as part of the Galata card.
+            <div aria-hidden="true" className="border-t border-stone-300 dark:border-stone-700" />
+          ) : null}
           {galata && galataWebApp && (
             <a
               href={galataWebApp}
