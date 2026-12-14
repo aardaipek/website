@@ -26,6 +26,7 @@
 |---|---|---|---|---|
 | İki farklı düzen ve zor veri denemesi, PayRule ve Smashing.tools beğenisi | Kullanıcı tercihi | Genel yöntem | PM özeti, 14.12 | İki akış karşılaştırılır. Font ve palet çıkarımı yapılmaz. |
 | Ana sayfa aşağı ve yanlara genişlesin, CV’de ayrıntı | Kullanıcı tercihi | Website | Toplantı, 14.12 | Metrikler ana sayfada, tam geçmiş CV’de |
+| Arda ilk prototipin düzenini beğendi | Kullanıcı tercihi | Yalnız ardaipek.net | PM özeti, 14.12 | A yönünün sütun ve başlık ritmini koru |
 | İlk ölçümde iki istisnayı görünür tutmak yöntemi anlaşılır kılar | Ajan hipotezi | Receipts | 14.12, src/lib/projects.ts:195–201 | Metinle eşlenen çentikler |
 
 ## 4. İki yön ve seçim
@@ -54,7 +55,7 @@ Projeyi seçince aynı alandaki deney ve kapsam değişir. Telefonda proje adı 
 
 ### Seçim
 
-A öneriliyor. Katkı ve sonucu ilk tıklamadan önce görmek, tanımadığı bir kişinin işlerini değerlendiren okuyucuya yardım eder. B’yi ürünleri tek tek karşılaştırma baskın göreve dönüştüğünde yeniden dene. Bu bir tasarımcı önerisidir.
+A yönü korunur. Katkı ve sonucu ilk tıklamadan önce görmek, tanımadığı bir kişinin işlerini değerlendiren okuyucuya yardım eder. B’yi ürünleri tek tek karşılaştırma baskın göreve dönüştüğünde yeniden dene.
 
 ## 5. Tasarım sistemi
 
@@ -95,7 +96,7 @@ Başlıkta mevcut −0.035em korunur. Font yoksa system-ui. Türkçe büyük har
 
 ### Boşluk ve grid
 
-4 px birim, 4/8/12/16/24/32/48/64. En fazla 1200 px, dışta en az 32 px. 1120 ve üstünde yanlar 240’ar, aralar 40’ar, kalan merkez. Profil ve üst çizgi tam genişlik. Portre 96 px, yumuşak kırpma. CV sol tarih 144, sağ kaynak 240. 700–1119’da dış 24, ara 24, ana ve destek 2:1, tarih başlığın üstünde. 728’de 437 ve 219 px. 700 altında dış 20, tek akış, portre 64, linkler sarılır. 390’da 350 px içerik. Profil → deney → ürünler → kısa geçmiş → kalite ve ajanlar → kullanım → yazılar ve bülten. CV’de indirmeler profili izler.
+4 px birim, 4/8/12/16/24/32/48/64. En fazla 1200 px, dışta en az 32 px. 1120 ve üstünde yanlar 240’ar, aralar 40’ar, kalan merkez. Profil ve üst çizgi tam genişlik. Portre 96 px, yumuşak kırpma. CV sol tarih 144, sağ kaynak 240. 700–1119’da portre 80 px, dış 24, ara 24, ana ve destek 2:1, tarih başlığın üstünde. 728’de 437 ve 219 px. 700 altında dış 20, tek akış, portre 64, linkler sarılır. 390’da 350 px içerik. Profil → deney → ürünler → kısa geçmiş → kalite ve ajanlar → kullanım → yazılar ve bülten. CV’de indirmeler profili izler. Mobilde DOM ve klavye odağı görünür sırayı izler.
 
 ### Hareket ve reduced motion
 
@@ -157,7 +158,9 @@ Her fark için beklenen, gözlenen, görüntü yolu ve düzeltme yazılır. İlk
 
 - Ayrı tek HTML prototipte iki görünüm, gömülü Aspekta ve gerçek portre. Belgeye gömülen varlıkların konum ve cihaz metaverisini kontrol et. Uygulamada yerelleştirilmiş ana sayfa ve /cv aynı doğrulanmış kaynaktan beslenecek.
 - Ana sayfa unvanı Backend & Applied AI Engineer. İletişim e-posta, LinkedIn, GitHub, X ve toplantı. Kaynak doğrulanana kadar PDF TR/EN ile toplantı pasif. CV’de doğrulanmış iş geçmişi ters kronolojik, ayrı projeler bölümü ve kanıtlar. Ürün başlangıcı istihdam tarihi olarak kullanılmaz.
-- Her sayı için kaynak, sürüm veya tarih, örneklem, birim, kapsam, sınırlama. Receipts 29.09.2026, 3 sentetik sohbet × 5 yapılandırma, her biri tek koşu. 125/127 alıntı aynı kişinin mesajıyla eşleşti. Ortalama 16,2 sn. Deney maliyeti yoksa açıkça belirtilir. Ürün ve bağımsız deneylerde model ve doğrulanmış maliyet gösterilebilir.
+- Galata Finance · Web app · Live kartını gerçek ürün görseli ve [web uygulaması bağlantısıyla](https://app.galatafinance.com) göster (src/app/[locale]/page.tsx:83–105). Live ürünün yayın durumudur.
+- AI Usage yanında kapsanan araçlar, ölçüm aralığı ve son güncelleme görünür. AI orchestration bölümünde son 24 saatte T3 ve Claude Code’da tekilleştirilen alt ajan başlatmalarını saatlik histogramla göster. `running_agents` üç aracın işletim sistemi süreçlerini ölçer. Tarih ve saat içeren bu kesitten benzersiz aktif ajan sayısı veya paralellik çıkarılamaz. Dönemsel inceleme, birleşen PR ve dağıtım toplamlarını ayrı göster. Eski kayıt tarihli gösterilir. Zamanı belirsiz veya eksik ölçümde anlık sayı, canlı etiketi ve nabız animasyonu yok.
+- Her sayı için kaynak, sürüm veya tarih, örneklem, birim, kapsam, sınırlama. Receipts 29.09.2026, 3 sentetik sohbet × 5 yapılandırma, her biri tek koşu. 125/127 alıntı aynı kişinin mesajıyla eşleşti. Paralel 15 isteğin ortalama yanıt süresi 16,2 sn. Deney maliyeti yoksa açıkça belirtilir. Ürün ve bağımsız deneylerde model ve doğrulanmış maliyet gösterilebilir.
 - Stüdyo kalitesi otomatik test, güvenilirlik, müdahale gerektiren değişiklik oranı, dağıtım başarısı ve inceleme etkinliğini kapsar. 11.12 tarihli 98 yerel proxy testi yalnız Receipts’e ait. AI kullanım hacmi görev kalitesi sayılmaz. Ajan verimliliği ölçüm varsa, roller genel düzeyde. Ürün etkisi gerçek kullanım veya erken aşamada teknik katkı. Teknik yazılara kaynak varsa bağlantı, kişisel bülten ayrı.
 - Kabul için iş ve CV arası geçiş, temas, kaynak, yöntem ve dil denetimleri denenir. W1–W10 girdileriyle taşma, kayıp ve yanlış başarı beyanı olmamalı. İç ajan bilgisi, toplam harcama, gelir, DOCX, sahte indirme ve uydurma tarih yasak.
 
