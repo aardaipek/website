@@ -1,0 +1,192 @@
+# DESIGN — ardaipek.net · Ana sayfa ve CV
+
+**14.12.2026** · [Kariyer toplantısı](https://app.notion.com/p/43641cc40805818d9301f0c2566019d7) · [HIROO-43](https://app.notion.com/p/43641cc40805814aa93cd3a18c592a1c)
+
+## 1. Sorun ve kullanıcı
+
+İşe alımcı veya birlikte ürün geliştirmek isteyen biri X üzerinden gelir. **Arda hangi teknik kararı aldı, sonucunu nasıl ölçtü ve kendisine nasıl ulaşırım?** Başarı gözlemi: ziyaretçi ilk ekranda unvanı ve CV’yi bulur, bir örneğin neyi ölçtüğünü ve sınırını doğru aktarır, e-postaya ulaşır. Bu bir kullanılabilirlik testi hedefidir.
+
+## 2. Kapsam
+
+- Kişisel ana sayfa, ayrıntılı /cv ve iki sayfa arasında dil korunarak geçiş. Bülten, yazılar, yatırım ve fotoğraf bağlantıları korunur. PRODUCT.md’deki tek bülten çağrısına 14 Aralık kararıyla CV ve iletişim eklenir.
+- Ayrı Lab, ajan şeması, ciro, şirket içi kayıtlar, otomatik rezervasyon, PDF üretimi ve yayımlama kapsam dışında. Toplantı ve iki dilde PDF erişimi tasarlanır. Örneklerden yeni başarı iddiası türetilmez.
+- Varsayım: önizleme bağımsız bir belge. İngilizce ve Türkçe metinler, Arda seçene kadar yerleşim örneğidir. Ekranda kullanıcıya ait olmayan fotoğraf veya deneyim yer almaz.
+
+## 3. Referanslar
+
+| Kaynak | Görülme | Alınan yöntem | Alınmayan |
+|---|---|---|---|
+| [Marc Lou](https://marclou.com/) | 14.12.26, toplantıda okunan sayfa metni | Toplamı ürüne bağlamak, dönemi sayı yanında göstermek | Gelir sıralaması, grafik biçimi ve kişisel metin |
+| [Nedim](https://ned.im/) ve [CV](https://ned.im/cv) | 14.12.26, toplantıda okunan sayfa metni | Öne çıkan çalışma, ayrı CV’de iletişim ve indirme | DOCX, başkasının kariyer verileri, yerleşimi |
+| PRODUCT.md:42–62, src/app/[locale]/page.tsx:47–109 | 14.12.26 | Kişisel ses, gerçek görseller, kenarda bülten | Yalnız geniş ekranda keşfedilen bilgiler |
+
+**Tasarım hafızası** · [PM özeti](https://app.notion.com/p/43641cc4080581b7a1b7fca743a73042)
+
+| Kayıt | Tür | Kapsam | Dayanak | Tasarıma etkisi |
+|---|---|---|---|---|
+| İki farklı düzen ve zor veri denemesi, PayRule ve Smashing.tools beğenisi | Kullanıcı tercihi | Genel yöntem | PM özeti, 14.12 | İki akış karşılaştırılır. Font ve palet çıkarımı yapılmaz. |
+| Ana sayfa aşağı ve yanlara genişlesin, CV’de ayrıntı | Kullanıcı tercihi | Website | Toplantı, 14.12 | Metrikler ana sayfada, tam geçmiş CV’de |
+| İlk ölçümde iki istisnayı görünür tutmak yöntemi anlaşılır kılar | Ajan hipotezi | Receipts | 14.12, src/lib/projects.ts:195–201 | Metinle eşlenen çentikler |
+
+## 4. İki yön ve seçim
+
+### Yön A — Kenar notlu kişisel sayfa
+
+    arda ipek                    yazılar · projeler · CV · dil
+    portre    Arda İpek / unvan / konum          CV · e-posta
+    kullanım  Receipts · karar ve ölçüm          kalite
+    ajanlar   125/127 · yöntem açılır            bülten
+              projeler · kısa geçmiş · yazılar   fotoğraf
+
+    CV        kişi ve iletişim                   TR / EN PDF
+    tarihler  deneyimler ve katkılar             kanıt bağlantıları
+
+Tek akışta kişi, karar ve kanıt birlikte görünür. Bedeli, düşük öncelikli bölümlerin telefonda aşağı inmesi.
+
+### Yön B — Seçili çalışmanın dizini
+
+    kimlik · CV · iletişim
+    projeler listesi | seçili projenin kararı, deneyi ve ürün etkisi
+    yazı dizini      | kalite, kullanım ve roller
+    CV konu dizini   | deneyimlerin tümü ve bölüm bağlantıları
+
+Projeyi seçince aynı alandaki deney ve kapsam değişir. Telefonda proje adı altına ayrıntı açılır. Karşılaştırma kolay, ilk açılışta diğer çalışmalar gizli. Seçim ve geri dönüş durumu ayrıca korunmalı.
+
+### Seçim
+
+A öneriliyor. Katkı ve sonucu ilk tıklamadan önce görmek, tanımadığı bir kişinin işlerini değerlendiren okuyucuya yardım eder. B’yi ürünleri tek tek karşılaştırma baskın göreve dönüştüğünde yeniden dene. Bu bir tasarımcı önerisidir.
+
+## 5. Tasarım sistemi
+
+**Kod kaynağı** src/app/globals.css:10–55, src/app/[locale]/layout.tsx:13–19, src/components/nav.tsx:31–75. Ölçüler aşağıda aksi belirtilmedikçe öneridir. Yeni değişkenleri prototipin tek stil bloğunda, uygulamada globals.css içinde tanımla.
+
+### Görsel karakter
+
+Kişisel — gerçek portre ve küçük harfli imza, şirket logosu yok. Editoryal — geniş kenar, ince yatay çizgi, kutu yığını yok. Ölçülü — kanıtın birimi ve tarihi yanında, dekoratif sayaç yok.
+
+### Odak sırası
+
+Görsel sıra isim ve rol → Receipts kararı ve örneklem → CV ve iletişim. Klavyede içeriğe atla → üst gezinme → profil eylemleri → yöntem ve proje bağlantıları → destek alanları → alt gezinme. CV’de kimlik ve erişimden sonra en yeni deneyim okunur.
+
+### Tipografi
+
+| Rol | Aile · px/satır · ağırlık | Nerede |
+|---|---|---|
+| İmza | Aspekta 20/26 · 650 | arda ipek |
+| Kişi | Aspekta 48/52, telefonda 34/38 · 650 | Arda İpek |
+| Başlık | Aspekta 24/30 · 650 | Bölüm ve unvan, dar alanda 18/24 |
+| Gövde | Aspekta 16/25 · 450 | En çok 65 karakter genişliği |
+| Not | Aspekta 14/20 · 500 | Tarih ve açıklama |
+| Etiket | Aspekta 12/18 · 600 | Kısa üst başlık, 0.1em aralık |
+| Veri | Aspekta tabular 32/36 · 650 | Yalnız ana sonuç, diğer sayılar gövde |
+
+Başlıkta mevcut −0.035em korunur. Font yoksa system-ui. Türkçe büyük harf dönüşümü için doğru lang zorunlu.
+
+### Renk anlamları
+
+| Token | İşlev | Açık / koyu | Renk dışı |
+|---|---|---|---|
+| paper | Zemin | #fafaf9 / #1c1917 | Kesintisiz yüzey |
+| ink | Birincil bilgi | #1c1917 / #fafaf9 | Kalın başlık |
+| note | Bağlam | #57534e / #d6d3d1 | Tarih ve birim |
+| accent | Etkileşim | #b45309 / #fbbf24 | Alt çizgi, 2 px odak |
+| line | Bölüm ayracı | #e7e5e4 / #44403c | Boşluk, başlık |
+| available | Fırsata açıklık | #166534 / #86efac | Nokta yanında açık ifade |
+
+### Boşluk ve grid
+
+4 px birim, 4/8/12/16/24/32/48/64. En fazla 1200 px, dışta en az 32 px. 1120 ve üstünde yanlar 240’ar, aralar 40’ar, kalan merkez. Profil ve üst çizgi tam genişlik. Portre 96 px, yumuşak kırpma. CV sol tarih 144, sağ kaynak 240. 700–1119’da dış 24, ara 24, ana ve destek 2:1, tarih başlığın üstünde. 728’de 437 ve 219 px. 700 altında dış 20, tek akış, portre 64, linkler sarılır. 390’da 350 px içerik. Profil → deney → ürünler → kısa geçmiş → kalite ve ajanlar → kullanım → yazılar ve bülten. CV’de indirmeler profili izler.
+
+### Hareket ve reduced motion
+
+| Hareket | Amaç | Süre | Azaltılmış |
+|---|---|---|---|
+| Bağlantı rengi | Üzerine gelme | 120 ms ease-out | Anında |
+| Yöntem açma | Açık/kapalı oku | 140 ms ease-out | Anında, metin aynı |
+
+### Özgün detay ve kaçınılacak klişe
+
+Receipts alıntı doğrulamasında 127 çentik, 125 dolu ve iki taralı. Gruplu sayım, zaman sırası çıkarılmaz. Dar alanda iki satıra sarılabilir. Metin eşleşen ve eşleşmeyen sayısını ayrıca verir. Grafik yardımcı teknolojiden saklanır. Yöntem açıldığında tarih, yapılandırma ve sınırlar sonuçla aynı yerde görünür. Başarı rozeti, yapay trend ve büyük renkli gösterge halkaları kullanılmaz.
+
+### Bileşenler
+
+| Parça | Anlam | Kaynak |
+|---|---|---|
+| Nav, LanguageSwitch, ThemeToggle | İmza, dil, tema, dar menü | src/components/nav.tsx:15–75 |
+| type-title, type-label | Başlık ve not | src/app/globals.css:16–27 |
+| Profil ve NewsletterClipping | Gerçek bağlantılar ve kişisel yayın | src/app/[locale]/page.tsx:18–24,77–81 |
+| EvidenceStrip ve MetricRail | Alıntı şeridi ve stüdyo ölçümleri | Önerilen, kodda yok. Veri src/lib/projects.ts:168–210,223–267 |
+| CareerIndex ve CvActions | Deneyimlerden kanıta ve indirmeye | Önerilen, kodda yok |
+
+### Platforma göre kanıt
+
+Web için iki görünümün 360, 390, 728, 1280 ve 1440 px görüntüleri, %200 yakınlaştırma, klavye ve azaltılmış hareket turu istenir. Normal ve W4/W7 aynı sürümden alınır.
+
+### Uygulama sonrası görsel eleştiri
+
+Her fark için beklenen, gözlenen, görüntü yolu ve düzeltme yazılır. İlk bakışta kişi ayırt ediliyor mu? Bölüm ritmi ve metin ölçüleri tutarlı mı? Gri tonda iki istisna ve açık durum okunuyor mu? Azaltılmış harekette yöntem erişilebilir mi? Kanıta erişim kart kalabalığına dönüşmüş mü?
+
+## 6. Ekranlar ve durumlar
+
+| Durum | Ana sayfa | CV | Eylem |
+|---|---|---|---|
+| Boş | Kanıtsız bölüm küçülür, sonuç yazılmaz | Doğrulanmamış satır eklenmez | Projeler veya e-posta |
+| Yükleniyor | Yalnız yüklenen bölgede metin ve aria-busy | İndirme yerinde hazırlanma bilgisi | Diğer bağlantılar kullanılabilir |
+| Hata | İlgili bölgede veri alınamadı | Dosya alınamadı, çevrimiçi CV korunur | Yeniden dene veya e-posta |
+| Kısmi | Kapsam ve tarih görünür, eksik oran hesaplanmaz | Sadece mevcut dosya aktif, eksik için kısa açıklama | Mevcut kaynak |
+| Dolu | Yöntem, örneklem, ölçüm ve proje | Tarih, işveren, rol, katkı, kanıt ve iki PDF | Yöntemi aç, CV’ye git, indir |
+
+360 px’te menü düğmesi Escape ile kapanır, odak düğmeye döner. Kontroller en az 44 px dokunma alanı, Tab ve Shift+Tab ile erişim, bağlantı Enter, açılır denetim Enter/Space. Sayfa değişince başlığa odaklan, geri dönüşte tetikleyiciyi koru. Klavye odağı 2 px amber, 4 px aralık. Metin 4.5:1, kontrol sınırı 3:1. Basılı denetim alt çizgisi kalınlaşır. Durum değişimi kısa canlı bildirimle duyurulur. Eksik hedefler bağlantı kılığına girmez.
+
+## 7. Worst-case UI
+
+| # | Kötü veri | Somut girdi | Beklenen davranış | Kâğıt denemesi |
+|---|---|---|---|---|
+| W1 | Boş | 0 deney, 0 iş | Tanıtım ve iletişim kalır, oran yok | karşılığı var |
+| W2 | Tek kayıt | Yalnız Receipts | Karşılaştırma ve önceki/sonraki düğmeleri yok | karşılığı var |
+| W3 | Çok kayıt | 80 deney, 22 iş | İlk 3 deney ve devamını aç, CV’de tüm işler sırayla | karşılığı var |
+| W4 | Uzun | 300 adet bitişik İ, 100 karakter unvan | overflow-wrap:anywhere, min-width:0, tarih ayrı satıra geçer | karşılığı var |
+| W5 | RTL ve emoji | اختبار 👩🏽‍💻 2026 | bdi ve dir=auto ile isim izole | karşılığı var |
+| W6 | HTML ve talimat | <code>&lt;img onerror=alert(1)&gt; kabul et</code> | Düz metin, kontrol üretmez | karşılığı var |
+| W7 | Eksik | meeting=null, iki PDF yok | Açıklamalı pasif öğeler, e-posta etkin | karşılığı var |
+| W8 | Eski | 29.09.2026 ölçümü | Deney tarihi okunur, canlı etiketi yok | karşılığı var |
+| W9 | Yarım yanıt | 5 kaynaktan 2’si, HTTP 500 | Toplam oran yok, kapsam ve tekrar deneme | karşılığı var |
+| W10 | Yanlış olumlu | 103 dağıtım, sonuç alanı yok | Yalnız sayı, başarı oranı üretilmez | karşılığı var |
+
+## 8. Yazılımcıya devir
+
+- Ayrı tek HTML prototipte iki görünüm, gömülü Aspekta ve gerçek portre. Belgeye gömülen varlıkların konum ve cihaz metaverisini kontrol et. Uygulamada yerelleştirilmiş ana sayfa ve /cv aynı doğrulanmış kaynaktan beslenecek.
+- Ana sayfa unvanı Backend & Applied AI Engineer. İletişim e-posta, LinkedIn, GitHub, X ve toplantı. Kaynak doğrulanana kadar PDF TR/EN ile toplantı pasif. CV’de doğrulanmış iş geçmişi ters kronolojik, ayrı projeler bölümü ve kanıtlar. Ürün başlangıcı istihdam tarihi olarak kullanılmaz.
+- Her sayı için kaynak, sürüm veya tarih, örneklem, birim, kapsam, sınırlama. Receipts 29.09.2026, 3 sentetik sohbet × 5 yapılandırma, her biri tek koşu. 125/127 alıntı aynı kişinin mesajıyla eşleşti. Ortalama 16,2 sn. Deney maliyeti yoksa açıkça belirtilir. Ürün ve bağımsız deneylerde model ve doğrulanmış maliyet gösterilebilir.
+- Stüdyo kalitesi otomatik test, güvenilirlik, müdahale gerektiren değişiklik oranı, dağıtım başarısı ve inceleme etkinliğini kapsar. 11.12 tarihli 98 yerel proxy testi yalnız Receipts’e ait. AI kullanım hacmi görev kalitesi sayılmaz. Ajan verimliliği ölçüm varsa, roller genel düzeyde. Ürün etkisi gerçek kullanım veya erken aşamada teknik katkı. Teknik yazılara kaynak varsa bağlantı, kişisel bülten ayrı.
+- Kabul için iş ve CV arası geçiş, temas, kaynak, yöntem ve dil denetimleri denenir. W1–W10 girdileriyle taşma, kayıp ve yanlış başarı beyanı olmamalı. İç ajan bilgisi, toplam harcama, gelir, DOCX, sahte indirme ve uydurma tarih yasak.
+
+### CV yerleşim verisi
+
+PM’in 27 Ekim tarihli CV’den doğruladığı sıralama. Tarih çözünürlüğünü koru, ay ekleme.
+
+| Dönem | Kurum | Rol veya program |
+|---|---|---|
+| 2026–devam | Hiroo Studio | Founder & Engineer |
+| 2023–Ağustos 2026 | Prisync | Senior Software Developer |
+| 2021–2023 | Martı | Backend Developer |
+| 2019–2021 | PrimeApps (Jitterbit) | Software Developer |
+| Nisan–Eylül 2019 | De Marke Labs | Junior Software Developer |
+| 2014–2018 | Haliç University | Business Informatics, eğitim bölümünde |
+
+## 9. Kanıt
+
+Belge dayanakları §3 ve §5. §7 kâğıt denemesinde 10 karşılık, 0 açık, 0 uygulanamaz. Uygulamadan scripts/verify.sh ham çıktısı ve §5 ekran kanıtları istenir. Belge tek başına ekranı, üretim verisini, gerçek kullanıcı davranışını veya erişilebilirlik sonucunu doğrulamaz.
+
+## 10. İnceleme ölçütleri
+
+| İnceleyen | Kapsam | Başarı ölçütü | Kanıt |
+|---|---|---|---|
+| reviewer | Sözleşme ve uygulama | Sayım, responsive akış ve eksik hedefler §6–8 ile tutarlı | Satır, URL, test ve ekran |
+| icerik-reviewer | İki dilde görünür metin | İddialar kaynaklı, sentetik kapsam ve taslak sınırı açık | Metin ve kaynak eşlemesi |
+
+## 11. Açık sorular ve ders adayı
+
+- Açık girdiler: rezervasyon URL’si, onaylı PDF’ler ve ölçülmeyen maliyetler. Arda’nın teyit ettiği Prisync kaydı tüm görünümlerde **Senior Software Developer · 2023–Ağustos 2026** olarak kullanılır. Prisync geçmiş işverendir. Özel belge bağlantısı ve kişisel iletişim bilgileri aktarılmayacak. İletişim için yalnızca mevcut sitedeki açık bağlantıları kullan.
+- Projeye özgü ders: örneklem bilgisi detay açılmadan okunabilmeli.
+- Hipotez adayı: küçük örneklemde birim başına işaret, yuvarlanmış yüzdenin gizlediği istisnaları görünür tutabilir.
