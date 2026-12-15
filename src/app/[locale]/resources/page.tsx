@@ -1,11 +1,15 @@
 import type { Metadata } from 'next'
+import { Suspense } from 'react'
+import { connection } from 'next/server'
 import { notFound } from 'next/navigation'
-import { getAllNotionResources } from '@/lib/notion'
-import { isLocale } from '@/i18n/config'
+import { getAllNotionResources, type NotionResource } from '@/lib/notion'
+import { Busy, IndexGroup, Interior, LoadError, PageTitle } from '@/components/interior-frame'
+import { isLocale, localizePath, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { pageMetadata } from '@/i18n/metadata'
+import styles from '../interior.module.css'
 
-export const revalidate = 60
+export const dynamic = 'force-dynamic'
 
 type Props = { params: Promise<{ locale: string }> }
 
@@ -16,54 +20,70 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMetadata(locale, '/resources', { title, description })
 }
 
+function ResourceIndex({ locale, resources }: { locale: Locale; resources: NotionResource[] }) {
+  const categories = [...new Set(resources.map((item) => item.category))]
+  return (
+    <>
+      {categories.map((category) => (
+        <IndexGroup key={category} label={category}>
+          {resources
+            .filter((item) => item.category === category)
+            .map((item) => (
+              <a
+                key={item.name}
+                href={item.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.row}
+              >
+                <h3 className={styles.rowTitle}>
+                  {item.name}
+                  <span aria-hidden className={styles.external}>↗</span>
+                </h3>
+                {item.description ? <p className={styles.rowSummary}>{item.description}</p> : null}
+                <span className="sr-only">
+                  {locale === 'tr' ? '(yeni sekmede açılır)' : '(opens in a new tab)'}
+                </span>
+              </a>
+            ))}
+        </IndexGroup>
+      ))}
+    </>
+  )
+}
+
+async function ResourceBody({ locale }: { locale: Locale }) {
+  const t = getDictionary(locale).resources
+  try {
+    const resources = await getAllNotionResources()
+    if (resources.length === 0) return <p className={styles.empty}>{t.empty}</p>
+    return <ResourceIndex locale={locale} resources={resources} />
+  } catch {
+    return (
+      <LoadError
+        message={t.unavailable}
+        retry={t.retry}
+        href={localizePath(locale, '/resources')}
+      />
+    )
+  }
+}
+
 export default async function ResourcesPage({ params }: Props) {
+  await connection()
   const { locale } = await params
   if (!isLocale(locale)) notFound()
   const t = getDictionary(locale).resources
-  const resources = await getAllNotionResources()
-  const categories = [...new Set(resources.map((r) => r.category))]
 
   return (
-    <div>
-      <h1 className="type-title text-3xl mb-2">{t.title}</h1>
-      <p className="text-stone-500 dark:text-stone-400 mb-12">{t.intro}</p>
-
-      {categories.map((category) => (
-        <section key={category} className="mb-12">
-          <h2 className="text-sm font-medium text-stone-300 dark:text-stone-600 mb-4">
-            {category}
-          </h2>
-          <div className="space-y-4">
-            {resources
-              .filter((r) => r.category === category)
-              .map((item) => (
-                <a
-                  key={item.name}
-                  href={item.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group block"
-                >
-                  <div className="flex items-baseline justify-between gap-4">
-                    <h3 className="text-stone-900 dark:text-stone-100 font-medium group-hover:text-amber-700 dark:group-hover:text-amber-500 transition-colors">
-                      {item.name}
-                    </h3>
-                    <span className="text-stone-300 dark:text-stone-600 shrink-0 text-sm">
-                      &#8599;
-                    </span>
-                  </div>
-                  <p className="text-sm text-stone-500 dark:text-stone-400 mt-1">
-                    {item.description}
-                  </p>
-                </a>
-              ))}
-          </div>
-        </section>
-      ))}
-
-      {categories.length === 0 ? (
-        <p className="text-stone-400 dark:text-stone-500 text-sm">{t.empty}</p>
-      ) : null}
-    </div>
+    <Interior template="resources">
+      <header className={styles.header}>
+        <PageTitle>{t.title}</PageTitle>
+        <p className={styles.lede}>{t.intro}</p>
+      </header>
+      <Suspense fallback={<Busy>{t.loading}</Busy>}>
+        <ResourceBody locale={locale} />
+      </Suspense>
+    </Interior>
   )
 }

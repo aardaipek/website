@@ -3,9 +3,11 @@ import type { ReactNode } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { Interior, PageTitle } from '@/components/interior-frame'
 import { isLocale, localizePath, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { pageMetadata } from '@/i18n/metadata'
+import styles from '../interior.module.css'
 
 type Props = { params: Promise<{ locale: string }> }
 
@@ -16,20 +18,20 @@ function CyclingPhotos({ locale }: { locale: Locale }) {
     { src: '/photos/bisiklet.jpg', w: 2400, h: 1800, alt: { tr: 'Arda’nın yol bisikleti, deniz kenarında', en: 'Arda’s road bike by the sea' } },
   ]
   return (
-    <div className="flex gap-2 !my-8">
+    <div className={styles.pair}>
       {photos.map((p) => {
         const ratio = p.w / p.h
         return (
           <div
             key={p.src}
             style={{ flexGrow: ratio, flexBasis: 0, aspectRatio: `${ratio}` }}
-            className="relative overflow-hidden rounded-xl bg-stone-200 dark:bg-stone-800"
+            className={styles.pairItem}
           >
             <Image
               src={p.src}
               alt={p.alt[locale]}
               fill
-              sizes="(max-width: 672px) 60vw, 380px"
+              sizes="(max-width: 699px) 60vw, 280px"
               className="object-cover"
             />
           </div>
@@ -47,22 +49,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 function Strong({ children }: { children: ReactNode }) {
-  return (
-    <strong className="text-stone-900 dark:text-stone-100 font-medium">
-      {children}
-    </strong>
-  )
+  return <strong>{children}</strong>
 }
 
 function InlineLink({ href, children }: { href: string; children: ReactNode }) {
-  return (
-    <Link
-      href={href}
-      className="text-stone-900 dark:text-stone-100 font-medium underline underline-offset-2 decoration-stone-300 dark:decoration-stone-600 hover:decoration-amber-700 dark:hover:decoration-amber-500 transition-colors"
-    >
-      {children}
-    </Link>
-  )
+  return <Link href={href}>{children}</Link>
 }
 
 function story(locale: Locale) {
@@ -201,7 +192,6 @@ function now(locale: Locale) {
       href="https://galatafinance.com"
       target="_blank"
       rel="noopener noreferrer"
-      className="text-stone-900 dark:text-stone-100 font-medium underline underline-offset-2 decoration-stone-300 dark:decoration-stone-600 hover:decoration-amber-700 dark:hover:decoration-amber-500 transition-colors"
     >
       Galata Finance
     </a>
@@ -263,42 +253,33 @@ export default async function AboutPage({ params }: Props) {
   const t = getDictionary(locale).about
 
   return (
-    <div>
-      <h1 className="type-title text-3xl mb-8">{t.title}</h1>
-
-      <div className="relative w-full aspect-[3/2] rounded-xl overflow-hidden mb-10 bg-stone-200 dark:bg-stone-800">
-        <Image
-          src="/arda.jpg"
-          alt="Arda Ipek"
-          fill
-          priority
-          sizes="(max-width: 672px) 100vw, 624px"
-          className="object-cover object-[center_38%]"
-        />
-      </div>
-
-      <div className="space-y-5 text-stone-600 dark:text-stone-400 leading-relaxed">
-        {story(locale)}
-      </div>
-
-      <section className="mt-16">
-        <h2 className="type-label text-stone-500 dark:text-stone-400 mb-6">
-          {t.now}
-        </h2>
-        <div className="space-y-3 text-stone-600 dark:text-stone-400 text-sm leading-relaxed">
-          {now(locale)}
+    <Interior template="about">
+      <header className={styles.header}>
+        <PageTitle>{t.title}</PageTitle>
+      </header>
+      <div className={styles.about}>
+        <div className={styles.portrait}>
+          <Image
+            src="/arda.jpg"
+            alt="Arda Ipek"
+            width={960}
+            height={640}
+            priority
+            sizes="240px"
+            className={styles.portraitImg}
+          />
         </div>
-        <p className="text-xs text-stone-600 dark:text-stone-400 mt-4">
-          {t.lastUpdated}
-        </p>
-      </section>
-
-      <a
-        href="mailto:ardaipek66@gmail.com"
-        className="mt-10 inline-flex min-h-11 items-center text-sm font-medium text-stone-900 dark:text-stone-100 underline underline-offset-2 decoration-stone-300 dark:decoration-stone-600 hover:decoration-amber-700 dark:hover:decoration-amber-500 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-500 focus-visible:outline-offset-2"
-      >
-        {locale === 'tr' ? 'E-posta' : 'Email'}
-      </a>
-    </div>
+        <div className={styles.story}>{story(locale)}</div>
+        <aside className={`${styles.aside} ${styles.now}`}>
+          <h2>{t.now}</h2>
+          <div className={styles.nowList}>{now(locale)}</div>
+          <p className={styles.updated}>{t.lastUpdated}</p>
+          <p className={styles.actions}>
+            <Link href={localizePath(locale, '/cv')}>CV</Link>
+            <a href="mailto:ardaipek66@gmail.com">{locale === 'tr' ? 'E-posta' : 'Email'}</a>
+          </p>
+        </aside>
+      </div>
+    </Interior>
   )
 }

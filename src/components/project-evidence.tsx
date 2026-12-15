@@ -25,23 +25,23 @@ export function ProjectEvidenceBlock({
   const number = new Intl.NumberFormat(localeTags[locale])
 
   return (
-    <section className="mb-12">
-      <h2 className="type-label text-stone-500 dark:text-stone-400 mb-5">{evidence.title}</h2>
+    <section className="mt-12">
+      <h2>{evidence.title}</h2>
 
-      <dl className="grid grid-cols-2 lg:grid-cols-3 gap-3">
+      <dl className="mt-4 border-t border-stone-300 dark:border-stone-600">
         {evidence.kpis.map((kpi) => (
           <div
             key={kpi.label}
-            className="rounded-lg border border-stone-200 dark:border-stone-800 p-4 flex flex-col"
+            className="grid gap-1 border-b border-stone-300 py-4 dark:border-stone-600 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-6"
           >
-            <dt className="text-xs text-stone-600 dark:text-stone-400 order-1 mb-2">
-              {kpi.label}
-            </dt>
-            <dd className="order-2 type-title text-3xl text-stone-900 dark:text-stone-100 tabular-nums mb-2">
-              {kpi.value}
-            </dd>
-            <dd className="order-3 text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
-              {kpi.note}
+            <dt className="text-sm text-stone-600 dark:text-stone-400">{kpi.label}</dt>
+            <dd>
+              <span className="block text-2xl font-semibold tabular-nums text-stone-900 dark:text-stone-100">
+                {kpi.value}
+              </span>
+              <span className="mt-1 block text-sm leading-relaxed text-stone-600 dark:text-stone-400">
+                {kpi.note}
+              </span>
             </dd>
           </div>
         ))}

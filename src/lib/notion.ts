@@ -1,4 +1,7 @@
 import { cache } from 'react'
+import { unstable_cache } from 'next/cache'
+import fs from 'node:fs'
+import path from 'node:path'
 import { Client } from '@notionhq/client'
 import { NotionToMarkdown } from 'notion-to-md'
 import type { PageObjectResponse } from '@notionhq/client/build/src/api-endpoints'
@@ -29,6 +32,70 @@ const databaseId = process.env.NOTION_DATABASE_ID
 const resourcesDatabaseId = process.env.NOTION_RESOURCES_DATABASE_ID
 /** Without credentials (e.g. a fresh local checkout) Notion content is empty instead of failing the build. */
 const hasNotion = Boolean(process.env.NOTION_TOKEN)
+
+type InteriorFixture = {
+  posts?: NotionPost[]
+  resources?: NotionResource[]
+  /** Test hook. Production leaves HIROO_INTERIOR_FIXTURE unset. */
+  fail?: 'all' | 'posts' | 'resources' | 'post'
+}
+
+const INTERIOR_FIXTURE_FILES = [
+  path.resolve(process.cwd(), 'e2e/fixtures/interior.json'),
+  path.resolve(process.cwd(), 'e2e/fixtures/interior-error.json'),
+]
+
+let fixtureCache: InteriorFixture | null | undefined
+let fixtureCachePath = ''
+
+/**
+ * Delay and fixture data exist only for the local interior suite.
+ * A shared `.next` cache must never store them, so this mode skips `unstable_cache`.
+ */
+function interiorTestAllowed() {
+  return (
+    process.env.HIROO_INTERIOR_TEST === '1' &&
+    !process.env.VERCEL &&
+    !process.env.NOTION_TOKEN &&
+    !process.env.NOTION_DATABASE_ID &&
+    !process.env.NOTION_RESOURCES_DATABASE_ID
+  )
+}
+
+/** Isolated test data. Only the two suite files, and only in the gated test mode. */
+function readFixture(): InteriorFixture | null {
+  if (!interiorTestAllowed()) return null
+  const file = process.env.HIROO_INTERIOR_FIXTURE
+  if (!file) return null
+  const resolved = path.resolve(file)
+  if (!INTERIOR_FIXTURE_FILES.includes(resolved)) return null
+  if (fixtureCache !== undefined && fixtureCachePath === resolved) return fixtureCache
+  fixtureCachePath = resolved
+  fixtureCache = JSON.parse(fs.readFileSync(resolved, 'utf8')) as InteriorFixture
+  return fixtureCache
+}
+
+async function pauseForTest() {
+  if (!interiorTestAllowed()) return
+  const ms = Number(process.env.HIROO_INTERIOR_DELAY_MS || 0)
+  if (Number.isFinite(ms) && ms > 0) {
+    await new Promise((resolve) => setTimeout(resolve, ms))
+  }
+}
+
+function cached<T>(key: string[], load: () => Promise<T>): Promise<T> {
+  if (interiorTestAllowed()) return load()
+  return unstable_cache(load, key, { revalidate: 60 })()
+}
+
+function fixtureOrThrow(kind: NonNullable<InteriorFixture['fail']>): InteriorFixture | null {
+  const fixture = readFixture()
+  if (!fixture) return null
+  if (fixture.fail === 'all' || fixture.fail === kind) {
+    throw new Error('interior fixture failed')
+  }
+  return fixture
+}
 
 export type NotionPost = {
   slug: string
@@ -87,7 +154,14 @@ function toPost(page: PageObjectResponse, slug: string, content = ''): NotionPos
   }
 }
 
-export async function getAllNotionPosts(): Promise<NotionPost[]> {
+export function getAllNotionPosts(): Promise<NotionPost[]> {
+  return cached(['notion-all-posts'], loadAllNotionPosts)
+}
+
+async function loadAllNotionPosts(): Promise<NotionPost[]> {
+  await pauseForTest()
+  const fixture = fixtureOrThrow('posts')
+  if (fixture) return fixture.posts ?? []
   if (!hasNotion || !databaseId) return []
 
   const response = await notion.databases.query({
@@ -111,9 +185,18 @@ export async function getAllNotionPosts(): Promise<NotionPost[]> {
   return posts
 }
 
-export async function getNotionPostsByCategory(
-  category: string
-): Promise<NotionPost[]> {
+export function getNotionPostsByCategory(category: string): Promise<NotionPost[]> {
+  return cached(['notion-posts-category', category], () => loadNotionPostsByCategory(category))
+}
+
+async function loadNotionPostsByCategory(category: string): Promise<NotionPost[]> {
+  await pauseForTest()
+  const fixture = fixtureOrThrow('posts')
+  if (fixture) {
+    return (fixture.posts ?? [])
+      .filter((post) => post.category === category)
+      .sort((a, b) => b.date.localeCompare(a.date))
+  }
   if (!hasNotion || !databaseId) return []
 
   const response = await notion.databases.query({
@@ -149,7 +232,14 @@ export type NotionResource = {
   order: number
 }
 
-export async function getAllNotionResources(): Promise<NotionResource[]> {
+export function getAllNotionResources(): Promise<NotionResource[]> {
+  return cached(['notion-resources'], loadAllNotionResources)
+}
+
+async function loadAllNotionResources(): Promise<NotionResource[]> {
+  await pauseForTest()
+  const fixture = fixtureOrThrow('resources')
+  if (fixture) return fixture.resources ?? []
   if (!hasNotion || !resourcesDatabaseId) return []
 
   const response = await notion.databases.query({
@@ -182,6 +272,9 @@ export async function getAllNotionResources(): Promise<NotionResource[]> {
 export const getNotionPostBySlug = cache(async function getNotionPostBySlug(
   slug: string
 ): Promise<NotionPost | null> {
+  await pauseForTest()
+  const fixture = fixtureOrThrow('post')
+  if (fixture) return fixture.posts?.find((post) => post.slug === slug) ?? null
   if (!hasNotion || !databaseId) return null
 
   const response = await notion.databases.query({

@@ -1,8 +1,10 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { IndexGroup, Interior, PageTitle } from '@/components/interior-frame'
 import { isLocale, type Locale } from '@/i18n/config'
 import { getDictionary, type Dictionary } from '@/i18n/dictionaries'
 import { pageMetadata } from '@/i18n/metadata'
+import styles from '../interior.module.css'
 
 type Category = keyof Dictionary['bookshelf']['categories']
 
@@ -83,38 +85,27 @@ export default async function BookshelfPage({ params }: Props) {
   const t = getDictionary(locale).bookshelf
 
   return (
-    <div>
-      <h1 className="type-title text-3xl mb-2">{t.title}</h1>
-      <p className="text-stone-500 dark:text-stone-400 mb-12">{t.intro}</p>
+    <Interior template="bookshelf">
+      <header className={styles.header}>
+        <PageTitle>{t.title}</PageTitle>
+        <p className={styles.lede}>{t.intro}</p>
+      </header>
 
       {categories.map((category) => (
-        <section key={category} className="mb-12">
-          <h2 className="text-sm font-medium text-stone-300 dark:text-stone-600 mb-4">
-            {t.categories[category]}
-          </h2>
-          <div className="space-y-5">
-            {books
-              .filter((b) => b.category === category)
-              .map((book) => (
-                <div key={book.title}>
-                  <div className="flex items-baseline justify-between gap-4">
-                    <h3 className="text-stone-900 dark:text-stone-100 font-medium">
-                      {book.title}
-                    </h3>
-                    <span className="text-sm text-stone-400 dark:text-stone-500 shrink-0">
-                      {book.author}
-                    </span>
-                  </div>
-                  {book.note ? (
-                    <p className="text-sm text-stone-500 dark:text-stone-400 mt-1">
-                      {book.note[locale]}
-                    </p>
-                  ) : null}
+        <IndexGroup key={category} label={t.categories[category]}>
+          {books
+            .filter((book) => book.category === category)
+            .map((book) => (
+              <article key={book.title} className={styles.book}>
+                <div className={styles.bookHead}>
+                  <h3>{book.title}</h3>
+                  <p className={styles.author}>{book.author}</p>
                 </div>
-              ))}
-          </div>
-        </section>
+                {book.note ? <p className={styles.note}>{book.note[locale]}</p> : null}
+              </article>
+            ))}
+        </IndexGroup>
       ))}
-    </div>
+    </Interior>
   )
 }

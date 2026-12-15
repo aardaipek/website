@@ -1,15 +1,12 @@
+import styles from '@/app/[locale]/interior.module.css'
+
 export function TagList({ tags }: { tags: string[] }) {
   if (tags.length === 0) return null
 
   return (
-    <ul className="flex flex-wrap gap-2">
+    <ul className={styles.tech}>
       {tags.map((tag) => (
-        <li
-          key={tag}
-          className="text-xs text-stone-600 dark:text-stone-400 border border-stone-200 dark:border-stone-800 rounded-full px-2.5 py-0.5"
-        >
-          {tag}
-        </li>
+        <li key={tag}>{tag}</li>
       ))}
     </ul>
   )

@@ -79,6 +79,9 @@ const en = {
     title: 'Writing',
     description: 'Thoughts on software, investment, and life.',
     empty: 'Coming soon.',
+    loading: 'Loading the archive.',
+    unavailable: 'The archive didn’t load.',
+    retry: 'Try again',
   },
   investing: {
     title: 'Investing',
@@ -94,6 +97,9 @@ const en = {
     ],
     journal: 'Journal',
     empty: 'First entry coming soon.',
+    loading: 'Loading the journal.',
+    unavailable: 'The journal didn’t load.',
+    retry: 'Try again',
   },
   bookshelf: {
     title: 'Bookshelf',
@@ -112,6 +118,9 @@ const en = {
     intro:
       'Things I read, listen to, and use regularly. Updated as I discover new ones.',
     empty: 'Coming soon.',
+    loading: 'Loading resources.',
+    unavailable: 'The resource list didn’t load.',
+    retry: 'Try again',
   },
   about: {
     title: 'About',
@@ -213,6 +222,9 @@ const tr: Dictionary = {
     title: 'Yazılar',
     description: 'Yazılım, yatırım ve hayat üzerine düşünceler.',
     empty: 'Yakında.',
+    loading: 'Arşiv yükleniyor.',
+    unavailable: 'Arşiv yüklenmedi.',
+    retry: 'Tekrar dene',
   },
   investing: {
     title: 'Yatırım',
@@ -228,6 +240,9 @@ const tr: Dictionary = {
     ],
     journal: 'Günlük',
     empty: 'İlk yazı yakında.',
+    loading: 'Günlük yükleniyor.',
+    unavailable: 'Günlük yüklenmedi.',
+    retry: 'Tekrar dene',
   },
   bookshelf: {
     title: 'Kitaplık',
@@ -246,6 +261,9 @@ const tr: Dictionary = {
     intro:
       'Düzenli olarak okuduğum, dinlediğim ve kullandığım şeyler. Yenilerini keşfettikçe güncelliyorum.',
     empty: 'Yakında.',
+    loading: 'Kaynaklar yükleniyor.',
+    unavailable: 'Kaynak listesi yüklenmedi.',
+    retry: 'Tekrar dene',
   },
   about: {
     title: 'Hakkımda',

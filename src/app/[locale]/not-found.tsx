@@ -2,7 +2,9 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { Interior, PageTitle } from '@/components/interior-frame'
 import { localizePath, splitLocale } from '@/i18n/config'
+import styles from './interior.module.css'
 
 // not-found.tsx receives no params, so the locale comes from the URL.
 const copy = {
@@ -15,15 +17,14 @@ export default function NotFound() {
   const { message, back } = copy[locale]
 
   return (
-    <div className="text-center py-20">
-      <h1 className="type-title text-4xl mb-4">404</h1>
-      <p className="text-stone-500 dark:text-stone-400 mb-6">{message}</p>
-      <Link
-        href={localizePath(locale, '/')}
-        className="text-sm text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition-colors"
-      >
-        &larr; {back}
-      </Link>
-    </div>
+    <Interior template="not-found">
+      <div className={styles.miss}>
+        <PageTitle>404</PageTitle>
+        <p className={styles.lede}>{message}</p>
+        <Link href={localizePath(locale, '/')} className={styles.back}>
+          ← {back}
+        </Link>
+      </div>
+    </Interior>
   )
 }

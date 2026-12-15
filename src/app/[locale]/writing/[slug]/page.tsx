@@ -1,14 +1,20 @@
+import { type ComponentProps } from 'react'
+import Link from 'next/link'
+import { connection } from 'next/server'
 import { notFound } from 'next/navigation'
-import { getPostBySlug, getAllPosts, getCategoryLabel, getLanguageLabel } from '@/lib/writing'
+import { getPostBySlug, getAllPosts, getCategoryLabel, getLanguageLabel, type Post } from '@/lib/writing'
 import { WritingNewsletterLink } from '@/components/writing-newsletter-link'
+import { Interior, LoadError, PageTitle } from '@/components/interior-frame'
 import { formatDate } from '@/lib/format'
 import { MDXRemote } from 'next-mdx-remote/rsc'
 import remarkGfm from 'remark-gfm'
 import type { Metadata } from 'next'
-import { isLocale, localeTags, localizePath } from '@/i18n/config'
+import { isLocale, localeTags, localizePath, type Locale } from '@/i18n/config'
+import { getDictionary } from '@/i18n/dictionaries'
 import { pageMetadata } from '@/i18n/metadata'
+import styles from '../../interior.module.css'
 
-export const revalidate = 60
+export const dynamic = 'force-dynamic'
 
 type Props = {
   params: Promise<{ locale: string; slug: string }>
@@ -22,7 +28,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params
   if (!isLocale(locale)) return {}
-  const post = await getPostBySlug(slug)
+  const post = await getPostBySlug(slug).catch(() => null)
   if (!post) return {}
 
   const base = pageMetadata(locale, `/writing/${slug}`, {
@@ -35,6 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     ...base,
     alternates: {
+      ...base.alternates,
       canonical: url,
       languages: { [localeTags[post.language]]: url },
     },
@@ -48,46 +55,87 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-export default async function PostPage({ params }: Props) {
-  const { locale, slug } = await params
-  if (!isLocale(locale)) notFound()
-  const post = await getPostBySlug(slug)
-  if (!post) notFound()
+function mdxComponents(scrollLabel: string) {
+  return {
+    pre: (props: ComponentProps<'pre'>) => (
+      <div className={styles.scroll} tabIndex={0} role="region" aria-label={scrollLabel}>
+        <pre {...props} />
+      </div>
+    ),
+    table: (props: ComponentProps<'table'>) => (
+      <div className={styles.scroll} tabIndex={0} role="region" aria-label={scrollLabel}>
+        <table {...props} />
+      </div>
+    ),
+  }
+}
+
+function Article({ locale, post }: { locale: Locale; post: Post }) {
+  const t = getDictionary(locale)
   const languageLabel = getLanguageLabel(post, locale)
+  const scrollLabel = locale === 'tr' ? 'Yatay kaydır' : 'Scroll horizontally'
+  const hasMargin = Boolean(post.category || languageLabel)
 
   return (
-    <article>
-      <header className="mb-10">
-        <h1 lang={post.language} className="type-title text-3xl mb-3">{post.title}</h1>
-        <div className="flex items-center gap-3 text-sm text-stone-500 dark:text-stone-400">
-          <time dateTime={post.date}>
+    <Interior template="writing-article">
+      <article className={styles.article}>
+        <Link href={localizePath(locale, '/writing')} className={styles.back}>
+          ← {t.nav.writing}
+        </Link>
+        <div className={styles.titleBlock}>
+          <PageTitle lang={post.language}>{post.title}</PageTitle>
+          <time className={styles.dateline} dateTime={post.date}>
             {formatDate(post.date, locale, {
               year: 'numeric',
               month: 'long',
               day: 'numeric',
             })}
           </time>
-          {post.category ? (
-            <>
-              <span aria-hidden="true">/</span>
-              <span>{getCategoryLabel(post.category, locale)}</span>
-            </>
-          ) : null}
-          {languageLabel ? (
-            <>
-              <span aria-hidden="true">/</span>
-              <span>{languageLabel}</span>
-            </>
-          ) : null}
         </div>
-      </header>
-      <div lang={post.language} className="prose">
-        <MDXRemote
-          source={post.content}
-          options={{ mdxOptions: { remarkPlugins: [remarkGfm] } }}
-        />
-      </div>
-      <WritingNewsletterLink locale={locale} />
-    </article>
+        {hasMargin ? (
+          <aside className={styles.aside}>
+            {post.category ? <p>{getCategoryLabel(post.category, locale)}</p> : null}
+            {languageLabel ? <p>{languageLabel}</p> : null}
+          </aside>
+        ) : null}
+        <div className={styles.body}>
+          {post.content.trim() ? (
+            <div lang={post.language} className="prose">
+              <MDXRemote
+                source={post.content}
+                components={mdxComponents(scrollLabel)}
+                options={{ mdxOptions: { remarkPlugins: [remarkGfm] } }}
+              />
+            </div>
+          ) : null}
+          <div className={styles.follow}>
+            <WritingNewsletterLink locale={locale} />
+          </div>
+        </div>
+      </article>
+    </Interior>
   )
+}
+
+export default async function PostPage({ params }: Props) {
+  await connection()
+  const { locale, slug } = await params
+  if (!isLocale(locale)) notFound()
+  const t = getDictionary(locale).writing
+  let post
+  try {
+    post = await getPostBySlug(slug)
+  } catch {
+    return (
+      <Interior template="writing-article">
+        <LoadError
+          message={t.unavailable}
+          retry={t.retry}
+          href={localizePath(locale, `/writing/${slug}`)}
+        />
+      </Interior>
+    )
+  }
+  if (!post) notFound()
+  return <Article locale={locale} post={post} />
 }

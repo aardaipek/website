@@ -26,11 +26,12 @@ export function localizePath(locale: Locale, path: string): string {
   return path === '/' ? `/${locale}` : `/${locale}${path}`
 }
 
-/** Splits a visible URL pathname into its locale and the locale-less path. */
+/** Splits a URL pathname into its locale and the locale-less path. Also strips the internal English prefix (`/en/...`) that middleware rewrites to. */
 export function splitLocale(pathname: string): { locale: Locale; path: string } {
   const [, first, ...rest] = pathname.split('/')
-  if (isLocale(first) && first !== defaultLocale) {
-    return { locale: first, path: `/${rest.join('/')}` }
+  if (isLocale(first)) {
+    const bare = rest.length > 0 ? `/${rest.join('/')}` : '/'
+    return { locale: first === defaultLocale ? defaultLocale : first, path: bare }
   }
-  return { locale: defaultLocale, path: pathname }
+  return { locale: defaultLocale, path: pathname || '/' }
 }

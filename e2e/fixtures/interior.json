@@ -1,0 +1,416 @@
+{
+  "posts": [
+    {
+      "slug": "long-form",
+      "title": "Uzun bir ölçüm notu",
+      "date": "2025-03-01T12:00:00.000Z",
+      "summary": "Tablo, kod ve geniş görsel aynı yazıda.",
+      "category": "engineering",
+      "language": "tr",
+      "content": "Geniş bir tabloyu, uzun bir kod örneğini ve bir fotoğrafı kendi çerçevelerinde tutan bir not.\n\n| C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| v0 | v1 | v2 | v3 | v4 | v5 | v6 | v7 | v8 | v9 | v10 | v11 |\n\n```\nconst measurement = \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"\n```\n\n![Nehir üzerinde gün batımı](/photos/nehir-gun-batimi-1.jpg)\n"
+    },
+    {
+      "slug": "empty-body",
+      "title": "Başlığı olan boş gövde",
+      "date": "2025-02-01T12:00:00.000Z",
+      "summary": "",
+      "category": "personal",
+      "language": "en",
+      "content": ""
+    },
+    {
+      "slug": "journal-entry",
+      "title": "On yıllık not",
+      "date": "2025-01-15T12:00:00.000Z",
+      "summary": "Çeyreklerle değil, on yıllarla.",
+      "category": "investment",
+      "language": "tr",
+      "content": "Kısa bir günlük notu."
+    },
+    {
+      "slug": "raw-title",
+      "title": "<img onerror=alert(1)>",
+      "date": "2024-12-31T12:00:00.000Z",
+      "summary": "",
+      "category": "engineering",
+      "language": "tr",
+      "content": "Düz metin."
+    },
+    {
+      "slug": "note-01",
+      "title": "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII",
+      "date": "2024-06-01T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-02",
+      "title": "Note 02",
+      "date": "2024-06-02T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-03",
+      "title": "Note 03",
+      "date": "2024-06-03T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-04",
+      "title": "Note 04",
+      "date": "2024-06-04T12:00:00.000Z",
+      "summary": "",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-05",
+      "title": "Note 05",
+      "date": "2024-06-05T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-06",
+      "title": "Note 06",
+      "date": "2024-06-06T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-07",
+      "title": "Note 07",
+      "date": "2024-06-07T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-08",
+      "title": "Note 08",
+      "date": "2024-06-08T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-09",
+      "title": "Note 09",
+      "date": "2024-06-09T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-10",
+      "title": "Note 10",
+      "date": "2024-06-10T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-11",
+      "title": "Note 11",
+      "date": "2024-06-11T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-12",
+      "title": "Note 12",
+      "date": "2024-06-12T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-13",
+      "title": "Note 13",
+      "date": "2024-06-13T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-14",
+      "title": "Note 14",
+      "date": "2024-06-14T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-15",
+      "title": "Note 15",
+      "date": "2024-06-15T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-16",
+      "title": "Note 16",
+      "date": "2024-06-16T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-17",
+      "title": "Note 17",
+      "date": "2024-06-17T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-18",
+      "title": "Note 18",
+      "date": "2024-06-18T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-19",
+      "title": "Note 19",
+      "date": "2024-06-19T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-20",
+      "title": "Note 20",
+      "date": "2024-06-20T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-21",
+      "title": "Note 21",
+      "date": "2024-06-21T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-22",
+      "title": "Note 22",
+      "date": "2024-06-22T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-23",
+      "title": "Note 23",
+      "date": "2024-06-23T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-24",
+      "title": "Note 24",
+      "date": "2024-06-24T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-25",
+      "title": "Note 25",
+      "date": "2024-06-25T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-26",
+      "title": "Note 26",
+      "date": "2024-06-26T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-27",
+      "title": "Note 27",
+      "date": "2024-06-27T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-28",
+      "title": "Note 28",
+      "date": "2024-06-28T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-29",
+      "title": "Note 29",
+      "date": "2024-06-01T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-30",
+      "title": "Note 30",
+      "date": "2024-06-02T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-31",
+      "title": "Note 31",
+      "date": "2024-06-03T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-32",
+      "title": "Note 32",
+      "date": "2024-06-04T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-33",
+      "title": "Note 33",
+      "date": "2024-06-05T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-34",
+      "title": "Note 34",
+      "date": "2024-06-06T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-35",
+      "title": "Note 35",
+      "date": "2024-06-07T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-36",
+      "title": "Note 36",
+      "date": "2024-06-08T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-37",
+      "title": "Note 37",
+      "date": "2024-06-09T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-38",
+      "title": "Note 38",
+      "date": "2024-06-10T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-39",
+      "title": "Note 39",
+      "date": "2024-06-11T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    },
+    {
+      "slug": "note-40",
+      "title": "Note 40",
+      "date": "2024-06-12T12:00:00.000Z",
+      "summary": "A short archived note.",
+      "category": "personal",
+      "language": "tr",
+      "content": "Archived note."
+    }
+  ],
+  "resources": [
+    {
+      "name": "Studio notes",
+      "description": "How the studio site is put together.",
+      "link": "https://ardaipek.net/",
+      "category": "Reading",
+      "order": 1
+    },
+    {
+      "name": "Hiroo Studio",
+      "description": "",
+      "link": "https://hiroostudio.app",
+      "category": "Tools",
+      "order": 1
+    }
+  ]
+}

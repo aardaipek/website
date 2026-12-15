@@ -1,11 +1,13 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { ProjectCard } from '@/components/project-card'
+import { IndexGroup, Interior, PageTitle } from '@/components/interior-frame'
 import { DirectionalTransition } from '@/components/view-transition'
 import { isLocale, localizePath } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { pageMetadata } from '@/i18n/metadata'
 import { getProjects, type Project } from '@/lib/projects'
+import styles from '../interior.module.css'
 
 type Props = { params: Promise<{ locale: string }> }
 
@@ -31,34 +33,30 @@ export default async function ProjectsPage({ params }: Props) {
 
   return (
     <DirectionalTransition>
-      <div>
-        <h1 className="type-title text-3xl mb-2">{t.title}</h1>
-        <p className="text-stone-500 dark:text-stone-400 mb-12 leading-relaxed">
-          {t.intro}
-        </p>
+      <Interior template="projects">
+        <header className={styles.header}>
+          <PageTitle>{t.title}</PageTitle>
+          <p className={styles.lede}>{t.intro}</p>
+        </header>
 
         {groups.filter(({ items }) => items.length > 0).map(({ title, items }) => (
-          <section key={title} className="mb-14 last:mb-0">
-            <h2 className="type-label text-stone-500 dark:text-stone-400 mb-4">
-              {title}
-            </h2>
-            <div className="space-y-2">
-              {items.map((project) => (
-                <ProjectCard
-                  key={project.slug}
-                  project={project}
-                  labels={t.status}
-                  href={
-                    project.detail
-                      ? localizePath(locale, `/projects/${project.slug}`)
-                      : undefined
-                  }
-                />
-              ))}
-            </div>
-          </section>
+          <IndexGroup key={title} label={title}>
+            {items.map((project) => (
+              <ProjectCard
+                key={project.slug}
+                project={project}
+                locale={locale}
+                labels={t.status}
+                href={
+                  project.detail
+                    ? localizePath(locale, `/projects/${project.slug}`)
+                    : undefined
+                }
+              />
+            ))}
+          </IndexGroup>
         ))}
-      </div>
+      </Interior>
     </DirectionalTransition>
   )
 }

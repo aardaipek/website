@@ -1,55 +1,73 @@
+import Image, { type StaticImageData } from 'next/image'
 import type { Project } from '@/lib/projects'
 import type { Dictionary } from '@/i18n/dictionaries'
+import type { Locale } from '@/i18n/config'
 import { StatusBadge } from './status-badge'
-import { TagList } from './tag-list'
 import { TransitionLink } from './transition-link'
 import { ViewTransition, projectTitleName } from './view-transition'
+import styles from '@/app/[locale]/interior.module.css'
+import galataDashboard from '../../public/projects/galata-finance-dashboard.webp'
+import receiptsEn from '../../public/projects/receipts-en.webp'
+import receiptsTr from '../../public/projects/receipts-tr.webp'
+import placeTimerIcon from '../../public/projects/place-timer-icon.webp'
+import shopthreadIcon from '../../public/projects/shopthread-icon.webp'
 
 type Props = {
   project: Project
   href?: string
   labels: Dictionary['projects']['status']
+  locale: Locale
+}
+
+function markFor(slug: string, locale: Locale): StaticImageData | null {
+  if (slug === 'receipts') return locale === 'tr' ? receiptsTr : receiptsEn
+  if (slug === 'galata-finance') return galataDashboard
+  if (slug === 'place-timer') return placeTimerIcon
+  if (slug === 'shopthread') return shopthreadIcon
+  return null
 }
 
 /**
- * Card used on /projects. Projects with a detail page link to it and morph
- * their title into the detail heading; teasers render as a plain card.
+ * Row on /projects. A detail page links through and morphs its title.
+ * Projects without a detail page stay plain text: no arrow, no link.
  */
-export function ProjectCard({ project, href, labels }: Props) {
+export function ProjectCard({ project, href, labels, locale }: Props) {
+  const mark = markFor(project.slug, locale)
   const body = (
     <>
-      <div className="flex items-start justify-between gap-4">
-        <ViewTransition
-          name={projectTitleName(project.slug)}
-          share="text-morph"
-          default="none"
-        >
-          <h3 className="text-stone-900 dark:text-stone-100 font-medium group-hover:text-amber-700 dark:group-hover:text-amber-500 transition-colors">
-            {project.name}
-          </h3>
-        </ViewTransition>
-        <StatusBadge status={project.status} label={labels[project.status]} />
-      </div>
-      <p className="text-sm text-stone-500 dark:text-stone-400 mt-2 leading-relaxed">
-        {project.tagline}
-      </p>
-      {project.platforms.length > 0 || project.stack ? (
-        <div className="mt-3">
-          <TagList tags={[...project.platforms, ...(project.stack ?? []).slice(0, 3)]} />
-        </div>
+      {mark ? (
+        <Image
+          src={mark}
+          alt=""
+          width={56}
+          height={56}
+          className={`${styles.mark} ${
+            project.slug === 'galata-finance'
+              ? 'invert-[.92] hue-rotate-180 dark:invert-0 dark:hue-rotate-0'
+              : ''
+          }`}
+        />
       ) : null}
+      <span>
+        <span className={styles.rowHead}>
+          <ViewTransition
+            name={projectTitleName(project.slug)}
+            share="text-morph"
+            default="none"
+          >
+            <h3 className={styles.rowTitle}>{project.name}</h3>
+          </ViewTransition>
+          <StatusBadge status={project.status} label={labels[project.status]} />
+        </span>
+        <p className={styles.rowSummary}>{project.tagline}</p>
+      </span>
     </>
   )
 
-  const className =
-    'group block p-5 -mx-5 rounded-lg transition-colors'
+  const className = `${styles.row} ${mark ? styles.withMark : ''}`
 
   return href ? (
-    <TransitionLink
-      href={href}
-      direction="nav-forward"
-      className={`${className} hover:bg-stone-100 dark:hover:bg-stone-900`}
-    >
+    <TransitionLink href={href} direction="nav-forward" className={className}>
       {body}
     </TransitionLink>
   ) : (

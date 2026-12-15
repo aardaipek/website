@@ -17,6 +17,7 @@ export function pageMetadata(
     alternates: {
       canonical: localizePath(locale, path),
       languages: { ...languages, 'x-default': path },
+      types: { 'application/rss+xml': '/rss.xml' },
     },
     openGraph: {
       title,

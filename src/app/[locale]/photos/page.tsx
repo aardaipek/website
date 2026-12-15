@@ -1,10 +1,12 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { Interior, PageTitle } from '@/components/interior-frame'
 import { isLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { pageMetadata } from '@/i18n/metadata'
 import { photos, photoAlt } from '@/lib/photos'
 import { PhotoGallery } from '@/components/photo-gallery'
+import styles from '../interior.module.css'
 
 type Props = { params: Promise<{ locale: string }> }
 
@@ -22,8 +24,10 @@ export default async function PhotosPage({ params }: Props) {
   const t = getDictionary(locale).photos
 
   return (
-    <>
-      <h1 className="type-title text-3xl mb-10">{t.title}</h1>
+    <Interior template="photos">
+      <header className={styles.header}>
+        <PageTitle>{t.title}</PageTitle>
+      </header>
       <PhotoGallery
         photos={photos.map((photo) => ({
           src: photo.src,
@@ -32,6 +36,6 @@ export default async function PhotosPage({ params }: Props) {
           alt: photoAlt(photo, locale),
         }))}
       />
-    </>
+    </Interior>
   )
 }

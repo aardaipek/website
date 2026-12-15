@@ -193,3 +193,49 @@ Belge dayanakları §3 ve §5. §7 kâğıt denemesinde 10 karşılık, 0 açık
 - Açık girdiler: rezervasyon URL’si, onaylı PDF’ler ve ölçülmeyen maliyetler. Arda’nın teyit ettiği Prisync kaydı tüm görünümlerde **Senior Software Developer · 2023–Ağustos 2026** olarak kullanılır. Prisync geçmiş işverendir. Özel belge bağlantısı ve kişisel iletişim bilgileri aktarılmayacak. İletişim için yalnızca mevcut sitedeki açık bağlantıları kullan.
 - Projeye özgü ders: örneklem bilgisi detay açılmadan okunabilmeli.
 - Hipotez adayı: küçük örneklemde birim başına işaret, yuvarlanmış yüzdenin gizlediği istisnaları görünür tutabilir.
+
+## 12. İç sayfalar · 15 Aralık 2026
+
+### D1 · Yön
+
+Okur bir iç bağlantıdan geldiğinde nerede olduğunu, okuyacağı içeriği ve bir sonraki adımı nasıl bulur? Başarı hedefi, başlığı ve asıl içeriğin başlangıcını ilk ekranda görmek, geldiği bölüme tek bağlantıyla dönmek.
+
+| Yön | Kaba akış | Kazanım ve bedel |
+|---|---|---|
+| A · Kenar notları | Başlık → yıl veya kategori │ içerik │ ilgili bağlantılar → alt gezinme | Aynı sayfada birden çok kaydı taramak kolay. Dar alanda yardımcı bilgiler gövdeye alınır. |
+| B · Seçimli dizin | Başlık → seçim listesi │ seçilen kayıt → tam sayfaya geçiş | Uzun katalogda seçim hızlı. Paylaşılan yazıya doğrudan gelen kişi için gereksiz bir seçim katmanı doğar. |
+
+**A’yı uygula.** PM’in ilettiği tercih yalnız ardaipek.net için geçerli. Arda ana sayfa ve CV’nin kenar notlu düzenini beğendi. 15 Aralık’ta incelenen yerel referans `e8be9b6` · `src/components/career-frame.tsx:19–58`. Dar ekranda okuma sırasını koruma yöntemini al. Ana sayfanın ölçüm panellerini iç sayfalara taşıma. Tasarımcı varsayımı, kategori ve tarihin kenarda durmasının başlıkları taramayı kolaylaştıracağı.
+
+### D2 · Ortak çerçeve ve on şablon
+
+`src/components/site-shell.tsx:23–36` içindeki geniş hizayı tüm rotalarda üst menü, ana içerik ve alt bilgi için kullan. Ana sayfa ve CV’nin iç düzenlerini koru. `src/app/[locale]/career.module.css:1–45` içindeki açık/koyu tema değişkenlerini ve Aspekta başlıklarını paylaş. Yeni iç sayfa kurallarını aynı dizinde önerilen `interior.module.css` dosyasında topla. §5 ve §6 etkileşim, odak, hareket ve kontrast ölçütleri geçerli.
+
+- **1120 px ve üstü** · 1200 px dış sınır, 32 px iç kenar. Dizinlerde 184 px grup adı, 40 px ara, kalan alanda ince çizgilerle ayrılan satırlar. Uzun metinlerde 65ch okuma sütunu ve 240 px kenar notu. Destek içeriği yokken okuma sütununu ortala. H1 48/52, H2 24/30, metin 16/25, makale 18/30, tarih 14/20. Başlıktan sonra 32 px, gruplar arasında 48 px.
+- **700–1119 px** · 24 px kenar. Dizinlerde 128 px etiket, 24 px ara. Makalede üst bilgi başlığın altına geçer. **700 px altı** · 20 px kenar, H1 34/38, tek sütun. Grup adı ilk kaydın hemen üstünde, tarih ve durum kendi satırında. Görünür sıra DOM sırasını izler. Boş yardımcı sütun, yatay sayfa taşması veya kısaltılan başlık yok.
+
+| Şablon | Okuma sırası ve ayırt edici karar |
+|---|---|
+| 1 · /writing | Başlık ve giriş → yıl kenarda, yanında Notion yazıları → bülten. Satırda bağlantılı başlık, varsa özet, kategori, özgün dil ve tarih. |
+| 2 · /writing/[slug] | Arşive dönüş → başlık ve tarih → kesintisiz MDX gövdesi → bülten. Dil ve kategori kenarda. Metnin gerçek `lang` değeri korunur. Geniş tablo ve kod kendi alanında klavyeyle kaydırılır. |
+| 3 · /investing | Günlük ana sütunda tarih sırasıyla, mevcut numaralı ilkeler kenarda. Telefonda günlükten sonra ilkeler. Özgün yazı bağlantısı ve bülten korunur. |
+| 4 · /projects | Duruma göre gruplar, ürün görseli veya simgesi, ad, kısa tanım ve metinle durum. Detayı olmayan satıra sahte ok ekleme. Mevcut dış bağlantıları ve yönlü geçişi koru. |
+| 5 · /projects/[slug] | Projelere dönüş → ürün, durum ve amaç → rol, platform, bağlantılar → katkı, varsa ölçümler ve sınırlar → teknolojiler. Genişte rol ve bağlantılar kenarda. Kanıt grafiğinin birimi, örneklemi ve açıklaması birlikte kalsın. |
+| 6 · /resources | Notion kategorisi sol kenarda, isim ve açıklama tek bağlantı alanında. Dış hedef oku ve güvenli yeni sekme davranışı korunur. |
+| 7 · /bookshelf | Tür kenarda. Kitap adı ve yazar aynı satırda, varsa kişisel not altta. Uzun yazar alta sarılır. Bağlantısız kayıtta tıklama görünümü yok. |
+| 8 · /photos | Başlıktan sonra çerçevenin tamamını kullanan, oranı korunan ve aynı yükseklikte sıralanan fotoğraflar. Eski dar sütundan taşma hesabını kaldır. `src/components/photo-gallery.tsx:38–77` uyarınca mevcut sıra, alternatif metin ve yalnız izleme davranışı korunur. |
+| 9 · /about | Başlık → gerçek portre ve öykü → güncel çalışmalar, tarih, CV ve e-posta. Genişte portre ve güncel çalışmalar kenarda. Prisync geçmiş zaman ve §11 teyidi geçerli. |
+| 10 · 404 ve [...rest] | Düz, sola hizalı 404 başlığı, mevcut yerelleştirilmiş açıklama ve ana sayfaya dönüş. Geçersiz yazı ve ürün adreslerinde aynı düzen. Dil, tema ve gerçek 404 yanıtı korunur. |
+
+### D3 · Zor veri ve uygulama kanıtı
+
+| Kimlik | Deneme | Beklenen davranış | Kâğıt üzerinde |
+|---|---|---|---|
+| İ1 | 0 yazı, 0 kaynak, 0 günlük girdisi | Her bölüm kendi boş durumunu gösterir. Dönüş, ilkeler ve bülten erişilir. | Karşılığı var |
+| İ2 | Aynı yılda 40 kayıt, 300 karakter bitişik başlık, TR içerik ve EN gezinme | Yıl bir defa, kesintisiz başlık sarılır, dil etiketi ve tarih örtüşmez. | Karşılığı var |
+| İ3 | Mevcut yazı boş gövde, bilinmeyen slug, Notion gecikmesi ve hata | Boş gövdede başlık ve dönüş kalır. Bilinmeyen kayıt 404. Gecikmede içerik bölgesi meşgul, hata ayırt edilebiliyorsa tekrar deneme sunulur. | Karşılığı var |
+| İ4 | Dolu makale, 12 sütunlu tablo, 500 karakter kod, geniş görsel | Tablo ve kod kendi alanında kayar. Görsel oranı korunur. Makale sonunda bültene klavyeyle ulaşılır. | Karşılığı var |
+| İ5 | Tek fotoğraf, eksik özet, eksik kanıt, uzun kitap adı | Fotoğraf büyümesi sınırlı. Eksik alanlar kaldırılır. Yazar, not ve kalan bağlantılar okunur. | Karşılığı var |
+| İ6 | 390, 728, 1280 px, koyu tema, %200 yakınlaştırma, yalnız klavye | Atla bağlantısı, menü, içerik ve dönüş görünür sırada. Escape menüyü kapatır, odak açana döner. Yatay sayfa taşmaz. | Karşılığı var |
+
+**Devir** · Mevcut Notion sorgularını, kategori ve dil ayrımlarını, SEO başlıklarını, canonical, hreflang, RSS ve URL’leri koru. Gerçek yazı gelmezse yalnız izole test verisiyle liste ve makale sınanır. Üretimde örnek içerik yok. Her şablonu EN ve TR’de gez, üç genişlikte normal ve zor veri görüntülerini aynı sürümden al. Koyu ve açık tema, klavye, azaltılmış hareket ve eski ana sayfa/CV regresyonunu kaydet. D1–D3 için sürüm, uygulayan, beklenen, gözlenen ve kanıt yolunu bağımsız incelemeye ver. Bu tabloda ekran testi sonucu bulunmaz.

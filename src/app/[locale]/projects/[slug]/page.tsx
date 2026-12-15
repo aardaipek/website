@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { ProjectEvidenceBlock } from '@/components/project-evidence'
 import { StatusBadge } from '@/components/status-badge'
 import { TagList } from '@/components/tag-list'
+import { Interior, PageTitle } from '@/components/interior-frame'
 import { TransitionLink } from '@/components/transition-link'
 import {
   DirectionalTransition,
@@ -13,6 +14,7 @@ import { isLocale, localeTags, localizePath, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { pageMetadata } from '@/i18n/metadata'
 import { detailSlugs, getProject } from '@/lib/projects'
+import styles from '../../interior.module.css'
 
 export const dynamicParams = false
 
@@ -54,109 +56,94 @@ export default async function ProjectPage({ params }: Props) {
   const { locale, project, detail } = data
   const t = getDictionary(locale).projects
 
-  const meta = [
+  const facts = [
+    { label: t.role, value: t.solo },
     project.platforms.length > 0
       ? { label: t.platforms, value: project.platforms.join(', ') }
       : null,
     { label: t.since, value: formatMonth(project.startedAt, locale) },
-    { label: t.role, value: t.solo },
   ].filter((item) => item !== null)
 
   return (
     <DirectionalTransition>
-      <article>
-        <TransitionLink
-          href={localizePath(locale, '/projects')}
-          direction="nav-back"
-          className="inline-block text-sm text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition-colors mb-10"
-        >
-          &larr; {t.back}
-        </TransitionLink>
+      <Interior template="project">
+        <article className={styles.record}>
+          <TransitionLink
+            href={localizePath(locale, '/projects')}
+            direction="nav-back"
+            className={styles.back}
+          >
+            ← {t.back}
+          </TransitionLink>
 
-        <header className="mb-10">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-3">
-            <ViewTransition name={projectTitleName(project.slug)} share="text-morph">
-              <h1 className="type-title text-4xl">{project.name}</h1>
-            </ViewTransition>
-            <StatusBadge status={project.status} label={t.status[project.status]} />
-          </div>
-          <p className="text-lg text-stone-600 dark:text-stone-400 leading-relaxed">
-            {project.tagline}
-          </p>
+          <header className={styles.titleBlock}>
+            <div className={styles.titleRow}>
+              <ViewTransition name={projectTitleName(project.slug)} share="text-morph">
+                <PageTitle>{project.name}</PageTitle>
+              </ViewTransition>
+              <StatusBadge status={project.status} label={t.status[project.status]} />
+            </div>
+            <p className={styles.purpose}>{project.tagline}</p>
+          </header>
 
-          {project.links ? (
-            <div className="flex flex-wrap gap-2 mt-6">
-              {project.links.map(({ kind, href }) => (
-                <a
-                  key={kind}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-sm rounded-full border border-stone-200 dark:border-stone-800 px-3.5 py-1.5 text-stone-700 dark:text-stone-300 hover:border-amber-700/50 hover:text-amber-700 dark:hover:border-amber-500/50 dark:hover:text-amber-500 transition-colors"
-                >
-                  {t.links[kind]}
-                  <span aria-hidden className="text-stone-300 dark:text-stone-600">
-                    &#8599;
-                  </span>
-                </a>
+          <aside className={styles.aside}>
+            <dl className={styles.facts}>
+              {facts.map(({ label, value }) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+            {project.links ? (
+              <div className={styles.links}>
+                {project.links.map(({ kind, href }) => (
+                  <a key={kind} href={href} target="_blank" rel="noopener noreferrer">
+                    {t.links[kind]}
+                    <span aria-hidden className={styles.external}>↗</span>
+                    <span className="sr-only">
+                      {locale === 'tr' ? '(yeni sekmede açılır)' : '(opens in a new tab)'}
+                    </span>
+                  </a>
+                ))}
+              </div>
+            ) : null}
+          </aside>
+
+          <div className={styles.body}>
+            <div className={styles.copy}>
+              {detail.intro.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
               ))}
             </div>
-          ) : null}
-        </header>
 
-        <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4 py-5 mb-10 border-y border-stone-200 dark:border-stone-800 text-sm">
-          {meta.map(({ label, value }) => (
-            <div key={label}>
-              <dt className="text-stone-600 dark:text-stone-400">{label}</dt>
-              <dd className="text-stone-900 dark:text-stone-100 mt-0.5">{value}</dd>
-            </div>
-          ))}
-        </dl>
+            <section className={styles.block}>
+              <h2>{t.whatItDoes}</h2>
+              <ul className={styles.points}>
+                {detail.highlights.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </section>
 
-        <div className="space-y-5 text-stone-600 dark:text-stone-400 leading-relaxed mb-12">
-          {detail.intro.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-        </div>
+            {detail.evidence ? (
+              <ProjectEvidenceBlock evidence={detail.evidence} locale={locale} />
+            ) : null}
 
-        <section className="mb-12">
-          <h2 className="type-label text-stone-500 dark:text-stone-400 mb-5">
-            {t.whatItDoes}
-          </h2>
-          <ul className="space-y-3 text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-            {detail.highlights.map((item, i) => (
-              <li key={item} className="flex gap-3">
-                <span className="text-stone-300 dark:text-stone-600 shrink-0 tabular-nums">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+            <section className={styles.block}>
+              <h2>{t.whereItStands}</h2>
+              <p className={styles.rowSummary}>{detail.now}</p>
+            </section>
 
-        {detail.evidence ? (
-          <ProjectEvidenceBlock evidence={detail.evidence} locale={locale} />
-        ) : null}
-
-        <section className="mb-12">
-          <h2 className="type-label text-stone-500 dark:text-stone-400 mb-5">
-            {t.whereItStands}
-          </h2>
-          <p className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-            {detail.now}
-          </p>
-        </section>
-
-        {project.stack ? (
-          <section>
-            <h2 className="type-label text-stone-500 dark:text-stone-400 mb-5">
-              {t.builtWith}
-            </h2>
-            <TagList tags={project.stack} />
-          </section>
-        ) : null}
-      </article>
+            {project.stack ? (
+              <section className={styles.block}>
+                <h2>{t.builtWith}</h2>
+                <TagList tags={project.stack} />
+              </section>
+            ) : null}
+          </div>
+        </article>
+      </Interior>
     </DirectionalTransition>
   )
 }

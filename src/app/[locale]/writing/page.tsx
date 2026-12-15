@@ -1,14 +1,18 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import { Suspense } from 'react'
+import { connection } from 'next/server'
 import { notFound } from 'next/navigation'
-import { getAllPosts, getCategoryLabel, getLanguageLabel } from '@/lib/writing'
+import { getAllPosts, getCategoryLabel, getLanguageLabel, type Post } from '@/lib/writing'
 import { WritingNewsletterLink } from '@/components/writing-newsletter-link'
+import { Busy, IndexGroup, Interior, LoadError, PageTitle } from '@/components/interior-frame'
 import { formatDate } from '@/lib/format'
-import { isLocale, localizePath } from '@/i18n/config'
+import { isLocale, localizePath, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { pageMetadata } from '@/i18n/metadata'
+import styles from '../interior.module.css'
 
-export const revalidate = 60
+export const dynamic = 'force-dynamic'
 
 type Props = { params: Promise<{ locale: string }> }
 
@@ -19,78 +23,99 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMetadata(locale, '/writing', { title, description })
 }
 
+function yearOf(date: string) {
+  const time = new Date(date)
+  return Number.isNaN(time.getTime()) ? date : String(time.getFullYear())
+}
+
+function WritingRows({ locale, posts }: { locale: Locale; posts: Post[] }) {
+  const groups = new Map<string, Post[]>()
+  for (const post of [...posts].sort((a, b) => b.date.localeCompare(a.date))) {
+    const year = yearOf(post.date)
+    const list = groups.get(year) ?? []
+    list.push(post)
+    groups.set(year, list)
+  }
+
+  return (
+    <>
+      {[...groups.entries()].map(([year, yearPosts]) => (
+        <IndexGroup key={year} label={year}>
+          {yearPosts.map((post) => {
+            const languageLabel = getLanguageLabel(post, locale)
+            return (
+              <Link
+                key={post.slug}
+                href={localizePath(locale, `/writing/${post.slug}`)}
+                className={styles.row}
+              >
+                <h3 lang={post.language} className={styles.rowTitle}>
+                  {post.title}
+                </h3>
+                {post.summary ? (
+                  <p lang={post.language} className={styles.rowSummary}>
+                    {post.summary}
+                  </p>
+                ) : null}
+                <div className={styles.rowMeta}>
+                  {post.category ? <span>{getCategoryLabel(post.category, locale)}</span> : null}
+                  {languageLabel ? <span>{languageLabel}</span> : null}
+                  <time dateTime={post.date}>
+                    {formatDate(post.date, locale, { month: 'short', day: 'numeric' })}
+                  </time>
+                </div>
+              </Link>
+            )
+          })}
+        </IndexGroup>
+      ))}
+    </>
+  )
+}
+
+async function WritingIndex({ locale }: { locale: Locale }) {
+  const t = getDictionary(locale).writing
+  try {
+    const posts = await getAllPosts()
+    return (
+      <>
+        {posts.length === 0 ? <p className={styles.empty}>{t.empty}</p> : <WritingRows locale={locale} posts={posts} />}
+        <div className={styles.follow}>
+          <WritingNewsletterLink locale={locale} />
+        </div>
+      </>
+    )
+  } catch {
+    return (
+      <>
+        <LoadError
+          message={t.unavailable}
+          retry={t.retry}
+          href={localizePath(locale, '/writing')}
+        />
+        <div className={styles.follow}>
+          <WritingNewsletterLink locale={locale} />
+        </div>
+      </>
+    )
+  }
+}
+
 export default async function WritingPage({ params }: Props) {
+  await connection()
   const { locale } = await params
   if (!isLocale(locale)) notFound()
   const t = getDictionary(locale).writing
-  const posts = await getAllPosts()
-
-  const postsByYear: Record<string, typeof posts> = {}
-  posts.forEach((post) => {
-    const year = new Date(post.date).getFullYear().toString()
-    if (!postsByYear[year]) postsByYear[year] = []
-    postsByYear[year].push(post)
-  })
 
   return (
-    <div>
-      <h1 className="type-title text-3xl mb-2">{t.title}</h1>
-      <p className="text-stone-500 dark:text-stone-400 mb-12">{t.description}</p>
-
-      {Object.entries(postsByYear)
-        .sort(([a], [b]) => Number(b) - Number(a))
-        .map(([year, yearPosts]) => (
-          <section key={year} className="mb-10">
-            <h2 className="text-sm font-medium text-stone-500 dark:text-stone-400 mb-4">
-              {year}
-            </h2>
-            <div className="space-y-4">
-              {yearPosts.map((post) => {
-                const languageLabel = getLanguageLabel(post, locale)
-
-                return (
-                  <Link
-                    key={post.slug}
-                    href={localizePath(locale, `/writing/${post.slug}`)}
-                    className="group block"
-                  >
-                    <div className="flex items-baseline justify-between gap-4">
-                      <h3 lang={post.language} className="text-stone-900 dark:text-stone-100 group-hover:text-amber-700 dark:group-hover:text-amber-500 transition-colors">
-                        {post.title}
-                      </h3>
-                      <div className="flex items-center gap-3 shrink-0">
-                        {languageLabel ? (
-                          <span className="text-xs text-stone-500 dark:text-stone-400">
-                            {languageLabel}
-                          </span>
-                        ) : null}
-                        {post.category ? (
-                          <span className="text-xs text-stone-500 dark:text-stone-400">
-                            {getCategoryLabel(post.category, locale)}
-                          </span>
-                        ) : null}
-                        <span className="text-sm text-stone-500 dark:text-stone-400 tabular-nums">
-                          {formatDate(post.date, locale, { month: 'short', day: 'numeric' })}
-                        </span>
-                      </div>
-                    </div>
-                    {post.summary ? (
-                      <p lang={post.language} className="text-sm text-stone-500 dark:text-stone-400 mt-1">
-                        {post.summary}
-                      </p>
-                    ) : null}
-                  </Link>
-                )
-              })}
-            </div>
-          </section>
-        ))}
-
-      {posts.length === 0 ? (
-        <p className="text-stone-500 dark:text-stone-400">{t.empty}</p>
-      ) : null}
-
-      <WritingNewsletterLink locale={locale} />
-    </div>
+    <Interior template="writing">
+      <header className={styles.header}>
+        <PageTitle>{t.title}</PageTitle>
+        <p className={styles.lede}>{t.description}</p>
+      </header>
+      <Suspense fallback={<Busy>{t.loading}</Busy>}>
+        <WritingIndex locale={locale} />
+      </Suspense>
+    </Interior>
   )
 }
