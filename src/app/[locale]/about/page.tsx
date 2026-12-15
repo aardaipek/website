@@ -89,12 +89,12 @@ function story(locale: Locale) {
           de bana bir şey öğretti. <Strong>PrimeApps</Strong>’te hızlı teslim
           etmeyi öğrendim. <Strong>Martı</Strong>’da milyonlar için ürün
           geliştirmenin ne demek olduğunu gördüm. <Strong>Prisync</Strong>’te
-          Senior Full-Stack Developer olarak rekabetçi fiyat analitiğini
-          besleyen hem backend’i ({stack}) hem de frontend’i (React, Vite,
-          Redux) geliştiriyorum.
+          Senior Software Developer olarak, 2023–Ağustos 2026 arasında,
+          rekabetçi fiyat analitiğini besleyen hem backend’i ({stack}) hem de
+          frontend’i (React, Vite, Redux) geliştirdim.
         </p>
         <p>
-          Mesaimin dışında bağımsız ürün stüdyom{' '}
+          Bağımsız ürün stüdyom{' '}
           <InlineLink href="https://hiroostudio.app">Hiroo Studio</InlineLink>
           ’yu yürütüyorum. Orada bir <Strong>agentic engineer</Strong> olarak
           çalışıyorum: ürün kararları, mimari ve son kontrol bende; kodun,
@@ -151,13 +151,13 @@ function story(locale: Locale) {
         everyone does everything. Bigger teams where coordination is the actual
         product. Both taught me something. At <Strong>PrimeApps</Strong>, I
         learned to ship fast. At <Strong>Marti</Strong>, I saw what it takes to
-        build for millions. At <Strong>Prisync</Strong>, I work as a Senior
-        Full-Stack Developer &mdash; building both the backend ({stack}) and
-        the frontend (React, Vite, Redux) that powers competitive pricing
-        intelligence.
+        build for millions. At <Strong>Prisync</Strong>, I was a Senior
+        Software Developer from 2023 to August 2026. I built both the backend
+        ({stack}) and the frontend (React, Vite, Redux) that powers
+        competitive pricing intelligence.
       </p>
       <p>
-        Outside of work I run{' '}
+        I run{' '}
         <InlineLink href="https://hiroostudio.app">Hiroo Studio</InlineLink>,
         my independent product studio. I work there as an{' '}
         <Strong>agentic engineer</Strong>: I own the product decisions, the
@@ -211,7 +211,7 @@ function now(locale: Locale) {
     return (
       <>
         <p>
-          Prisync’te Senior Full-Stack Developer (Node.js, React, AWS).
+          Prisync’te Senior Software Developer olarak çalıştım (2023–Ağustos 2026; Node.js, React, AWS).
         </p>
         <p>
           Hiroo Studio’yu agentic engineer olarak yürütüyorum; kodun büyük
@@ -237,7 +237,7 @@ function now(locale: Locale) {
   return (
     <>
       <p>
-        Senior Full-Stack Developer at Prisync (Node.js, React, AWS).
+        I was a Senior Software Developer at Prisync from 2023 to August 2026 (Node.js, React, AWS).
       </p>
       <p>
         Running Hiroo Studio as an agentic engineer; AI agents write much of

@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import { test } from 'node:test'
+import { pathToFileURL } from 'node:url'
+
+const root = path.resolve(import.meta.dirname, '..')
+const { html } = await import(pathToFileURL(path.join(root, 'scripts/build-cv-pdf.mjs')).href)
+const link = '/URI (mailto:ardaipek66@gmail.com)'
+
+test('CV html keeps the address and does not show a mailto prefix', () => {
+  for (const locale of ['tr', 'en']) {
+    const page = html(locale)
+    assert.match(page, /<a href="mailto:ardaipek66@gmail.com">ardaipek66@gmail.com<\/a>/)
+    assert.doesNotMatch(page, />mailto:/)
+  }
+})
+
+test('generated CV PDFs keep an openable mailto link and no other mailto text', () => {
+  for (const file of ['public/cv/arda-ipek-en.pdf', 'public/cv/arda-ipek-tr.pdf']) {
+    const text = fs.readFileSync(path.join(root, file)).toString('latin1')
+    assert.equal(text.includes(link), true)
+    assert.equal(text.replace(link, '').includes('mailto:'), false)
+  }
+})

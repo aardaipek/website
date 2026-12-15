@@ -18,6 +18,8 @@ next-env.d.ts
 
 # TypeScript incremental build output
 *.tsbuildinfo
+/test-results/
+/playwright-report/
 .vercel
 
 # Local agent skills (not part of the site)

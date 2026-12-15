@@ -3,8 +3,7 @@ import { notFound } from 'next/navigation'
 import localFont from 'next/font/local'
 import { Analytics } from '@vercel/analytics/next'
 import { ThemeProvider } from '@/components/theme-provider'
-import { Nav } from '@/components/nav'
-import { Footer } from '@/components/footer'
+import { SiteShell } from '@/components/site-shell'
 import { isLocale, localeTags, localizePath, locales } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { photos } from '@/lib/photos'
@@ -72,12 +71,13 @@ export default async function RootLayout({ children, params }: Props) {
   if (!isLocale(locale)) notFound()
   const { nav } = getDictionary(locale)
 
-  // Top menu keeps five pages so it fits the column; Bookshelf and Resources live in the footer.
+  // Bookshelf and Resources stay in the footer. CV is in the top menu with the other public pages.
   // "Photos" appears only once the manifest has something in it.
   const pages = [
     'writing',
     'investing',
     'projects',
+    'cv',
     ...(photos.length > 0 ? (['photos'] as const) : []),
     'about',
   ] as const
@@ -102,23 +102,18 @@ export default async function RootLayout({ children, params }: Props) {
           >
             {locale === 'tr' ? 'Ana içeriğe geç' : 'Skip to content'}
           </a>
-          <Nav
+          <SiteShell
             homeHref={localizePath(locale, '/')}
             links={links}
+            footerPages={footerPages}
             labels={{
               toggleMenu: nav.toggleMenu,
               toggleTheme: nav.toggleTheme,
               language: nav.language,
             }}
-          />
-          <main
-            id="main-content"
-            tabIndex={-1}
-            className="flex-1 w-full max-w-2xl mx-auto px-6 py-12"
           >
             {children}
-          </main>
-          <Footer pages={footerPages} />
+          </SiteShell>
         </ThemeProvider>
         <Analytics />
       </body>

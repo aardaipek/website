@@ -70,8 +70,8 @@ export function HomeProjects({ locale, projects }: { locale: Locale; projects: P
               )}
               {isGalata && (
                 <div className={styles.galataStage}>
-                  <Image src={galataDashboard} alt="" sizes="(min-width: 640px) 248px, 350px" className={styles.galataImage} />
-                  <span className="absolute bottom-2 right-2 rounded bg-black/80 px-2 py-1 text-xs text-stone-200">
+                  <Image src={galataDashboard} alt="" sizes="(min-width: 640px) 248px, 350px" className={`${styles.galataImage} invert-[.92] hue-rotate-180 dark:invert-0 dark:hue-rotate-0`} />
+                  <span className="absolute bottom-2 right-2 rounded bg-white/85 px-2 py-1 text-xs text-stone-700 dark:bg-black/80 dark:text-stone-200">
                     {t.sampleData}
                   </span>
                 </div>

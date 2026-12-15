@@ -10,9 +10,10 @@ type Props = {
   homeHref: string
   links: { href: string; label: string }[]
   labels: { toggleMenu: string; toggleTheme: string; language: string }
+  wide?: boolean
 }
 
-export function Nav({ homeHref, links, labels }: Props) {
+export function Nav({ homeHref, links, labels, wide = false }: Props) {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const toggleRef = useRef<HTMLButtonElement>(null)
@@ -36,7 +37,7 @@ export function Nav({ homeHref, links, labels }: Props) {
     }`
 
   return (
-    <nav className="w-full max-w-2xl mx-auto px-6 pt-8">
+    <nav className={`w-full mx-auto pt-8 ${wide ? 'max-w-[1200px] px-5 sm:px-6 lg:px-8' : 'max-w-2xl px-6'}`}>
       <div className="flex items-center justify-between">
         <Link
           href={homeHref}

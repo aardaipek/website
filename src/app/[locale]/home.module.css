@@ -19,8 +19,14 @@
 }
 
 .galataStage {
+  background-color: #ebe9ea;
+}
+
+:global(.dark) .galataStage {
   background-color: #141714;
 }
+
+/* In the light theme the dark capture is inverted with Tailwind filters on the <Image> (invert + hue-rotate, dark: resets them), keyed on html.dark, so there is no hydration difference. */
 
 .galataImage {
   width: 100%;

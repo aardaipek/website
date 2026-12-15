@@ -7,11 +7,11 @@ const footerLinks = [
 ]
 
 /** Site pages kept out of the top menu (Bookshelf, Resources), already localized. */
-type Props = { pages: { href: string; label: string }[] }
+type Props = { pages: { href: string; label: string }[]; wide?: boolean }
 
-export function Footer({ pages }: Props) {
+export function Footer({ pages, wide = false }: Props) {
   return (
-    <footer className="w-full max-w-2xl mx-auto px-6 py-8">
+    <footer className={`w-full mx-auto py-8 ${wide ? 'max-w-[1200px] px-5 sm:px-6 lg:px-8' : 'max-w-2xl px-6'}`}>
       <div className="border-t border-stone-200 dark:border-stone-800 pt-8">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-sm text-stone-600 dark:text-stone-400">
           <p>Arda Ipek</p>
