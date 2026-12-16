@@ -15,7 +15,7 @@ const pages = [
     usageTitle: 'AI usage',
     usagePeriod: 'Last 30 days',
     qualityTitle: 'Engineering quality',
-    qualitySiteCheck: 'I run lint, builds, tests and secret scans on this site.',
+    qualitySiteCheck: 'I ask a different agent to review the code. On this site, the reviewer caught a bug where a late response could bring back the active agent count while offline.',
     projectsPrefix: '/projects/',
   },
   {
@@ -24,7 +24,7 @@ const pages = [
     usageTitle: 'AI kullanımı',
     usagePeriod: 'Son 30 gün',
     qualityTitle: 'Mühendislik kalitesi',
-    qualitySiteCheck: 'Bu sitede lint, derleme, test ve gizli bilgi taraması çalıştırıyorum.',
+    qualitySiteCheck: 'Kodu başka bir ajana inceletiyorum. Bu sitede ikinci ajan, bağlantı kesilince geç gelen bir yanıtın aktif ajan sayısını yeniden gösterebildiğini fark etti.',
     projectsPrefix: '/tr/projects/',
   },
 ]

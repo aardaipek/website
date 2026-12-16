@@ -53,24 +53,24 @@ const homeProjects: {
 
 const qualityItems: { title: { tr: string; en: string }; body: { tr: string; en: string } }[] = [
   {
-    title: { tr: 'Bağımsız kontrol', en: 'Independent check' },
+    title: { tr: 'İş bölümü', en: 'Assigning tasks' },
     body: {
-      tr: 'Kodu yazan oturumun çıktısını ayrı bir oturumda kontrol ediyorum.',
-      en: 'I check code changes in a separate session from the one that wrote them.',
+      tr: 'İşi küçük görevlere ayırıp ajanlara dağıtıyorum. Her görev için beklediğim sonucu ve nasıl kontrol edileceğini yazıyorum.',
+      en: 'I break the work into small tasks and assign them to agents. For each task, I spell out what I expect and how to check it.',
     },
   },
   {
-    title: { tr: 'Otomatik doğrulama', en: 'Automated checks' },
+    title: { tr: 'Bağımsız inceleme', en: 'Independent review' },
     body: {
-      tr: 'Bu sitede lint, derleme, test ve gizli bilgi taraması çalıştırıyorum.',
-      en: 'I run lint, builds, tests and secret scans on this site.',
+      tr: 'Kodu başka bir ajana inceletiyorum. Bu sitede ikinci ajan, bağlantı kesilince geç gelen bir yanıtın aktif ajan sayısını yeniden gösterebildiğini fark etti.',
+      en: 'I ask a different agent to review the code. On this site, the reviewer caught a bug where a late response could bring back the active agent count while offline.',
     },
   },
   {
-    title: { tr: 'Ölçülen sınırlar', en: 'Measured limits' },
+    title: { tr: 'Otomatik test', en: 'Automated testing' },
     body: {
-      tr: 'Model çıktılarını sabit örneklerde sınayıp bulduğum sınırları not ediyorum.',
-      en: 'I test model outputs on fixed samples and note the limits I find.',
+      tr: 'Düzeltmeden sonra eklediğimiz test, bağlantı kesikken sayının gizli kaldığını kontrol ediyor. Sonuçlara bakıp yayına ben karar veriyorum.',
+      en: 'After the fix, we added a test that checks the count stays hidden while offline. I review the results and decide whether to ship.',
     },
   },
 ]
