@@ -51,28 +51,10 @@ const homeProjects: {
   },
 ]
 
-const qualityItems: { title: { tr: string; en: string }; body: { tr: string; en: string } }[] = [
-  {
-    title: { tr: 'İş bölümü', en: 'Assigning tasks' },
-    body: {
-      tr: 'İşi küçük görevlere ayırıp ajanlara dağıtıyorum. Her görev için beklediğim sonucu ve nasıl kontrol edileceğini yazıyorum.',
-      en: 'I break the work into small tasks and assign them to agents. For each task, I spell out what I expect and how to check it.',
-    },
-  },
-  {
-    title: { tr: 'Bağımsız inceleme', en: 'Independent review' },
-    body: {
-      tr: 'Kodu başka bir ajana inceletiyorum. Bu sitede ikinci ajan, bağlantı kesilince geç gelen bir yanıtın aktif ajan sayısını yeniden gösterebildiğini fark etti.',
-      en: 'I ask a different agent to review the code. On this site, the reviewer caught a bug where a late response could bring back the active agent count while offline.',
-    },
-  },
-  {
-    title: { tr: 'Otomatik test', en: 'Automated testing' },
-    body: {
-      tr: 'Düzeltmeden sonra eklediğimiz test, bağlantı kesikken sayının gizli kaldığını kontrol ediyor. Sonuçlara bakıp yayına ben karar veriyorum.',
-      en: 'After the fix, we added a test that checks the count stays hidden while offline. I review the results and decide whether to ship.',
-    },
-  },
+const qualityTags: { tr: string; en: string }[] = [
+  { tr: 'İş bölümü', en: 'Assigning tasks' },
+  { tr: 'Bağımsız inceleme', en: 'Independent review' },
+  { tr: 'Otomatik test', en: 'Automated testing' },
 ]
 
 function mail() {
@@ -253,17 +235,13 @@ function Quality({ locale }: { locale: Locale }) {
       <h2 id="quality-title" className={styles.asideTitle}>
         {locale === 'tr' ? 'Mühendislik kalitesi' : 'Engineering quality'}
       </h2>
-      <ul className={styles.qualityList}>
-        {qualityItems.map((item) => (
-          <li key={item.title.en}>
-            <strong>{tx(locale, item.title)}</strong>
-            <span>{tx(locale, item.body)}</span>
-          </li>
+      <div className={styles.qualityTags}>
+        {qualityTags.map((tag) => (
+          <span key={tag.en} className={styles.qualityTag} data-quality-tag="">
+            {tx(locale, tag)}
+          </span>
         ))}
-      </ul>
-      <Link className={styles.textlink} href={localizePath(locale, '/projects/receipts')}>
-        {locale === 'tr' ? 'Receipts ölçüm notu' : 'Receipts benchmark note'} <span aria-hidden="true">→</span>
-      </Link>
+      </div>
     </section>
   )
 }

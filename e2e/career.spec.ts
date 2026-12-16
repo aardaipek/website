@@ -8,6 +8,23 @@ const widths = [
   { name: '1280', width: 1280 },
 ]
 
+function rgbContrast(fg: string, bg: string) {
+  const parse = (value: string) => {
+    const match = value.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/)
+    return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : null
+  }
+  const f = parse(fg)
+  const b = parse(bg)
+  if (!f || !b) return 0
+  const channel = (value: number) => {
+    const c = value / 255
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  }
+  const lum = (rgb: number[]) => 0.2126 * channel(rgb[0]) + 0.7152 * channel(rgb[1]) + 0.0722 * channel(rgb[2])
+  const [hi, lo] = [lum(f), lum(b)].sort((a, b) => b - a)
+  return (hi + 0.05) / (lo + 0.05)
+}
+
 const pages = [
   {
     path: '/',
@@ -15,7 +32,7 @@ const pages = [
     usageTitle: 'AI usage',
     usagePeriod: 'Last 30 days',
     qualityTitle: 'Engineering quality',
-    qualitySiteCheck: 'I ask a different agent to review the code. On this site, the reviewer caught a bug where a late response could bring back the active agent count while offline.',
+    qualityTags: ['Assigning tasks', 'Independent review', 'Automated testing'],
     projectsPrefix: '/projects/',
   },
   {
@@ -24,7 +41,7 @@ const pages = [
     usageTitle: 'AI kullanımı',
     usagePeriod: 'Son 30 gün',
     qualityTitle: 'Mühendislik kalitesi',
-    qualitySiteCheck: 'Kodu başka bir ajana inceletiyorum. Bu sitede ikinci ajan, bağlantı kesilince geç gelen bir yanıtın aktif ajan sayısını yeniden gösterebildiğini fark etti.',
+    qualityTags: ['İş bölümü', 'Bağımsız inceleme', 'Otomatik test'],
     projectsPrefix: '/tr/projects/',
   },
 ]
@@ -61,17 +78,71 @@ for (const view of pages) {
         lastIndex = idx
       }
 
-      // A3: Engineering quality keeps verifiable content, omits Studio-wide and does not repeat the 5 metrics
+      // B1–B4: Engineering quality renders only heading + 3 compact non-interactive tags, no list/link/button/paragraph/body copy
       const qualitySection = page.locator('section[aria-labelledby="quality-title"]')
       await expect(qualitySection).toBeVisible()
       await expect(qualitySection.locator('#quality-title')).toHaveText(view.qualityTitle)
+      await expect(qualitySection.locator('ul, ol, li, [role="list"], [role="listitem"]')).toHaveCount(0)
+      await expect(qualitySection.locator('a')).toHaveCount(0)
+      await expect(qualitySection.locator('button, [role="button"], [tabindex]')).toHaveCount(0)
+      await expect(qualitySection.locator('p')).toHaveCount(0)
       await expect(
-        qualitySection.getByText(
-          /98|proxy|Stüdyo geneli|Studio-wide|Her sürüm öncesi|before every release|Tokens|Agents running now|Reviews|Merged PRs|Deploys|Token|Şu an çalışan ajan|İnceleme|Birleşen PR|Dağıtım/i,
-        ),
+        qualitySection.locator('details, summary, [title], [aria-describedby], [aria-expanded], [hidden]'),
       ).toHaveCount(0)
-      await expect(qualitySection.getByText(view.qualitySiteCheck)).toBeVisible()
-      await expect(qualitySection.locator(`a[href="${view.projectsPrefix}receipts"]`)).toBeVisible()
+
+      const qualityTagNodes = qualitySection.locator('[data-quality-tag]')
+      await expect(qualityTagNodes).toHaveCount(3)
+      const lightQualityCheck = await qualitySection.evaluate((section) => {
+        const secRect = section.getBoundingClientRect()
+        const headingText = section.querySelector('#quality-title')?.textContent?.trim() ?? ''
+        const textNodes: string[] = []
+        const walker = document.createTreeWalker(section, NodeFilter.SHOW_TEXT)
+        let current = walker.nextNode()
+        while (current) {
+          const value = (current.textContent ?? '').trim()
+          if (value) textNodes.push(value)
+          current = walker.nextNode()
+        }
+        const tags = Array.from(section.querySelectorAll('[data-quality-tag]'))
+        const wrapper = tags[0]?.parentElement
+        const wrapperStyle = wrapper ? getComputedStyle(wrapper) : null
+        return {
+          headingText,
+          textNodes,
+          sectionOverflow: section.scrollWidth - section.clientWidth,
+          wrapperDisplay: wrapperStyle?.display ?? '',
+          wrapperWrap: wrapperStyle?.flexWrap ?? '',
+          tags: tags.map((tag) => {
+            const rect = tag.getBoundingClientRect()
+            const style = getComputedStyle(tag)
+            return {
+              tagName: tag.tagName,
+              text: tag.textContent?.trim() ?? '',
+              cursor: style.cursor,
+              color: style.color,
+              backgroundColor: style.backgroundColor,
+              borderRadius: parseFloat(style.borderRadius),
+              borderTopWidth: parseFloat(style.borderTopWidth),
+              fitsLeft: rect.left >= secRect.left - 1,
+              fitsRight: rect.right <= secRect.right + 1,
+            }
+          }),
+        }
+      })
+      expect(lightQualityCheck.tags.map((tag) => tag.text)).toEqual(view.qualityTags)
+      expect(lightQualityCheck.textNodes).toEqual([view.qualityTitle, ...view.qualityTags])
+      expect(lightQualityCheck.sectionOverflow).toBeLessThanOrEqual(1)
+      expect(lightQualityCheck.wrapperDisplay).toBe('flex')
+      expect(lightQualityCheck.wrapperWrap).toBe('wrap')
+      for (const tag of lightQualityCheck.tags) {
+        expect(tag.tagName).toBe('SPAN')
+        expect(tag.cursor).not.toBe('pointer')
+        expect(tag.borderRadius).toBeGreaterThan(0)
+        expect(tag.borderTopWidth).toBeGreaterThan(0)
+        expect(tag.fitsLeft).toBeTruthy()
+        expect(tag.fitsRight).toBeTruthy()
+        expect(rgbContrast(tag.color, tag.backgroundColor)).toBeGreaterThanOrEqual(4.5)
+      }
 
       // A4: Middle column order Writing -> Investing notes -> Projects (cardless 2 rows with real small icons)
       const writingBox = await page.locator('section[aria-labelledby="writing-title"]').boundingBox()
@@ -170,6 +241,33 @@ for (const view of pages) {
 
       await shot(page, `${view.name}-${size.width}`)
       await darkShot(page, `${view.name}-${size.width}-dark`)
+
+      // Verify compact quality tags stay readable with high contrast and no overflow in dark theme
+      const darkQualityCheck = await qualitySection.evaluate((section) => {
+        const secRect = section.getBoundingClientRect()
+        return {
+          sectionOverflow: section.scrollWidth - section.clientWidth,
+          tags: Array.from(section.querySelectorAll('[data-quality-tag]')).map((tag) => {
+            const rect = tag.getBoundingClientRect()
+            const style = getComputedStyle(tag)
+            return {
+              color: style.color,
+              backgroundColor: style.backgroundColor,
+              fitsLeft: rect.left >= secRect.left - 1,
+              fitsRight: rect.right <= secRect.right + 1,
+            }
+          }),
+        }
+      })
+      expect(darkQualityCheck.sectionOverflow).toBeLessThanOrEqual(1)
+      expect(darkQualityCheck.tags).toHaveLength(3)
+      for (let i = 0; i < darkQualityCheck.tags.length; i += 1) {
+        const tag = darkQualityCheck.tags[i]
+        expect(tag.fitsLeft).toBeTruthy()
+        expect(tag.fitsRight).toBeTruthy()
+        expect(tag.backgroundColor).not.toBe(lightQualityCheck.tags[i].backgroundColor)
+        expect(rgbContrast(tag.color, tag.backgroundColor)).toBeGreaterThanOrEqual(4.5)
+      }
     })
   }
 }
