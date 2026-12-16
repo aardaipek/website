@@ -21,8 +21,8 @@ function server(port: number, extra: Record<string, string> = {}) {
       HIROO_INTERIOR_DELAY_MS: '',
       VERCEL: '',
       VERCEL_ENV: '',
+      HIROO_METRICS_READ_URL: process.env.HIROO_METRICS_READ_URL || '',
       ...extra,
-      HIROO_METRICS_READ_URL: 'http://127.0.0.1:51010',
     },
   }
 }
@@ -49,9 +49,10 @@ export default defineConfig({
         server(3211, { HIROO_INTERIOR_TEST: '1', HIROO_INTERIOR_FIXTURE: fixture }),
         server(3212, { HIROO_INTERIOR_TEST: '1', HIROO_INTERIOR_DELAY_MS: '2500' }),
         server(3213, { HIROO_INTERIOR_TEST: '1', HIROO_INTERIOR_FIXTURE: errorFixture }),
+        server(3214, { HIROO_PUBLIC_WRITING: '1' }),
       ],
   projects: [
-    { name: 'site', testIgnore: /interior-(fixture|delay|error)\.spec\.ts/ },
+    { name: 'site', testIgnore: /interior-(fixture|delay|error)\.spec\.ts|public-writing\.spec\.ts/ },
     {
       name: 'fixture',
       testMatch: /interior-fixture\.spec\.ts/,
@@ -66,6 +67,11 @@ export default defineConfig({
       name: 'error',
       testMatch: /interior-error\.spec\.ts/,
       use: { ...browser, baseURL: 'http://localhost:3213' },
+    },
+    {
+      name: 'public-writing',
+      testMatch: /public-writing\.spec\.ts/,
+      use: { ...browser, baseURL: 'http://localhost:3214' },
     },
   ],
 })

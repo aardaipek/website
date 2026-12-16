@@ -1,5 +1,11 @@
 import 'server-only'
-import { hourlyActivity, dailyActivity, FRESH_FOR, type Activity } from './agent-activity'
+import {
+  hourlyActivity,
+  dailyActivity,
+  parseActiveAgentsRow,
+  type ActiveAgentsSample,
+  type Activity,
+} from './agent-activity'
 import { unstable_cache } from 'next/cache'
 
 /**
@@ -12,7 +18,6 @@ const REVALIDATE_SECONDS = 3600
 const REQUEST_TIMEOUT_MS = 5000
 const WINDOW_DAYS = 30
 
-
 export type ToolKey = 'claude' | 'codex' | 'antigravity' | 'cursor'
 
 const TOOL_BY_DRIVER: Record<string, ToolKey> = {
@@ -23,14 +28,11 @@ const TOOL_BY_DRIVER: Record<string, ToolKey> = {
   cursor: 'cursor',
 }
 
-const RUNNING_AGENT_KEYS = ['claude', 'codex', 'antigravity'] as const
-
 const TOOL_ORDER: ToolKey[] = ['claude', 'codex', 'antigravity', 'cursor']
 
 type Raw = {
   tokens: Record<ToolKey, number> | null
   snapshotMs: number | null
-  running: number | null
   reviews: number | null
   mergedPrs: number | null
   deploys: number | null
@@ -42,7 +44,8 @@ export type AgentStats = {
   windowDay: string
   sampledAt: number | null
   tokens: { total: number; tools: { key: ToolKey; tokens: number }[] } | null
-  running: number | null
+  /** Operating-system process totals stay off the public page. */
+  running: null
   reviews: number | null
   mergedPrs: number | null
   deploys: number | null
@@ -65,13 +68,19 @@ function sqlEndpoint(conn: string): { url: string; headers: Record<string, strin
   }
 }
 
-async function query(conn: string, sql: string, params: unknown[]): Promise<Row[]> {
+async function query(
+  conn: string,
+  sql: string,
+  params: unknown[],
+  options?: { noStore?: boolean },
+): Promise<Row[]> {
   const endpoint = sqlEndpoint(conn)
   const res = await fetch(endpoint.url, {
     method: 'POST',
     headers: endpoint.headers,
     body: JSON.stringify({ query: sql, params }),
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    ...(options?.noStore ? { cache: 'no-store' as const } : {}),
   })
   if (!res.ok) throw new Error(`metrics http ${res.status}`)
   const json: unknown = await res.json()
@@ -129,23 +138,11 @@ async function fetchRaw(day: string): Promise<Raw> {
   }
 
   const snapshot = snapshotRows[0]
-  let running: number | null = null
-  const runningAgents = snapshot?.running_agents
-  if (runningAgents && typeof runningAgents === 'object') {
-    // Allow-list on purpose: `t3` is the T3 app's own process count, a host for the
-    // claude/codex processes already counted separately, so it is not an agent.
-    const byKey = runningAgents as Record<string, unknown>
-    const values = RUNNING_AGENT_KEYS.map(key => count(byKey[key]))
-    if (values.every((v): v is number => v !== null && Number.isSafeInteger(v))) {
-      running = values.reduce((sum, n) => sum + n, 0)
-    }
-  }
   const snapshotSeconds = count(snapshot?.ts)
 
   return {
     tokens,
     snapshotMs: snapshotSeconds === null ? null : snapshotSeconds * 1000,
-    running,
     reviews: count(reviewRows[0]?.n),
     mergedPrs: count(prRows[0]?.n),
     deploys: count(deployRows[0]?.n),
@@ -154,7 +151,7 @@ async function fetchRaw(day: string): Promise<Raw> {
 
 // A failed fetch throws, and unstable_cache does not store a thrown result,
 // so an outage is retried on the next render instead of being cached for an hour.
-const getRaw = unstable_cache(fetchRaw, ['hiroo-agent-stats-v2'], { revalidate: REVALIDATE_SECONDS })
+const getRaw = unstable_cache(fetchRaw, ['hiroo-agent-stats-v3'], { revalidate: REVALIDATE_SECONDS })
 
 /** Returns null when the database is not configured, unreachable, or has nothing to show. */
 export async function getAgentStats(): Promise<AgentStats | null> {
@@ -179,24 +176,41 @@ export async function getAgentStats(): Promise<AgentStats | null> {
         }
       : null
 
-  const snapshotFresh = raw.snapshotMs !== null && raw.snapshotMs <= Date.now() && Date.now() - raw.snapshotMs <= FRESH_FOR
-
   const stats: AgentStats = {
     windowDay: day,
     tokens,
     sampledAt: raw.snapshotMs,
-    running: snapshotFresh ? raw.running : null,
+    running: null,
     reviews: raw.reviews,
     mergedPrs: raw.mergedPrs,
     deploys: raw.deploys,
   }
 
-  const hasAny = [stats.tokens, stats.running, stats.reviews, stats.mergedPrs, stats.deploys].some(value => value !== null)
+  const hasAny = [stats.tokens, stats.reviews, stats.mergedPrs, stats.deploys].some((value) => value !== null)
   return hasAny ? stats : null
 }
 
-// The hourly collector can be deployed independently. Never couple this query
-// to token/PR/deployment data or cache a database exception as an empty week.
+/**
+ * Uncached live active-agent sample from `public.active_agents`.
+ * Never embedded in `unstable_cache`; returns null on missing config, missing table,
+ * error, invalid/future/stale row, or non-t3 scope.
+ */
+export async function getActiveAgents(): Promise<ActiveAgentsSample | null> {
+  const conn = process.env.HIROO_METRICS_READ_URL
+  if (!conn) return null
+  try {
+    const rows = await query(
+      conn,
+      'SELECT sampled_at, active, fresh_for_ms, scope FROM public.active_agents WHERE id=1',
+      [],
+      { noStore: true },
+    )
+    return parseActiveAgentsRow(rows[0], Date.now())
+  } catch {
+    return null
+  }
+}
+
 const readActivity = unstable_cache(async (resolution: 'hour' | 'day', day: string) => {
   const conn = process.env.HIROO_METRICS_READ_URL
   if (!conn) throw new Error('metrics not configured')

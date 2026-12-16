@@ -6,6 +6,7 @@
  * open production credentials.
  *
  *   HIROO_METRICS_PREVIEW=1 node scripts/metrics-preview.mjs
+ *   HIROO_METRICS_PREVIEW=1 HIROO_ACTIVE_PREVIEW=1 node scripts/metrics-preview.mjs
  *   HIROO_METRICS_READ_URL=http://127.0.0.1:<port> npm run dev
  */
 import http from 'node:http'
@@ -15,6 +16,10 @@ import { pathToFileURL } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
 
 const HOUR = 3_600_000
+const DEFAULT_ACTIVE_MODULE = path.resolve(
+  import.meta.dirname,
+  '../../../studio/tools/agent-metrics/lib/active.mjs',
+)
 
 export function isLoopbackHttp(value) {
   try {
@@ -31,6 +36,17 @@ export function previewAllowed(env = process.env) {
   if (env.HIROO_METRICS_PREVIEW !== '1') return false
   const configured = env.HIROO_METRICS_READ_URL || ''
   return configured === '' || isLoopbackHttp(configured)
+}
+
+/** Live T3 active-agent preview requires BOTH loopback opt-in flags. */
+export function activePreviewAllowed(env = process.env) {
+  return previewAllowed(env) && env.HIROO_ACTIVE_PREVIEW === '1'
+}
+
+/** Matches root `studio/tools/agent-metrics/lib/config.mjs` (`t3Db`). */
+export function defaultT3DbPath(env = process.env) {
+  const home = env.HOME || os.homedir()
+  return env.HIROO_T3_DB || path.join(home, '.t3/userdata/statev2.sqlite')
 }
 
 function parsedInstant(value) {
@@ -79,7 +95,7 @@ function endParam(params) {
   return typeof params[1] === 'string' && params[1] ? params[1] : params[0]
 }
 
-export function rowsFor(db, sql, params) {
+export function rowsFor(db, sql, params, options = {}) {
   const text = sql.replace(/\s+/g, ' ').trim()
   if (text.startsWith('SELECT driver, SUM(total_tokens)')) {
     return db
@@ -123,6 +139,14 @@ export function rowsFor(db, sql, params) {
       .get(params[0], endParam(params))
     return [row]
   }
+  if (text.includes('FROM public.active_agents')) {
+    if (typeof options.readPublicActive === 'function') {
+      const pub = options.readPublicActive()
+      if (!pub || pub.sampled_at == null || pub.active == null) return []
+      return [pub]
+    }
+    return []
+  }
   if (text.includes('public.agent_activity_24h')) {
     const row = activityFrom(db, Date.now())
     return row ? [row] : []
@@ -137,13 +161,31 @@ export function rowsFor(db, sql, params) {
   throw new Error('unsupported')
 }
 
-function main() {
+async function createActiveReader(env = process.env) {
+  if (!activePreviewAllowed(env)) return null
+  const modulePath = env.HIROO_ACTIVE_MODULE || DEFAULT_ACTIVE_MODULE
+  const t3Db = defaultT3DbPath(env)
+  // Dynamic external import keeps studio collector modules out of the Next.js bundle.
+  const activeMod = await import(pathToFileURL(modulePath).href)
+  if (typeof activeMod.sampleActiveAgents !== 'function' || typeof activeMod.publicActive !== 'function') {
+    return null
+  }
+  return () => {
+    const sample = activeMod.sampleActiveAgents(t3Db, new Date().toISOString())
+    return activeMod.publicActive(sample)
+  }
+}
+
+async function main() {
   if (!previewAllowed()) {
     console.error('metrics-preview is a loopback adapter for local tests. It refuses production credentials and remote databases.')
     process.exit(1)
   }
   const file = process.env.HIROO_METRICS_DB || path.join(os.homedir(), '.hiroo/metrics.sqlite')
   const db = new DatabaseSync(file, { readOnly: true })
+  const readPublicActive = await createActiveReader(process.env)
+  const port = Number(process.env.HIROO_METRICS_PORT || 0)
+
   const server = http.createServer(async (req, res) => {
     if (req.method !== 'POST' || !req.url?.endsWith('/sql')) {
       res.writeHead(404)
@@ -154,7 +196,12 @@ function main() {
     for await (const chunk of req) chunks.push(chunk)
     try {
       const body = JSON.parse(Buffer.concat(chunks).toString() || '{}')
-      const rows = rowsFor(db, String(body.query || ''), Array.isArray(body.params) ? body.params : [])
+      const rows = rowsFor(
+        db,
+        String(body.query || ''),
+        Array.isArray(body.params) ? body.params : [],
+        { readPublicActive },
+      )
       res.writeHead(200, { 'content-type': 'application/json' })
       res.end(JSON.stringify({ rows }))
     } catch {
@@ -162,12 +209,17 @@ function main() {
       res.end(JSON.stringify({ message: 'unsupported' }))
     }
   })
-  server.listen(0, '127.0.0.1', () => {
+  server.listen(Number.isFinite(port) && port >= 0 ? port : 0, '127.0.0.1', () => {
     const address = server.address()
-    const port = typeof address === 'object' && address ? address.port : 0
-    console.log(`PREVIEW_METRICS_URL=http://127.0.0.1:${port}`)
+    const boundPort = typeof address === 'object' && address ? address.port : 0
+    console.log(`PREVIEW_METRICS_URL=http://127.0.0.1:${boundPort}`)
   })
 }
 
 const entry = process.argv[1] ? pathToFileURL(process.argv[1]).href : ''
-if (import.meta.url === entry) main()
+if (import.meta.url === entry) {
+  main().catch((err) => {
+    console.error(err instanceof Error ? err.message : String(err))
+    process.exit(1)
+  })
+}

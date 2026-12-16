@@ -6,6 +6,7 @@ import { Client } from '@notionhq/client'
 import { NotionToMarkdown } from 'notion-to-md'
 import type { PageObjectResponse } from '@notionhq/client/build/src/api-endpoints'
 import type { Locale } from '@/i18n/config'
+import type { SafeBlock } from './public-writing-parse'
 
 const MAX_RETRIES = 4
 
@@ -106,6 +107,10 @@ export type NotionPost = {
   /** Language the post is written in, independent of the interface locale. */
   language: Locale
   content: string
+  /** `safe` is structured plain text, links and tables. Omitted posts are Notion markdown. */
+  body?: 'mdx' | 'safe'
+  /** Structured safe blocks parsed from public HTML fallback (never executed as raw HTML/MDX). */
+  blocks?: SafeBlock[]
 }
 
 function getProperty(page: PageObjectResponse, name: string) {

@@ -5,6 +5,11 @@
   --accent: #b45309;
   --green: #166534;
   --paper: #fafaf9;
+  --surface-subtle: #f5f5f4;
+  --scrim-start: rgba(16, 18, 22, 0.24);
+  --scrim-end: rgba(16, 18, 22, 0.88);
+  --shine: rgba(255, 255, 255, 0.24);
+  --ease-tactile: cubic-bezier(0.22, 1, 0.36, 1);
   color: var(--ink);
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
@@ -17,6 +22,7 @@
   --accent: #fbbf24;
   --green: #86efac;
   --paper: #1c1917;
+  --surface-subtle: #292524;
 }
 
 .career h1,
@@ -158,9 +164,9 @@
   align-items: start;
 }
 
-.center { grid-column: 2; grid-row: 1; }
-.left { grid-column: 1; grid-row: 1; }
-.right { grid-column: 3; grid-row: 1; }
+.center { grid-column: 2; grid-row: 1; min-width: 0; }
+.left { grid-column: 1; grid-row: 1; min-width: 0; }
+.right { grid-column: 3; grid-row: 1; min-width: 0; }
 
 .stack {
   display: flex;
@@ -302,7 +308,7 @@
 }
 
 .sub {
-  margin-bottom: 6px;
+  margin-bottom: 10px;
 }
 
 .item {
@@ -319,7 +325,8 @@
   border-top: 1px solid var(--line);
 }
 
-.item:hover strong {
+.item:hover strong,
+.item:hover {
   color: var(--accent);
 }
 
@@ -336,22 +343,9 @@
   margin-top: 2px;
 }
 
-.thumb {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  object-fit: cover;
-  flex-shrink: 0;
-}
-
 .info {
   flex: 1;
   min-width: 0;
-}
-
-.out {
-  font-size: 19px;
-  color: var(--note);
 }
 
 .bar {
@@ -408,127 +402,6 @@
   padding-top: 9px;
 }
 
-.hours {
-  display: grid;
-  grid-template-columns: repeat(24, 1fr);
-  gap: 3px;
-  height: 56px;
-  align-items: end;
-  margin: 14px 0 4px;
-}
-
-.hours i {
-  height: var(--h);
-  min-height: 2px;
-  background: var(--accent);
-  border-radius: 1px;
-}
-
-.hours i.empty {
-  background: var(--line);
-}
-
-.hours i.unknown {
-  background: transparent;
-  outline: 1px dashed var(--note);
-  height: 100%;
-  min-height: 0;
-}
-
-.times {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 12px;
-  color: var(--note);
-}
-
-.days {
-  grid-template-columns: repeat(7, 1fr);
-}
-
-.galata {
-  position: relative;
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  overflow: hidden;
-  isolation: isolate;
-  aspect-ratio: 14 / 9;
-  border-radius: 8px;
-  background: #10151e;
-  padding: 14px;
-  color: white;
-  min-height: 44px;
-  text-decoration: none;
-}
-
-.galata:hover {
-  color: white;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.galata img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  z-index: -2;
-}
-
-.galata::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, #0001 5%, #0004 36%, #000e);
-  z-index: -1;
-}
-
-.galataName {
-  font-size: 19px;
-  font-weight: 650;
-  letter-spacing: -0.025em;
-}
-
-.galata small {
-  color: #eee;
-  display: block;
-}
-
-.live {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  background: #112a21;
-  color: white;
-  padding: 3px 8px;
-  font-size: 12px;
-  border-radius: 12px;
-}
-
-.live::before {
-  content: '';
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #79edac;
-  margin: 0 6px 1px 0;
-}
-
-.sample {
-  position: absolute;
-  left: 10px;
-  top: 10px;
-  background: #112a21;
-  color: white;
-  padding: 3px 8px;
-  font-size: 12px;
-  border-radius: 12px;
-}
-
 .photo {
   display: block;
   text-decoration: none;
@@ -550,6 +423,11 @@
   grid-template-columns: minmax(0, 1fr) 240px;
   gap: 40px;
   align-items: start;
+}
+
+.cvMain,
+.cvSide {
+  min-width: 0;
 }
 
 .job {
@@ -608,6 +486,7 @@
 .links a {
   display: inline-flex;
   align-items: center;
+  gap: 4px;
   min-height: 44px;
   color: var(--ink);
   text-decoration: underline;
@@ -626,15 +505,392 @@
   border: 0;
 }
 
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  color: var(--note);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.term {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cursor {
+  width: 7px;
+  height: 14px;
+  background: var(--accent);
+}
+
+.cursorDim { background: var(--note); }
+
+.cursorLive {
+  animation: termBlink 1.1s steps(2, start) infinite;
+}
+
+@keyframes termBlink {
+  to { opacity: 0; }
+}
+
+.showcaseGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.showcaseCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+  transition: transform 220ms var(--ease-tactile), border-color 220ms var(--ease-tactile);
+}
+
+.showcaseCard:hover,
+.showcaseCard:focus-visible {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--accent) 48%, var(--line));
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.stage {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-subtle);
+}
+
+.stageGalata {
+  background: radial-gradient(circle at 75% 78%, rgba(16, 185, 129, 0.24), transparent 58%), #0b1b18;
+}
+
+.stageReceipts {
+  background: radial-gradient(circle at 50% 35%, rgba(235, 223, 206, 0.55), transparent 72%), #efe8dc;
+}
+
+:global(.dark) .stageReceipts {
+  background: radial-gradient(circle at 50% 35%, rgba(180, 145, 118, 0.22), transparent 72%), #26201c;
+}
+
+/* Soft blur renders sample numbers illegible while preserving the distinctive tilted receipt silhouette. */
+.receiptShot {
+  position: absolute;
+  width: 44%;
+  height: auto;
+  left: 28%;
+  top: 6%;
+  border-radius: 6px;
+  box-shadow: 0 8px 20px rgba(28, 25, 23, 0.16);
+  filter: blur(3.2px) saturate(1.1);
+  transform: rotate(-7deg);
+  transition: transform 240ms var(--ease-tactile);
+}
+
+.showcaseCard:hover .receiptShot,
+.showcaseCard:focus-visible .receiptShot {
+  transform: rotate(-2deg) translateY(-6px);
+}
+
+/* Soft blur hides misleading sample balance figures while keeping Galata's emerald curve recognizable. */
+.galataShot {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 72%;
+  filter: blur(4.8px) saturate(1.38) brightness(1.06);
+  transform: scale(1.08);
+  transition: transform 240ms var(--ease-tactile);
+}
+
+.showcaseCard:hover .galataShot,
+.showcaseCard:focus-visible .galataShot {
+  transform: scale(1.12);
+}
+
+.galataLine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: #d97706;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 240ms var(--ease-tactile);
+}
+
+.showcaseCard:hover .galataLine,
+.showcaseCard:focus-visible .galataLine {
+  transform: scaleX(1);
+}
+
+.showcaseName {
+  font-size: 19px;
+  line-height: 24px;
+  font-weight: 650;
+}
+
+.showcaseCard:hover .showcaseName,
+.showcaseCard:focus-visible .showcaseName {
+  color: var(--accent);
+}
+
+.showcaseFoot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--note);
+  font-size: 13px;
+}
+
+.showcaseFoot span:last-child {
+  transition: transform 200ms var(--ease-tactile);
+}
+
+.showcaseCard:hover .showcaseFoot span:last-child,
+.showcaseCard:focus-visible .showcaseFoot span:last-child {
+  transform: translateX(3px);
+}
+
+.entry {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px 16px;
+  min-height: 44px;
+  padding: 12px 0 12px 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.entry + .entry {
+  border-top: 1px solid var(--line);
+}
+
+.entryTitle {
+  display: block;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.entrySummary {
+  display: block;
+  margin-top: 4px;
+  line-height: 1.48;
+}
+
+.entryMeta {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.entry::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 160ms ease-out;
+}
+
+.entry:hover::before,
+.entry:focus-visible::before {
+  transform: scaleY(1);
+}
+
+.entry:hover strong,
+.entry:focus-visible strong {
+  color: var(--accent);
+}
+
+.entry:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.apps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.launch {
+  --shine: rgba(255, 255, 255, 0.28);
+  --ease-tactile: cubic-bezier(0.22, 1, 0.36, 1);
+  --accent: #b45309;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  overflow: hidden;
+  isolation: isolate;
+  aspect-ratio: 16 / 9;
+  min-height: 108px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #10201d;
+  color: #fafaf9;
+  text-decoration: none;
+}
+
+/* Galata Finance: deep emerald-slate surface with visible blurred green equity curve. */
+.launchGalata {
+  background: radial-gradient(circle at 80% 35%, rgba(16, 185, 129, 0.34), transparent 60%), #0e2420;
+  border: 1px solid rgba(52, 211, 153, 0.34);
+}
+
+.launchGalata::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(175deg, rgba(10, 28, 25, 0.08) 0%, rgba(10, 24, 21, 0.36) 48%, rgba(8, 19, 17, 0.90) 100%);
+  z-index: -1;
+}
+
+.launchGalataImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 64% 76%;
+  transform: scale(1.22);
+  filter: blur(5.2px) saturate(1.65) brightness(1.16);
+  z-index: -2;
+}
+
+/* Receipts: warm terracotta-amber surface with tilted cream receipt shape (numbers illegible). */
+.launchReceipts {
+  background: radial-gradient(circle at 78% 28%, rgba(245, 224, 198, 0.42), transparent 62%), #4a231c;
+  border: 1px solid rgba(251, 191, 36, 0.34);
+}
+
+.launchReceipts::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(195deg, rgba(54, 24, 19, 0.04) 0%, rgba(44, 19, 15, 0.38) 50%, rgba(26, 12, 10, 0.90) 100%);
+  z-index: -1;
+}
+
+.launchReceiptsImg {
+  position: absolute;
+  right: 8px;
+  top: -10px;
+  width: 54%;
+  height: auto;
+  border-radius: 6px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+  transform: rotate(-7deg);
+  filter: blur(3.8px) saturate(1.18) brightness(0.98);
+  z-index: -2;
+}
+
+.launchCopy {
+  min-width: 0;
+}
+
+.launch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(112deg, transparent 25%, var(--shine) 48%, rgba(255, 255, 255, 0.08) 56%, transparent 72%);
+  transform: translateX(-130%);
+  pointer-events: none;
+}
+
+.launch:hover::after,
+.launch:focus-visible::after {
+  transform: translateX(130%);
+  transition: transform 520ms var(--ease-tactile);
+}
+
+.launch:hover,
+.launch:focus-visible {
+  box-shadow: inset 0 0 0 2px rgba(251, 191, 36, 0.65);
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.launchName {
+  display: block;
+  font-size: 18px;
+  line-height: 22px;
+  font-weight: 650;
+  color: #fafaf9;
+}
+
+.launch small {
+  display: block;
+  margin-top: 2px;
+  color: #e7e5e4;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.launchArrow {
+  font-size: 18px;
+  flex-shrink: 0;
+  transition: transform 180ms var(--ease-tactile), color 180ms var(--ease-tactile);
+}
+
+.launch:hover .launchArrow,
+.launch:focus-visible .launchArrow {
+  transform: translate(3px, -3px);
+  color: #fbbf24;
+}
+
+.quoteBlock {
+  margin: 28px 0;
+}
+
+.summary p {
+  max-width: 68ch;
+}
+
 @media (max-width: 1119px) {
   .grid {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-rows: max-content max-content max-content max-content max-content 1fr;
     column-gap: 24px;
   }
 
-  .center { grid-column: 1; grid-row: 1 / span 2; }
-  .left { grid-column: 2; grid-row: 1; }
-  .right { grid-column: 2; grid-row: 2; }
+  .center { grid-column: 1; grid-row: 1 / 7; }
+  .left, .right { display: contents; }
+  .newsletter { grid-column: 2; grid-row: 1; }
+  .apps { grid-column: 2; grid-row: 2; }
+  .usage { grid-column: 2; grid-row: 3; }
+  .runs { grid-column: 2; grid-row: 4; }
+  .quality { grid-column: 2; grid-row: 5; }
+  .photos { grid-column: 2; grid-row: 6; }
 
   .cvgrid {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
@@ -656,16 +912,17 @@
 @media (max-width: 699px) {
   .grid { display: flex; flex-direction: column; }
   .center, .left, .right { display: contents; }
-  .receipts { order: 1; }
-  .projects { order: 2; }
-  .shortCareer { order: 3; }
-  .quality { order: 4; }
-  .galataSlot { order: 5; }
-  .runs { order: 6; }
-  .usage { order: 7; }
-  .writing { order: 8; }
-  .newsletter { order: 9; }
+  .showcase { order: 1; }
+  .newsletter { order: 2; }
+  .apps { order: 3; }
+  .writing { order: 4; }
+  .investing { order: 5; }
+  .shortCareer { order: 6; }
+  .runs { order: 7; }
+  .usage { order: 8; }
+  .quality { order: 9; }
   .photos { order: 10; }
+  .launch { aspect-ratio: 16 / 7; min-height: 92px; }
 
   .profile {
     align-items: flex-start;
@@ -686,19 +943,58 @@
     row-gap: 5px;
   }
 
-  .cvgrid { display: flex; flex-direction: column; gap: 0; }
-  .cvMain { display: contents; }
-  .cvSide { display: contents; }
-  .downloads { order: -1; }
-  .experience { order: 1; }
-  .education { order: 2; }
-  .cvProjects { order: 3; }
-  .tech { order: 4; }
-  .refs { order: 5; }
+  .cvgrid { display: block; }
+  .cvMain { display: block; }
 }
 
+/* Placed last so no subsequent rule overrides reduced motion (hover/focus transforms, shine, cursor blink). */
 @media (prefers-reduced-motion: reduce) {
-  .career :global(*) {
+  .career :global(*),
+  .career :global(*::before),
+  .career :global(*::after),
+  .launch,
+  .launch::before,
+  .launch::after,
+  .launch * {
     transition: none !important;
+    animation: none !important;
+  }
+
+  .cursorLive {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+
+  .showcaseCard:hover,
+  .showcaseCard:focus-visible {
+    transform: none;
+  }
+
+  .showcaseCard:hover .receiptShot,
+  .showcaseCard:focus-visible .receiptShot {
+    transform: rotate(-7deg);
+  }
+
+  .showcaseCard:hover .galataShot,
+  .showcaseCard:focus-visible .galataShot {
+    transform: scale(1.08);
+  }
+
+  .showcaseCard:hover .showcaseFoot span:last-child,
+  .showcaseCard:focus-visible .showcaseFoot span:last-child {
+    transform: none;
+  }
+
+  .launch::after,
+  .launch:hover::after,
+  .launch:focus-visible::after {
+    display: none;
+    transform: none;
+    transition: none !important;
+  }
+
+  .launch:hover .launchArrow,
+  .launch:focus-visible .launchArrow {
+    transform: none;
   }
 }

@@ -9,7 +9,7 @@ export function tx(locale: Lang, copy: Copy): string {
 export const person = {
   name: 'Arda İpek',
   title: 'Backend & Applied AI Engineer',
-  location: 'İstanbul, UTC+3',
+  location: { tr: 'İstanbul, UTC+3', en: 'Istanbul, UTC+3' } satisfies Copy,
   email: 'ardaipek66@gmail.com',
   links: [
     { name: 'LinkedIn', href: 'https://linkedin.com/in/ardaipek' },
@@ -23,7 +23,12 @@ export const availability: Copy = {
   en: 'Open to opportunities',
 }
 
-/** Verified 27 Oct CV order, confirmed by Arda. Do not add months that were not in the source. */
+/** Confirmed CV text. De Marke has a title and dates only; no contribution is invented. */
+export const summary: Copy = {
+  tr: '7 yıl backend ve full-stack geliştirme yaptım. Şimdi Hiroo Studio’da kodlama ajanlarının işlerini planlıyor, mimari kararları alıyor ve son kod incelemesini yapıyorum.',
+  en: 'I spent 7 years in backend and full-stack roles. At Hiroo Studio, I now coordinate coding agents, make architecture decisions and review the code before release.',
+}
+
 export const jobs: {
   period: Copy
   org: Copy
@@ -31,55 +36,59 @@ export const jobs: {
   body?: Copy
 }[] = [
   {
-    period: { tr: '2026 – Bugün', en: '2026 – Present' },
+    period: { tr: 'Nisan 2026 – Bugün', en: 'Apr 2026 – Present' },
     org: { tr: 'Hiroo Studio', en: 'Hiroo Studio' },
     role: 'Founder & Engineer',
     body: {
-      tr: 'Receipts’in istatistiklerini cihazda hesaplayacak şekilde tasarladım. Shopthread ile Etsy mağazalarını MCP üzerinden Claude’a bağladım.',
-      en: 'I designed Receipts to calculate statistics on the device and built Shopthread to connect Etsy shops to Claude through MCP.',
+      tr: 'Receipts’te sohbetleri iPhone’da ayrıştırıp adları takma adlarla değiştirdim. AI analizi için açık onay ve tek kullanımlık erişim şartı koydum. 3 sentetik sohbette yaptığım 15 denemede modelin seçtiği 127 alıntının 125’i doğru kişinin mesajlarıyla eşleşti. Galata Finance’te kullanıcıların işlemlerini günlük dille yazıp kaydedebilmesi için bir dil modeli kullandım.',
+      en: 'In Receipts, I built on-device chat parsing and replaced names with aliases. I required explicit consent and a single-use ticket for AI analysis. Across 15 runs on 3 synthetic chats, 125 of 127 model-selected quotes matched messages from the attributed speaker. In Galata Finance, I used an LLM to let people record transactions in everyday language.',
     },
   },
   {
-    period: { tr: '2023 – Ağu 2026', en: '2023 – Aug 2026' },
+    period: { tr: 'Nis 2023 – Ağu 2026', en: 'Apr 2023 – Aug 2026' },
     org: { tr: 'Prisync', en: 'Prisync' },
     role: 'Senior Software Developer',
     body: {
-      tr: 'Eski PHP platformunun NestJS ve React’e geçişini yönettim. Shopify entegrasyonunu ve webhook işleme altyapısını kurdum.',
-      en: 'I led the migration from PHP to NestJS and React. I built the Shopify integration and the infrastructure for processing webhooks.',
+      tr: 'PHP’den NestJS ve React’e geçişi yönettim. İşlem hacmi artarken AWS maliyetleri yaklaşık %50 düştü. Shopify uygulamasını ve günde yaklaşık 10 milyon olayı işleyen asenkron webhook altyapısını geliştirdim.',
+      en: 'I led the migration from PHP to NestJS and React. AWS costs fell by about 50% as transaction volume grew. I built the Shopify app and an asynchronous webhook pipeline that processed about 10 million events a day.',
     },
   },
   {
-    period: { tr: '2021 – 2023', en: '2021 – 2023' },
+    period: { tr: 'Nis 2021 – Nis 2023', en: 'Apr 2021 – Apr 2023' },
     org: { tr: 'Martı', en: 'Martı' },
     role: 'Backend Developer',
     body: {
-      tr: 'Masterpass ve cüzdan entegrasyonunu yönettim. iOS, Android ve ürün ekipleriyle backend tarafını koordine ettim.',
-      en: 'I led the Masterpass and wallet integration and coordinated backend work with the iOS, Android and product teams.',
+      tr: 'Günde yaklaşık 100 bin yolculuğun yapıldığı platform için ödeme entegrasyonları geliştirdim. Cüzdan entegrasyonunu iOS, Android ve ürün ekipleriyle birlikte yönettim.',
+      en: 'I built payment integrations for a platform handling about 100,000 rides a day. I led the wallet integration across the iOS, Android and product teams.',
     },
   },
   {
-    period: { tr: '2019 – 2021', en: '2019 – 2021' },
+    period: { tr: 'Eyl 2019 – Nis 2021', en: 'Sep 2019 – Apr 2021' },
     org: { tr: 'PrimeApps (Jitterbit)', en: 'PrimeApps (Jitterbit)' },
     role: 'Software Developer',
     body: {
-      tr: 'ERP ve İK uygulamaları için C# ve .NET ile REST API’leri, AngularJS ile arayüzler geliştirdim.',
-      en: 'I built REST APIs in C# and .NET and AngularJS interfaces for ERP and HR applications.',
+      tr: 'ERP ve İK low-code uygulamalarını C#/.NET ve AngularJS ile geliştirdim.',
+      en: 'I built ERP and HR low-code applications with C#/.NET and AngularJS.',
     },
   },
   {
-    period: { tr: 'Nis – Eyl 2019', en: 'Apr – Sep 2019' },
+    period: { tr: 'Nis 2019 – Eyl 2019', en: 'Apr 2019 – Sep 2019' },
     org: { tr: 'De Marke Labs', en: 'De Marke Labs' },
     role: 'Junior Software Developer',
   },
 ]
 
 export const education = {
-  period: '2014 – 2018',
+  period: '2014–2018',
   org: { tr: 'Haliç Üniversitesi', en: 'Haliç University' },
-  program: { tr: 'İşletme Enformatiği', en: 'Business Informatics' },
+  program: {
+    tr: 'İşletme Enformatiği, Lisans',
+    en: 'Bachelor’s degree in Business Informatics',
+  },
 }
 
-export const technologies = 'Node.js, NestJS, PostgreSQL, Redis, React, SwiftUI, MCP'
+export const technologies =
+  'TypeScript, Node.js, NestJS, PostgreSQL, Redis, AWS, React, SwiftUI, Claude Code, Codex, LLM evaluation'
 
 /** Dated benchmark. Not a live counter. */
 export const quoteBenchmark = {
@@ -132,34 +141,7 @@ export const proxyTests = {
   },
 }
 
-export const homeProjects: { slug: string; blurb: Copy }[] = [
-  {
-    slug: 'shopthread',
-    blurb: {
-      tr: 'Etsy’de ilan, stok ve siparişler için MCP sunucusu',
-      en: 'An MCP server for Etsy listings, inventory and orders',
-    },
-  },
-  {
-    slug: 'place-timer',
-    blurb: {
-      tr: 'Çalışma süresini konuma göre takip eden macOS uygulaması',
-      en: 'A macOS app that tracks work time by location',
-    },
-  },
-  {
-    slug: 'galata-finance',
-    blurb: {
-      tr: 'Portföy ve kişisel finans takibi',
-      en: 'Portfolio and personal finance tracking',
-    },
-  },
-]
-
-export const careerBlurb: Copy = {
-  tr: 'Hiroo Studio’da ürün kararlarını, mimariyi ve son incelemeyi ben üstleniyorum. Daha önce Prisync, Martı, PrimeApps ve De Marke Labs’te çalıştım.',
-  en: 'At Hiroo Studio I own the product decisions, architecture and final review. Previously at Prisync, Martı, PrimeApps and De Marke Labs.',
-}
+export const careerBlurb = summary
 
 export const pdfFiles = {
   tr: '/cv/arda-ipek-tr.pdf',

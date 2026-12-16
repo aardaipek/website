@@ -1,36 +1,35 @@
-import Image from 'next/image'
+import Image, { type StaticImageData } from 'next/image'
 import Link from 'next/link'
 import type { Locale } from '@/i18n/config'
 import { localizePath } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import type { AgentStats } from '@/lib/agent-metrics'
-import { FRESH_FOR, type Activity } from '@/lib/agent-activity'
+import { FRESH_FOR, type ActiveAgentsSample } from '@/lib/agent-activity'
 import { formatCount } from '@/lib/format-count'
 import { formatDate } from '@/lib/format'
-import { getLanguageLabel, type Post } from '@/lib/writing'
+import { getCategoryLabel, getLanguageLabel, type Post } from '@/lib/writing'
 import type { Project } from '@/lib/projects'
 import {
   availability,
   careerBlurb,
   education,
-  homeProjects,
   jobs,
   pdfFiles,
   person,
-  proxyTests,
-  quoteBenchmark,
+  summary,
   technologies,
   tx,
 } from '@/lib/career'
 import { meetingHref } from '@/lib/meeting'
 import { photos } from '@/lib/photos'
 import { ActivityChart } from './activity-chart'
+import { AppLaunchCard } from './app-launch-card'
 import { CareerFrame } from './career-frame'
 import { NewsletterClipping } from './newsletter-clipping'
 import styles from '@/app/[locale]/career.module.css'
 import galataShot from '../../public/projects/galata-finance-dashboard.webp'
-import placeTimerIcon from '../../public/projects/place-timer-icon.webp'
-import shopthreadIcon from '../../public/projects/shopthread-icon.webp'
+import receiptsEn from '../../public/projects/receipts-en.webp'
+import receiptsTr from '../../public/projects/receipts-tr.webp'
 
 const tones: Record<string, string> = {
   claude: 'var(--accent)',
@@ -39,11 +38,22 @@ const tones: Record<string, string> = {
   cursor: '#999063',
 }
 
-const thumbs = {
-  shopthread: shopthreadIcon,
-  'place-timer': placeTimerIcon,
-  'galata-finance': galataShot,
-} as const
+const showcase: {
+  slug: 'galata-finance' | 'receipts'
+  blurb: { tr: string; en: string }
+  platforms: string
+}[] = [
+  {
+    slug: 'galata-finance',
+    blurb: { tr: 'Portföy ve kişisel finans takibi', en: 'Portfolio and personal finance tracking' },
+    platforms: 'Web · iOS',
+  },
+  {
+    slug: 'receipts',
+    blurb: { tr: 'WhatsApp sohbetini paylaşılabilir bir fişe çevirir', en: 'Turns a WhatsApp chat into a receipt you can share' },
+    platforms: 'iOS',
+  },
+]
 
 function mail() {
   return `mailto:${person.email}`
@@ -53,14 +63,7 @@ export function Profile({ locale, mode }: { locale: Locale; mode: 'home' | 'cv' 
   const home = mode === 'home'
   return (
     <div className={styles.profile}>
-      <Image
-        className={styles.face}
-        src="/arda.jpg"
-        alt={person.name}
-        width={96}
-        height={96}
-        priority
-      />
+      <Image className={styles.face} src="/arda.jpg" alt={person.name} width={96} height={96} priority />
       <div className={styles.identity}>
         <h1 id="page-title" tabIndex={-1}>
           <bdi>{person.name}</bdi>
@@ -68,7 +71,7 @@ export function Profile({ locale, mode }: { locale: Locale; mode: 'home' | 'cv' 
         <p className={styles.role}>{person.title}</p>
         <div className={styles.meta}>
           <span className={styles.status}>{tx(locale, availability)}</span>
-          <span>{person.location}</span>
+          <span>{tx(locale, person.location)}</span>
         </div>
       </div>
       <div className={styles.contact}>
@@ -128,186 +131,65 @@ export function CareerContact({ locale }: { locale: Locale }) {
   )
 }
 
-function QuoteSection({ locale, receiptsHref }: { locale: Locale; receiptsHref: string }) {
-  const marks = Array.from({ length: quoteBenchmark.total }, (_, index) => index >= quoteBenchmark.matched)
-  return (
-    <section className={`${styles.section} ${styles.receipts}`}>
-      <div className={styles.kicker}>
-        <span className={styles.mark}>{tx(locale, quoteBenchmark.kicker)}</span>
-        <span>{tx(locale, quoteBenchmark.measured)}</span>
-      </div>
-      <h2 className={styles.headline}>{tx(locale, quoteBenchmark.headline)}</h2>
-      <p>{tx(locale, quoteBenchmark.lead)}</p>
-      <div className={styles.measure}>
-        <b className={styles.number}>
-          {quoteBenchmark.matched} / {quoteBenchmark.total}
-        </b>
-        <div className={styles.ticks} aria-hidden="true">
-          {marks.map((miss, index) => (
-            <i key={index} className={miss ? styles.miss : undefined} />
-          ))}
-        </div>
-        <div className={styles.legend}>
-          <span>{tx(locale, quoteBenchmark.matches)}</span>
-          <span>{tx(locale, quoteBenchmark.misses)}</span>
-        </div>
-      </div>
-      <p className={styles.note}>{tx(locale, quoteBenchmark.sample)}</p>
-      <div className={styles.fold}>
-        <details>
-          <summary>{tx(locale, quoteBenchmark.methodTitle)}</summary>
-          {quoteBenchmark.method.map((paragraph) => (
-            <p key={paragraph.en}>{tx(locale, paragraph)}</p>
-          ))}
-        </details>
-        <Link className={styles.textlink} href={receiptsHref}>
-          {locale === 'tr' ? 'Projeye git' : 'View project'} <span aria-hidden="true">↗</span>
-        </Link>
-      </div>
-    </section>
-  )
-}
-
-function ProjectList({ locale, projects }: { locale: Locale; projects: Project[] }) {
-  const rows = homeProjects.flatMap((item) => {
-    const project = projects.find((entry) => entry.slug === item.slug)
-    return project ? [{ ...item, name: project.name }] : []
-  })
-  if (rows.length === 0) return null
-  return (
-    <section className={`${styles.section} ${styles.projects}`}>
-      <h2 className={styles.sub}>{locale === 'tr' ? 'Seçili projeler' : 'Selected projects'}</h2>
-      {rows.map((row) => (
-        <Link key={row.slug} className={styles.item} href={localizePath(locale, `/projects/${row.slug}`)}>
-          <Image className={styles.thumb} src={thumbs[row.slug as keyof typeof thumbs]} alt="" width={38} height={38} />
-          <span className={styles.info}>
-            <strong>{row.name}</strong>
-            <small className={styles.note}>{tx(locale, row.blurb)}</small>
-          </span>
-          <span className={styles.out} aria-hidden="true">↗</span>
-        </Link>
-      ))}
-    </section>
-  )
-}
-
-function formatUtcDay(day: string, locale: Locale): string {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day)
-  if (!match) return day
-  return new Intl.DateTimeFormat(locale === 'tr' ? 'tr-TR' : 'en-GB', {
-    timeZone: 'UTC',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])))
-}
-
-function usageUpdated(locale: Locale, sampledAt: number | null): string {
-  const unknown = locale === 'tr' ? 'Son güncelleme bilinmiyor.' : 'Last update unknown.'
-  if (sampledAt === null || !Number.isFinite(sampledAt) || sampledAt > Date.now()) return unknown
-  const when = new Intl.DateTimeFormat(locale === 'tr' ? 'tr-TR' : 'en-GB', {
-    timeZone: 'Europe/Istanbul',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-    timeZoneName: 'short',
-  }).format(sampledAt)
-  if (Date.now() - sampledAt > FRESH_FOR) {
-    return locale === 'tr'
-      ? `Son güncelleme ${when}. Bu kayıt güncel değil.`
-      : `Last update ${when}. This record is not current.`
+function usageUpdated(locale: Locale, sampledAt: number | null): string | null {
+  if (sampledAt === null || !Number.isFinite(sampledAt)) return null
+  if (sampledAt > Date.now() || Date.now() - sampledAt > FRESH_FOR) {
+    const when =
+      sampledAt > Date.now()
+        ? null
+        : new Intl.DateTimeFormat(locale === 'tr' ? 'tr-TR' : 'en-GB', {
+            timeZone: 'Europe/Istanbul',
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            hourCycle: 'h23',
+            timeZoneName: 'short',
+          }).format(sampledAt)
+    if (!when) return locale === 'tr' ? 'Son güncelleme bilinmiyor.' : 'Last update unknown.'
+    return locale === 'tr' ? `Son güncelleme ${when}. Bu kayıt güncel değil.` : `Last update ${when}. This record is not current.`
   }
-  return locale === 'tr' ? `Son güncelleme ${when}.` : `Last update ${when}.`
+  return null
 }
 
-function Usage({
-  locale,
-  stats,
-  retryHref,
-}: {
-  locale: Locale
-  stats: AgentStats | null
-  retryHref: string
-}) {
+function Usage({ locale, stats, retryHref }: { locale: Locale; stats: AgentStats | null; retryHref: string }) {
   const t = getDictionary(locale).stats
-  const windowEnd = formatUtcDay(stats?.windowDay ?? '', locale)
+  const stale = usageUpdated(locale, stats?.sampledAt ?? null)
   return (
     <section className={`${styles.section} ${styles.usage}`} aria-labelledby="usage-title">
       <h2 id="usage-title" className={styles.asideTitle}>
         {locale === 'tr' ? 'Yapay zekâ kullanımı' : 'AI usage'}
       </h2>
-      {stats ? (
+      <p className={styles.note}>{t.period}</p>
+      {stats?.tokens ? (
         <>
-          <p className={styles.note}>
-            {locale === 'tr'
-              ? `${windowEnd} UTC’de biten 30 gün. Değerler yuvarlanır. Görev kalitesi değildir.`
-              : `30 UTC days ending ${windowEnd}. Figures are rounded. This is not a quality score.`}
-          </p>
-          <p className={styles.note}>{usageUpdated(locale, stats.sampledAt)}</p>
-          {stats.tokens ? (
-            <>
-              <b className={styles.number}>
-                {formatCount(stats.tokens.total, locale)} <span className={styles.unit}>{t.tokens}</span>
-              </b>
-              <div className={styles.bar} aria-hidden="true">
-                {stats.tokens.tools.map((tool) => (
-                  <i
-                    key={tool.key}
-                    style={{
-                      ['--tone' as string]: tones[tool.key],
-                      ['--value' as string]: String(tool.tokens),
-                    }}
-                  />
-                ))}
+          {stale ? <p className={styles.note}>{stale}</p> : null}
+          <b className={styles.number}>
+            {formatCount(stats.tokens.total, locale)} <span className={styles.unit}>{t.tokens}</span>
+          </b>
+          <div className={styles.bar} aria-hidden="true">
+            {stats.tokens.tools.map((tool) => (
+              <i
+                key={tool.key}
+                style={{
+                  ['--tone' as string]: tones[tool.key],
+                  ['--value' as string]: String(tool.tokens),
+                }}
+              />
+            ))}
+          </div>
+          <dl className={styles.rows}>
+            {stats.tokens.tools.map((tool) => (
+              <div key={tool.key}>
+                <dt>
+                  <i style={{ ['--tone' as string]: tones[tool.key] }} />
+                  {t.tools[tool.key]}
+                </dt>
+                <dd>{formatCount(tool.tokens, locale)}</dd>
               </div>
-              <dl className={styles.rows}>
-                {stats.tokens.tools.map((tool) => (
-                  <div key={tool.key}>
-                    <dt>
-                      <i style={{ ['--tone' as string]: tones[tool.key] }} />
-                      {t.tools[tool.key]}
-                    </dt>
-                    <dd>{formatCount(tool.tokens, locale)}</dd>
-                  </div>
-                ))}
-              </dl>
-            </>
-          ) : (
-            <p className={styles.note}>
-              {locale === 'tr' ? 'Bu pencerede token toplamı yok.' : 'No token total in this window.'}
-            </p>
-          )}
-          <dl className={styles.totals}>
-            {stats.reviews !== null ? (
-              <div>
-                <dt>{t.reviews}</dt>
-                <dd>{formatCount(stats.reviews, locale)}</dd>
-              </div>
-            ) : null}
-            {stats.mergedPrs !== null ? (
-              <div>
-                <dt>{t.mergedPrs}</dt>
-                <dd>{formatCount(stats.mergedPrs, locale)}</dd>
-              </div>
-            ) : null}
-            {stats.deploys !== null ? (
-              <div>
-                <dt>{t.deploys}</dt>
-                <dd>{formatCount(stats.deploys, locale)}</dd>
-              </div>
-            ) : null}
+            ))}
           </dl>
-          <details>
-            <summary>{locale === 'tr' ? 'Kaynaklar' : 'Sources'}</summary>
-            <p>
-              {locale === 'tr'
-                ? 'Token sayıları T3, yerel Claude Code ve Codex oturumlarından gelir. PR’lar kişisel GitHub hesabındaki repolarla sınırlıdır. Vercel ve Railway dağıtımları tüm ortam ve sonuçları içerir; başarı oranı üretilmez. Aynı inceleme iki kaynakta sayılmış olabilir.'
-                : 'Token counts come from T3 and local Claude Code and Codex sessions. PRs cover repositories on my personal GitHub account. Vercel and Railway deployments include every environment and outcome; no success rate is calculated. A review may be counted by two sources.'}
-            </p>
-          </details>
         </>
       ) : (
         <p className={styles.note}>
@@ -321,38 +203,182 @@ function Usage({
   )
 }
 
+function Quality({ locale, stats, retryHref }: { locale: Locale; stats: AgentStats | null; retryHref: string }) {
+  const rows = [
+    stats?.reviews != null ? { label: locale === 'tr' ? 'İnceleme' : 'Reviews', value: stats.reviews } : null,
+    stats?.mergedPrs != null ? { label: locale === 'tr' ? 'Birleşen PR' : 'Merged PRs', value: stats.mergedPrs } : null,
+    stats?.deploys != null ? { label: locale === 'tr' ? 'Dağıtım' : 'Deploys', value: stats.deploys } : null,
+  ].filter((row): row is { label: string; value: number } => row !== null)
+  return (
+    <section className={`${styles.section} ${styles.quality}`} aria-labelledby="quality-title">
+      <h2 id="quality-title" className={styles.asideTitle}>
+        {locale === 'tr' ? 'Mühendislik kalitesi' : 'Engineering quality'}
+      </h2>
+      <p className={styles.note}>{locale === 'tr' ? 'Stüdyo geneli · Son 30 gün' : 'Studio-wide · Last 30 days'}</p>
+      {rows.length > 0 ? (
+        <dl className={styles.totals}>
+          {rows.map((row) => (
+            <div key={row.label}>
+              <dt>{row.label}</dt>
+              <dd>{formatCount(row.value, locale)}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        <p className={styles.note}>
+          {locale === 'tr' ? 'Stüdyo geneli ölçüm şu an yok.' : 'Studio-wide measurements are unavailable.'}{' '}
+          <a className={styles.textlink} href={retryHref}>
+            {locale === 'tr' ? 'Yeniden dene' : 'Try again'}
+          </a>
+        </p>
+      )}
+      <p className={styles.sources}>
+        <span>GitHub · Vercel · Railway · T3/Claude</span>
+      </p>
+    </section>
+  )
+}
+
+function PostRows({ locale, posts }: { locale: Locale; posts: Post[] }) {
+  return (
+    <>
+      {posts.map((post) => (
+        <Link key={post.slug} className={styles.entry} href={localizePath(locale, `/writing/${post.slug}`)}>
+          <span className={styles.info}>
+            <strong className={styles.entryTitle} lang={post.language}>
+              <bdi>{post.title}</bdi>
+            </strong>
+            {post.summary ? (
+              <small className={`${styles.note} ${styles.entrySummary}`} lang={post.language}>
+                <bdi>{post.summary}</bdi>
+              </small>
+            ) : null}
+          </span>
+          <span className={`${styles.note} ${styles.entryMeta}`}>
+            {post.category ? <span>{getCategoryLabel(post.category, locale)}</span> : null}{' '}
+            {getLanguageLabel(post, locale)} {formatDate(post.date, locale, { month: 'short', day: 'numeric' })}
+          </span>
+        </Link>
+      ))}
+    </>
+  )
+}
+
+function stageImage(slug: string, locale: Locale): StaticImageData {
+  if (slug === 'receipts') return locale === 'tr' ? receiptsTr : receiptsEn
+  return galataShot
+}
+
 export function HomeCareer({
   locale,
   stats,
-  activity,
+  activeAgents,
   projects,
-  posts,
+  writing,
+  investing,
+  writingFailed,
 }: {
   locale: Locale
   stats: AgentStats | null
-  activity: Activity | null
+  activeAgents: ActiveAgentsSample | null
   projects: Project[]
-  posts: Post[]
+  writing: Post[]
+  investing: Post[]
+  writingFailed: boolean
 }) {
-  const { home: t, projects: pt, newsletter } = getDictionary(locale)
+  const { newsletter } = getDictionary(locale)
   const retry = localizePath(locale, '/')
-  const galata = projects.find((project) => project.slug === 'galata-finance' && project.status === 'live')
-  const galataWeb = galata?.links?.find((link) => link.kind === 'webApp')?.href
   const photo = photos[0]
-  const processes =
-    stats?.running !== null && stats?.running !== undefined && stats.sampledAt !== null
-      ? { count: stats.running, at: stats.sampledAt }
-      : null
+  const receiptImage = locale === 'tr' ? receiptsTr : receiptsEn
+  const cards = showcase.flatMap((item) => {
+    const project = projects.find((entry) => entry.slug === item.slug)
+    return project ? [{ ...item, name: project.name }] : []
+  })
 
   return (
     <div className={styles.career}>
       <Profile locale={locale} mode="home" />
       <CareerFrame
         slots={{
-          receipts: (
-            <QuoteSection locale={locale} receiptsHref={localizePath(locale, '/projects/receipts')} />
+          showcase: (
+            <section className={`${styles.section} ${styles.showcase}`} aria-labelledby="projects-title">
+              <h2 id="projects-title" className={styles.sub}>
+                {locale === 'tr' ? 'Projeler' : 'Projects'}
+              </h2>
+              <div className={styles.showcaseGrid}>
+                {cards.map((card) => (
+                  <Link key={card.slug} className={styles.showcaseCard} href={localizePath(locale, `/projects/${card.slug}`)}>
+                    <span
+                      className={`${styles.stage} ${card.slug === 'galata-finance' ? styles.stageGalata : styles.stageReceipts}`}
+                    >
+                      <Image
+                        className={card.slug === 'receipts' ? styles.receiptShot : styles.galataShot}
+                        src={stageImage(card.slug, locale)}
+                        alt=""
+                        sizes="(min-width: 1120px) 280px, 100vw"
+                      />
+                      {card.slug === 'galata-finance' ? <span className={styles.galataLine} aria-hidden="true" /> : null}
+                    </span>
+                    <span className={styles.showcaseName}>{card.name}</span>
+                    <span className={styles.note}>{tx(locale, card.blurb)}</span>
+                    <span className={styles.showcaseFoot}>
+                      <span>{card.platforms}</span>
+                      <span aria-hidden="true">→</span>
+                    </span>
+                  </Link>
+                ))}
+              </div>
+              <Link className={styles.textlink} href={localizePath(locale, '/projects')}>
+                {locale === 'tr' ? 'Tüm projeler' : 'All projects'} <span aria-hidden="true">→</span>
+              </Link>
+            </section>
           ),
-          projects: <ProjectList locale={locale} projects={projects} />,
+          writing: (
+            <section className={`${styles.section} ${styles.writing}`} aria-labelledby="writing-title">
+              <h2 id="writing-title" className={styles.sub}>
+                {getDictionary(locale).writing.title}
+              </h2>
+              {writingFailed ? (
+                <p className={styles.note}>
+                  {getDictionary(locale).writing.unavailable}{' '}
+                  <a className={styles.textlink} href={retry}>
+                    {getDictionary(locale).writing.retry}
+                  </a>
+                </p>
+              ) : writing.length > 0 ? (
+                <PostRows locale={locale} posts={writing} />
+              ) : (
+                <p className={styles.note}>{locale === 'tr' ? 'Henüz yayımlanmış yazı yok.' : 'No published writing yet.'}</p>
+              )}
+              <Link className={styles.textlink} href={localizePath(locale, '/writing')}>
+                {locale === 'tr' ? 'Tüm yazılar' : 'All writing'} <span aria-hidden="true">→</span>
+              </Link>
+            </section>
+          ),
+          investing: (
+            <section className={`${styles.section} ${styles.investing}`} aria-labelledby="investing-title">
+              <h2 id="investing-title" className={styles.sub}>
+                {locale === 'tr' ? 'Yatırım notları' : 'Investing notes'}
+              </h2>
+              {writingFailed ? (
+                <p className={styles.note}>
+                  {getDictionary(locale).investing.unavailable}{' '}
+                  <a className={styles.textlink} href={retry}>
+                    {getDictionary(locale).investing.retry}
+                  </a>
+                </p>
+              ) : investing.length > 0 ? (
+                <PostRows locale={locale} posts={investing} />
+              ) : (
+                <p className={styles.note}>
+                  {locale === 'tr' ? 'Henüz yayımlanmış yatırım notu yok.' : 'No published investing notes yet.'}
+                </p>
+              )}
+              <Link className={styles.textlink} href={localizePath(locale, '/investing')}>
+                {locale === 'tr' ? 'Yatırım sayfası' : 'Investing page'} <span aria-hidden="true">→</span>
+              </Link>
+            </section>
+          ),
           career: (
             <section className={`${styles.section} ${styles.shortCareer}`}>
               <h2>{locale === 'tr' ? 'Kariyer' : 'Career'}</h2>
@@ -362,84 +388,38 @@ export function HomeCareer({
               </Link>
             </section>
           ),
-          writing: (
-            <section className={`${styles.section} ${styles.writing}`} id="writing">
-              <h2 className={styles.sub}>{getDictionary(locale).writing.title}</h2>
-              {posts.map((post) => (
-                <Link key={post.slug} className={styles.item} href={localizePath(locale, `/writing/${post.slug}`)}>
-                  <span className={styles.info}>
-                    <strong lang={post.language}>{post.title}</strong>
-                    {post.summary ? (
-                      <small className={styles.note} lang={post.language}>
-                        {post.summary}
-                      </small>
-                    ) : null}
-                  </span>
-                  <span className={styles.note}>
-                    {getLanguageLabel(post, locale)} {formatDate(post.date, locale, { month: 'short', day: 'numeric' })}
-                  </span>
-                </Link>
-              ))}
-              <Link className={styles.item} href={localizePath(locale, '/writing')}>
-                <span>{locale === 'tr' ? 'Yazı arşivi' : 'Writing archive'}</span>
-                <span aria-hidden="true">↗</span>
-              </Link>
-              <Link className={styles.item} href={localizePath(locale, '/investing')}>
-                <span>{t.investmentJournal}</span>
-                <span aria-hidden="true">↗</span>
-              </Link>
-            </section>
-          ),
           usage: <Usage locale={locale} stats={stats} retryHref={retry} />,
-          runs: (
-            <ActivityChart locale={locale} activity={activity} processes={processes} retryHref={retry} />
-          ),
-          quality: (
-            <section className={`${styles.section} ${styles.quality}`} id="quality">
-              <h2 className={styles.asideTitle}>{locale === 'tr' ? 'Mühendislik kalitesi' : 'Engineering quality'}</h2>
-              <p className={styles.note}>
-                Receipts · {tx(locale, proxyTests.scope)} · {tx(locale, proxyTests.measured)}
-              </p>
-              <b className={styles.number}>
-                {proxyTests.passed} <span className={styles.unit}>{tx(locale, proxyTests.unit)}</span>
-              </b>
-              <p className={styles.note}>{tx(locale, proxyTests.detail)}</p>
-              <details>
-                <summary>{tx(locale, proxyTests.coverageTitle)}</summary>
-                <p>{tx(locale, proxyTests.coverage)}</p>
-              </details>
-            </section>
-          ),
-          galata:
-            galata && galataWeb ? (
-              <section className={`${styles.section} ${styles.galataSlot}`}>
-                <a className={styles.galata} href={galataWeb}>
-                  <Image src={galataShot} alt="" sizes="240px" />
-                  <span className={styles.sample}>{t.sampleData}</span>
-                  <span className={styles.live}>{pt.status[galata.status]}</span>
-                  <span>
-                    <span className={styles.galataName}>{galata.name}</span>
-                    <small>{pt.links.webApp}</small>
-                  </span>
-                  <span aria-hidden="true">↗</span>
-                </a>
-              </section>
-            ) : null,
+          runs: <ActivityChart locale={locale} initialActiveAgents={activeAgents} />,
+          quality: <Quality locale={locale} stats={stats} retryHref={retry} />,
           newsletter: (
             <section className={`${styles.section} ${styles.newsletter}`}>
-              <NewsletterClipping locale={locale} t={newsletter} />
+              <NewsletterClipping locale={locale} t={newsletter} stacked />
+            </section>
+          ),
+          apps: (
+            <section className={`${styles.section} ${styles.apps}`} aria-label={locale === 'tr' ? 'Uygulamalar' : 'Apps'}>
+              <AppLaunchCard
+                locale={locale}
+                href="https://app.galatafinance.com"
+                name="Galata Finance"
+                platform={locale === 'tr' ? 'Web uygulaması' : 'Web app'}
+                image={galataShot}
+                variant="galata"
+              />
+              <AppLaunchCard
+                locale={locale}
+                href="https://apps.apple.com/app/id6816905001"
+                name="Receipts"
+                platform="App Store"
+                image={receiptImage}
+                variant="receipts"
+              />
             </section>
           ),
           photos: photo ? (
             <section className={`${styles.section} ${styles.photos}`}>
               <Link className={styles.photo} href={localizePath(locale, '/photos')}>
-                <Image
-                  src={photo.src}
-                  alt=""
-                  width={photo.width}
-                  height={photo.height}
-                  sizes="240px"
-                />
+                <Image src={photo.src} alt="" width={photo.width} height={photo.height} sizes="240px" />
                 <span>
                   {locale === 'tr' ? 'Fotoğraflarım' : 'My photos'} <span aria-hidden="true">↗</span>
                 </span>
@@ -453,15 +433,16 @@ export function HomeCareer({
   )
 }
 
-export function CvDocument({ locale, projects }: { locale: Locale; projects: Project[] }) {
-  const featured = ['receipts', 'shopthread']
-    .map((slug) => projects.find((project) => project.slug === slug))
-    .filter((project): project is Project => Boolean(project))
+export function CvDocument({ locale }: { locale: Locale }) {
   return (
     <div className={styles.career}>
       <Profile locale={locale} mode="cv" />
       <div className={styles.cvgrid}>
         <article className={styles.cvMain}>
+          <section className={`${styles.section} ${styles.summary}`}>
+            <h2>{locale === 'tr' ? 'Profil' : 'Profile'}</h2>
+            <p>{tx(locale, summary)}</p>
+          </section>
           <section className={`${styles.section} ${styles.experience}`}>
             <h2>{locale === 'tr' ? 'Deneyim' : 'Experience'}</h2>
             {jobs.map((job) => (
@@ -485,17 +466,6 @@ export function CvDocument({ locale, projects }: { locale: Locale; projects: Pro
               </div>
             </div>
           </section>
-          {featured.length > 0 ? (
-            <section className={`${styles.section} ${styles.cvProjects}`}>
-              <h2>{locale === 'tr' ? 'Seçili projeler' : 'Selected projects'}</h2>
-              {featured.map((project) => (
-                <Link key={project.slug} className={styles.item} href={localizePath(locale, `/projects/${project.slug}`)}>
-                  <span>{project.name}</span>
-                  <span aria-hidden="true">↗</span>
-                </Link>
-              ))}
-            </section>
-          ) : null}
         </article>
         <aside className={styles.cvSide}>
           <section className={`${styles.section} ${styles.downloads}`}>
@@ -510,22 +480,26 @@ export function CvDocument({ locale, projects }: { locale: Locale; projects: Pro
             </div>
             <p className={styles.note}>
               {locale === 'tr'
-                ? 'İki dosya da bu sayfadaki doğrulanmış metindir. Telefon numarası yoktur.'
-                : 'Both files use the verified text on this page. No phone number is included.'}
+                ? 'İki dosya da bu sayfadaki doğrulanmış metindir. Telefon numarası ve özel adres yoktur.'
+                : 'Both files use the verified text on this page. No phone number or private address is included.'}
             </p>
           </section>
           <section className={`${styles.section} ${styles.tech}`}>
-            <h2 className={styles.asideTitle}>{locale === 'tr' ? 'Teknolojiler' : 'Technologies'}</h2>
-            <p>{technologies}</p>
+            <h2 className={styles.asideTitle}>{locale === 'tr' ? 'Beceriler' : 'Skills'}</h2>
+            <p className={styles.note}>{technologies}</p>
           </section>
           <section className={`${styles.section} ${styles.refs}`}>
-            <h2 className={styles.asideTitle}>{locale === 'tr' ? 'Kaynaklar' : 'References'}</h2>
-            <a className={styles.item} href="https://hiroostudio.app">
-              Hiroo Studio <span aria-hidden="true">↗</span>
+            <h2 className={styles.asideTitle}>{locale === 'tr' ? 'Bağlantılar' : 'Links'}</h2>
+            <a className={styles.item} href="https://hiroostudio.app" target="_blank" rel="noopener noreferrer">
+              <span>Hiroo Studio</span>
+              <span aria-hidden="true">↗</span>
             </a>
-            <a className={styles.item} href="https://github.com/aardaipek">
-              GitHub <span aria-hidden="true">↗</span>
-            </a>
+            {person.links.map((link) => (
+              <a key={link.href} className={styles.item} href={link.href} target="_blank" rel="noopener noreferrer">
+                <span>{link.name}</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            ))}
           </section>
         </aside>
       </div>

@@ -13,6 +13,8 @@ test('CV html keeps the address and does not show a mailto prefix', () => {
     const page = html(locale)
     assert.match(page, /<a href="mailto:ardaipek66@gmail.com">ardaipek66@gmail.com<\/a>/)
     assert.doesNotMatch(page, />mailto:/)
+    assert.match(page, /font-family:\s*Arial/)
+    assert.match(page, /font-kerning:\s*none/)
   }
 })
 

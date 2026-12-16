@@ -87,17 +87,18 @@ function story(locale: Locale) {
         <p>
           Bağımsız ürün stüdyom{' '}
           <InlineLink href="https://hiroostudio.app">Hiroo Studio</InlineLink>
-          ’yu yürütüyorum. Orada bir <Strong>agentic engineer</Strong> olarak
+          ’yu yürütüyorum. Orada bir <Strong>Backend &amp; Applied AI Engineer</Strong> olarak
           çalışıyorum: ürün kararları, mimari ve son kontrol bende; kodun,
           testlerin ve dokümantasyonun büyük kısmını Claude Code ve Codex gibi
           AI ajanları, ortak stüdyo kurallarıyla benimle birlikte yazıyor. Tek
-          bir kişinin iOS, macOS ve web ürünlerini tasarlayıp App Store’a kadar
+          bir kişinin web ve iPhone ürünlerini tasarlayıp yayına kadar
           götürebilmesi bu sayede mümkün oluyor.
         </p>
         <p>
-          Ürünlerin çoğu da AI üzerine kurulu: Receipts bir WhatsApp sohbetini
-          AI ile analiz edip paylaşılabilir bir fişe çeviriyor, Shopthread ise MCP
-          üzerinden Etsy mağazalarını Claude’a bağlıyor. Hepsini{' '}
+          Şu an kamuya açık ürünler Receipts ve Galata Finance. Receipts’te
+          sohbetleri iPhone’da ayrıştırıp adları takma adlarla değiştirdim.
+          Galata Finance’te işlemlerin günlük dille yazılabilmesi için bir dil
+          modeli kullandım. İkisini de{' '}
           <InlineLink href={localizePath(locale, '/projects')}>
             projeler
           </InlineLink>{' '}
@@ -150,18 +151,18 @@ function story(locale: Locale) {
       <p>
         I run{' '}
         <InlineLink href="https://hiroostudio.app">Hiroo Studio</InlineLink>,
-        my independent product studio. I work there as an{' '}
-        <Strong>agentic engineer</Strong>: I own the product decisions, the
+        my independent product studio. I work there as a{' '}
+        <Strong>Backend &amp; Applied AI Engineer</Strong>: I own the product decisions, the
         architecture and the final review, while AI agents such as Claude Code
         and Codex write much of the code, tests and documentation with me under
         one shared set of studio rules. That is how one person can design,
-        build and ship iOS, macOS and web products all the way to the App
-        Store.
+        build and ship web and iPhone products.
       </p>
       <p>
-        Most of the products are AI-native too: Receipts uses AI to turn a
-        WhatsApp chat into a receipt you can share, and Shopthread connects
-        Etsy shops to Claude over MCP. You can find them all on the{' '}
+        The public products are Receipts and Galata Finance. In Receipts I
+        built on-device chat parsing and replaced names with aliases. In Galata
+        Finance I used a language model so people can record transactions in
+        everyday language. Both are on the{' '}
         <InlineLink href={localizePath(locale, '/projects')}>projects</InlineLink>{' '}
         page.
       </p>
@@ -189,7 +190,7 @@ function story(locale: Locale) {
 function now(locale: Locale) {
   const galata = (
     <a
-      href="https://galatafinance.com"
+      href="https://app.galatafinance.com"
       target="_blank"
       rel="noopener noreferrer"
     >
@@ -201,23 +202,14 @@ function now(locale: Locale) {
     return (
       <>
         <p>
-          Prisync’te Senior Software Developer olarak çalıştım (2023–Ağustos 2026; Node.js, React, AWS).
+          Prisync’te Senior Software Developer olarak çalıştım (Nis 2023 – Ağu 2026).
         </p>
         <p>
-          Hiroo Studio’yu agentic engineer olarak yürütüyorum; kodun büyük
-          kısmını AI ajanları benimle birlikte yazıyor.
+          Hiroo Studio’da kodlama ajanlarının işlerini planlıyor, mimari
+          kararları alıyor ve son kod incelemesini yapıyorum.
         </p>
-        <p>
-          iPhone için AI destekli Chat Wrapped uygulaması Receipts App
-          Store’da yayında.
-        </p>
-        <p>
-          Etsy mağazalarını Claude’dan yönetmeyi sağlayan Shopthread erken
-          erişimde.
-        </p>
-        <p>
-          {galata} web’de ve App Store’da, Place Timer Mac App Store’da yayında.
-        </p>
+        <p>Receipts App Store’da yayında.</p>
+        <p>{galata} web’de ve App Store’da yayında.</p>
         <p>Uzun vadeli yatırım stratejileri araştırıyorum.</p>
         <p>Daha düzenli yazmaya çalışıyorum.</p>
       </>
@@ -226,21 +218,13 @@ function now(locale: Locale) {
 
   return (
     <>
+      <p>I was a Senior Software Developer at Prisync from April 2023 to August 2026.</p>
       <p>
-        I was a Senior Software Developer at Prisync from 2023 to August 2026 (Node.js, React, AWS).
+        At Hiroo Studio I coordinate coding agents, make architecture decisions
+        and review the code before release.
       </p>
-      <p>
-        Running Hiroo Studio as an agentic engineer; AI agents write much of
-        the code with me.
-      </p>
-      <p>
-        Receipts, an AI Chat Wrapped app for iPhone, is live on the App Store.
-      </p>
-      <p>Shopthread, which lets Etsy sellers run their shop from Claude, is in early access.</p>
-      <p>
-        {galata} is live on the web and the App Store; Place Timer is on the
-        Mac App Store.
-      </p>
+      <p>Receipts is live on the App Store.</p>
+      <p>{galata} is live on the web and the App Store.</p>
       <p>Researching long-term investment strategies.</p>
       <p>Trying to write more consistently.</p>
     </>

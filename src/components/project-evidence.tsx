@@ -102,13 +102,18 @@ export function ProjectEvidenceBlock({
 
         <div
           aria-hidden="true"
+          data-axis="ticks"
           className="relative mt-4 h-4 text-xs text-stone-600 dark:text-stone-400 tabular-nums"
         >
           {ticks.map((tick) => (
             <span
               key={tick.share}
-              className="absolute -translate-x-1/2 first:translate-x-0 last:-translate-x-full"
-              style={{ left: `${tick.share * 100}%` }}
+              className={
+                tick.share === 0 || tick.share === 1
+                  ? 'absolute whitespace-nowrap'
+                  : 'absolute -translate-x-1/2 whitespace-nowrap'
+              }
+              style={tick.share === 1 ? { right: 0 } : { left: `${tick.share * 100}%` }}
             >
               {tick.value}
             </span>

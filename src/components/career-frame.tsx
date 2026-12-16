@@ -4,29 +4,29 @@ import { useEffect, useState, type ReactNode } from 'react'
 import styles from '@/app/[locale]/career.module.css'
 
 export type CareerSlots = {
-  receipts: ReactNode
-  projects: ReactNode
-  career: ReactNode
+  showcase: ReactNode
   writing: ReactNode
+  investing: ReactNode
+  career: ReactNode
   usage: ReactNode
   runs: ReactNode
   quality: ReactNode
-  galata: ReactNode
   newsletter: ReactNode
+  apps: ReactNode
   photos: ReactNode
 }
 
 /** Phone DOM order matches the stacked layout so keyboard focus follows the screen. */
 const phoneOrder: (keyof CareerSlots)[] = [
-  'receipts',
-  'projects',
+  'showcase',
+  'newsletter',
+  'apps',
+  'writing',
+  'investing',
   'career',
-  'quality',
-  'galata',
   'runs',
   'usage',
-  'writing',
-  'newsletter',
+  'quality',
   'photos',
 ]
 
@@ -54,19 +54,19 @@ export function CareerFrame({ slots }: { slots: CareerSlots }) {
   return (
     <div className={styles.grid} data-layout="desktop">
       <div className={styles.center}>
-        {slots.receipts}
-        {slots.projects}
-        {slots.career}
+        {slots.showcase}
         {slots.writing}
+        {slots.investing}
+        {slots.career}
       </div>
       <div className={styles.left}>
         {slots.usage}
         {slots.runs}
+        {slots.quality}
       </div>
       <div className={styles.right}>
-        {slots.quality}
-        {slots.galata}
         {slots.newsletter}
+        {slots.apps}
         {slots.photos}
       </div>
     </div>

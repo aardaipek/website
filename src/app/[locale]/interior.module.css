@@ -145,9 +145,38 @@
   transition: color 120ms ease-out;
 }
 
+a.row {
+  position: relative;
+  padding-left: 12px;
+}
+
+a.row::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 160ms ease-out;
+}
+
+a.row:hover::before,
+a.row:focus-visible::before {
+  transform: scaleY(1);
+}
+
 a.row:hover .rowTitle,
+a.row:focus-visible .rowTitle,
 a.back:hover {
   color: var(--accent);
+}
+
+a.row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
 }
 
 .rowHead,
@@ -601,10 +630,52 @@ a.back:hover {
   }
 }
 
+.scope {
+  margin: 0 0 12px;
+  color: var(--note);
+  font-size: 14px;
+}
+
+.toolTitle {
+  margin-top: 28px;
+}
+
+.toolLinks {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-top: 12px;
+}
+
+.projectRowMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.projectPlatforms {
+  color: var(--note);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.toolLinks a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rowTitle,
   .back,
-  .links a {
+  .links a,
+  a.row::before {
     transition: none;
   }
 }

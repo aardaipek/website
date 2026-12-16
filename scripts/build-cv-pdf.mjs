@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url'
 
 const root = path.resolve(import.meta.dirname, '..')
 const career = await import(pathToFileURL(path.join(root, 'src/lib/career.ts')).href)
-const { jobs, education, person, technologies, tx, pdfFiles } = career
+const { jobs, education, person, technologies, summary, tx, pdfFiles } = career
 
 export function html(locale) {
   const items = jobs
@@ -25,26 +25,38 @@ export function html(locale) {
 <meta charset="utf-8">
 <title>${person.name} — CV</title>
 <style>
-  @page { size: A4; margin: 14mm 16mm; }
+  @page { size: A4; margin: 12mm 14mm; }
   html, body { margin: 0; }
-  body { font: 11pt/1.35 system-ui, sans-serif; color: #111; hyphens: none; -webkit-hyphens: none; }
-  h1 { font-size: 20pt; margin: 0 0 2px; }
-  h2 { font-size: 12pt; margin: 11px 0 2px; }
-  p, li { margin: 0 0 3px; hyphens: none; -webkit-hyphens: none; }
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 9.5pt;
+    line-height: 1.32;
+    color: #111;
+    hyphens: none;
+    -webkit-hyphens: none;
+    font-kerning: none;
+    font-variant-ligatures: none;
+    text-rendering: optimizeSpeed;
+  }
+  h1 { font-size: 18pt; font-weight: 700; margin: 0 0 2px; }
+  h2 { font-size: 11pt; font-weight: 700; margin: 9px 0 3px; }
+  p, li { margin: 0 0 2.5px; hyphens: none; -webkit-hyphens: none; }
   ul { margin: 0; padding: 0; list-style: none; }
   a { color: inherit; text-decoration: none; white-space: nowrap; word-break: keep-all; }
 </style>
 <h1>${person.name}</h1>
 <p>${person.title}</p>
-<p>${person.location}</p>
+<p>${tx(locale, person.location)}</p>
 <ul>${links}</ul>
+<h2>${locale === 'tr' ? 'Profil' : 'Profile'}</h2>
+<p>${tx(locale, summary)}</p>
 <h2>${locale === 'tr' ? 'Deneyim' : 'Experience'}</h2>
 ${items}
 <h2>${locale === 'tr' ? 'Eğitim' : 'Education'}</h2>
 <p>${tx(locale, education.org)}</p>
 <p>${tx(locale, education.program)}</p>
 <p>${education.period}</p>
-<h2>${locale === 'tr' ? 'Teknolojiler' : 'Technologies'}</h2>
+<h2>${locale === 'tr' ? 'Beceriler' : 'Skills'}</h2>
 <p>${technologies}</p>
 </html>`
 }

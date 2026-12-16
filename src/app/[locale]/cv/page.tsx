@@ -3,7 +3,6 @@ import { notFound } from 'next/navigation'
 import { CvDocument } from '@/components/career-home'
 import { isLocale } from '@/i18n/config'
 import { pageMetadata } from '@/i18n/metadata'
-import { getProjects } from '@/lib/projects'
 
 type Props = { params: Promise<{ locale: string }> }
 
@@ -22,5 +21,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CvPage({ params }: Props) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
-  return <CvDocument locale={locale} projects={getProjects(locale)} />
+  return <CvDocument locale={locale} />
 }

@@ -48,6 +48,8 @@ type ProjectSource = {
   /** `YYYY-MM` of the first commit. */
   startedAt: string
   tagline: Localized
+  /** Concise factual contribution shown on the plain `/projects` text list. */
+  contribution?: Localized
   links?: { kind: ProjectLinkKind; href: string }[]
   stack?: string[]
   /** Featured project gets the big card on the homepage. */
@@ -62,8 +64,9 @@ type ProjectSource = {
   }
 }
 
-export type Project = Omit<ProjectSource, 'tagline' | 'detail'> & {
+export type Project = Omit<ProjectSource, 'tagline' | 'contribution' | 'detail'> & {
   tagline: string
+  contribution?: string
   detail?: {
     intro: string[]
     highlights: string[]
@@ -130,6 +133,10 @@ const sources: ProjectSource[] = [
     tagline: {
       en: 'AI-powered Chat Wrapped for iPhone: turns a WhatsApp chat into a receipt you can share.',
       tr: 'iPhone için AI destekli Chat Wrapped: bir WhatsApp sohbetini paylaşılabilir bir fişe çeviriyor.',
+    },
+    contribution: {
+      en: 'On-device WhatsApp chat parsing on iOS with alias anonymization and a 125/127 synthetic quote verification check.',
+      tr: 'iPhone’da yerel WhatsApp sohbet ayrıştırma, takma ad anonimleştirme ve 125/127 sentetik alıntı doğrulaması.',
     },
     links: [
       { kind: 'website', href: 'https://hiroostudio.app/en/apps/receipts' },
@@ -346,6 +353,10 @@ const sources: ProjectSource[] = [
     tagline: {
       en: 'Portfolio tracking and personal finance for Turkish investors — on the web and iPhone.',
       tr: 'Türk yatırımcılar için portföy takibi ve kişisel finans — web’de ve iPhone’da.',
+    },
+    contribution: {
+      en: 'Portfolio tracking across BIST, US equities, TEFAS funds and gold on web and iOS, with everyday-language transaction entry.',
+      tr: 'Web ve iOS’ta BIST, ABD hisseleri, TEFAS fonları ve altın için portföy takibi; günlük dille işlem kaydı.',
     },
     links: [
       { kind: 'website', href: 'https://galatafinance.com' },
@@ -636,10 +647,11 @@ function localizeEvidence(evidence: EvidenceSource, locale: Locale): ProjectEvid
 }
 
 function localize(source: ProjectSource, locale: Locale): Project {
-  const { tagline, detail, ...rest } = source
+  const { tagline, contribution, detail, ...rest } = source
   return {
     ...rest,
     tagline: tagline[locale],
+    contribution: contribution?.[locale],
     detail: detail && {
       intro: detail.intro.map((p) => p[locale]),
       highlights: detail.highlights.map((h) => h[locale]),
@@ -649,14 +661,21 @@ function localize(source: ProjectSource, locale: Locale): Project {
   }
 }
 
+/** Public site only. Other product records stay in this file and are not routed. */
+export const publicProjectSlugs = ['galata-finance', 'receipts'] as const
+
 export function getProjects(locale: Locale): Project[] {
-  return sources.map((source) => localize(source, locale))
+  return publicProjectSlugs.flatMap((slug) => {
+    const source = sources.find((item) => item.slug === slug)
+    return source ? [localize(source, locale)] : []
+  })
 }
 
 export function getProject(locale: Locale, slug: string): Project | undefined {
+  if (!(publicProjectSlugs as readonly string[]).includes(slug)) return undefined
   const source = sources.find((p) => p.slug === slug)
   return source && localize(source, locale)
 }
 
-/** Slugs that have a detail page under `/projects/[slug]`. */
-export const detailSlugs = sources.filter((p) => p.detail).map((p) => p.slug)
+/** Slugs that have a public detail page under `/projects/[slug]`. */
+export const detailSlugs: string[] = [...publicProjectSlugs]

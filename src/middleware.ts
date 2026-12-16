@@ -26,6 +26,6 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // Skip Next internals, the RSS route and any file with an extension.
-  matcher: ['/((?!_next|rss\\.xml|.*\\..*).*)'],
+  // Skip Next internals, API routes, the RSS route and any file with an extension.
+  matcher: ['/((?!api|_next|rss\\.xml|.*\\..*).*)'],
 }

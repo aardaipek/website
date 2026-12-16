@@ -50,11 +50,11 @@ function WritingRows({ locale, posts }: { locale: Locale; posts: Post[] }) {
                 className={styles.row}
               >
                 <h3 lang={post.language} className={styles.rowTitle}>
-                  {post.title}
+                  <bdi>{post.title}</bdi>
                 </h3>
                 {post.summary ? (
                   <p lang={post.language} className={styles.rowSummary}>
-                    {post.summary}
+                    <bdi>{post.summary}</bdi>
                   </p>
                 ) : null}
                 <div className={styles.rowMeta}>

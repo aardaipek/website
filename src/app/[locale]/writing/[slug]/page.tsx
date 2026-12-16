@@ -7,6 +7,7 @@ import { WritingNewsletterLink } from '@/components/writing-newsletter-link'
 import { Interior, LoadError, PageTitle } from '@/components/interior-frame'
 import { formatDate } from '@/lib/format'
 import { MDXRemote } from 'next-mdx-remote/rsc'
+import { SafeArticle } from '@/components/safe-article'
 import remarkGfm from 'remark-gfm'
 import type { Metadata } from 'next'
 import { isLocale, localeTags, localizePath, type Locale } from '@/i18n/config'
@@ -101,11 +102,20 @@ function Article({ locale, post }: { locale: Locale; post: Post }) {
         <div className={styles.body}>
           {post.content.trim() ? (
             <div lang={post.language} className="prose">
-              <MDXRemote
-                source={post.content}
-                components={mdxComponents(scrollLabel)}
-                options={{ mdxOptions: { remarkPlugins: [remarkGfm] } }}
-              />
+              {post.body === 'safe' ? (
+                <SafeArticle
+                  blocks={post.blocks}
+                  text={post.content}
+                  scrollClassName={styles.scroll}
+                  scrollLabel={scrollLabel}
+                />
+              ) : (
+                <MDXRemote
+                  source={post.content}
+                  components={mdxComponents(scrollLabel)}
+                  options={{ mdxOptions: { remarkPlugins: [remarkGfm] } }}
+                />
+              )}
             </div>
           ) : null}
           <div className={styles.follow}>

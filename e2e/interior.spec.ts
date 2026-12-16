@@ -1,14 +1,13 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { expect, test } from '@playwright/test'
-import { darkShot, locales, open, shot, widths } from './proof'
+import { darkShot, locales, open, proof, shot, widths } from './proof'
 
 const templates = [
   { path: '/writing', name: 'writing', heading: /Writing|Yazılar/ },
   { path: '/investing', name: 'investing', heading: /Investing|Yatırım/ },
   { path: '/projects', name: 'projects', heading: /Projects|Projeler/ },
   { path: '/projects/receipts', name: 'project-receipts', heading: 'Receipts' },
-  { path: '/projects/hiroo-studio', name: 'project-studio', heading: 'Hiroo Studio' },
   { path: '/resources', name: 'resources', heading: /Resources|Kaynaklar/ },
   { path: '/bookshelf', name: 'bookshelf', heading: /Bookshelf|Kitaplık/ },
   { path: '/photos', name: 'photos', heading: /Photos|Fotoğraflar/ },
@@ -16,15 +15,15 @@ const templates = [
   { path: '/missing-page', name: '404', heading: '404' },
 ]
 
-const details = [
+const removed = [
   'hiroo-studio',
-  'receipts',
   'shopthread',
-  'galata-finance',
   'place-timer',
+  'mulk',
   'find-best-scooter',
   'sinyal-lab',
   'shiploud',
+  'ardaipek-net',
 ]
 
 for (const view of locales) {
@@ -65,24 +64,32 @@ test('project details, plain rows and evidence stay intact', async ({ page }) =>
   await expect(page.locator('[data-template=projects]').getByText('↗')).toHaveCount(0)
   await expect(page.getByRole('link', { name: /Receipts/ })).toBeVisible()
 
-  for (const slug of details) {
+  for (const slug of ['galata-finance', 'receipts']) {
     const response = await page.goto(`/projects/${slug}`)
     expect(response?.ok()).toBeTruthy()
     await expect(page.locator('#main-content').getByRole('link', { name: '← Projects' })).toBeVisible()
     await expect(page.getByText('Solo, agentic')).toBeVisible()
   }
 
+  for (const slug of removed) {
+    const missingProject = await page.goto(`/tr/projects/${slug}`)
+    expect(missingProject?.status()).toBe(404)
+  }
+
   await page.goto('/projects/receipts')
   const measured = page.getByRole('heading', { name: 'What was measured' })
   await expect(measured).toBeVisible()
-  await expect(page.getByText('3 synthetic chats, 5 configurations')).toBeVisible()
-  await expect(page.getByText('seconds')).toBeVisible()
+  await expect(page.getByText('125 / 127')).toBeVisible()
+  await expect(page.locator('[class*=ticks] i')).toHaveCount(127)
+  await expect(page.getByText('3 synthetic chats, 5 configurations').first()).toBeVisible()
+  await expect(page.locator('figcaption', { hasText: 'Response time by configuration' })).toBeVisible()
+  await expect(page.locator('figure [role="img"]')).toHaveCount(5)
+  const lastTickBox = await page.locator('[data-axis="ticks"] span').last().boundingBox()
+  expect(lastTickBox).not.toBeNull()
+  expect(lastTickBox!.height).toBeLessThanOrEqual(22)
   const external = page.locator('a[href="https://apps.apple.com/app/id6816905001"]')
   await expect(external).toHaveAttribute('target', '_blank')
   await expect(external).toHaveAttribute('rel', /noopener/)
-
-  await page.goto('/projects/hiroo-studio')
-  await expect(page.getByRole('heading', { name: 'What was measured' })).toHaveCount(0)
 
   const missing = await page.goto('/projects/mulk')
   expect(missing?.status()).toBe(404)
@@ -90,12 +97,12 @@ test('project details, plain rows and evidence stay intact', async ({ page }) =>
 
 test('about keeps the past Prisync line, CV and email', async ({ page }) => {
   await open(page, '/about', 1280)
-  await expect(page.getByText(/Senior Software Developer from 2023 to August 2026/)).toBeVisible()
+  await expect(page.getByText(/April 2023 to August 2026/)).toBeVisible()
   await expect(page.locator('#main-content').getByRole('link', { name: 'CV' })).toBeVisible()
   await expect(page.locator('a[href="mailto:ardaipek66@gmail.com"]')).toBeVisible()
   await expect(page.locator('img[alt="Arda Ipek"]')).toBeVisible()
   await page.goto('/tr/about')
-  await expect(page.getByText(/2023–Ağustos 2026/).first()).toBeVisible()
+  await expect(page.getByText(/Nis 2023 – Ağu 2026/).first()).toBeVisible()
   await expect(page.getByText('geliştiriyorum')).toHaveCount(0)
 })
 
@@ -104,7 +111,7 @@ test('empty archives keep their own empty state and the way onward', async ({ pa
   await expect(page.getByText('Coming soon.')).toBeVisible()
   await expect(page.getByRole('link', { name: /Subscribe to/ })).toBeVisible()
   await page.goto('/investing')
-  await expect(page.getByText('First entry coming soon.')).toBeVisible()
+  await expect(page.getByText('No published investing notes yet.')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'My Principles' })).toBeVisible()
   await expect(page.getByText('Think in decades, not quarters.')).toBeVisible()
   await page.goto('/resources')
@@ -182,7 +189,7 @@ test('keyboard order, escape, zoom and reduced motion', async ({ page }) => {
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   )
   expect(extra).toBeLessThanOrEqual(1)
-  await page.screenshot({ path: '/tmp/interior-proof/project-receipts-en-1280-zoom.png', fullPage: true })
+  await page.screenshot({ path: `${proof}/project-receipts-en-1280-zoom.png`, fullPage: true })
 })
 
 test('404 is left aligned and unknown records use it', async ({ page }) => {
@@ -254,13 +261,14 @@ test('fixture archive does not enter the shared cache or the normal site', async
 test('home and cv regression samples', async ({ page }) => {
   await open(page, '/', 1280)
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Arda')
-  await expect(page.getByText('125 / 127').first()).toBeVisible()
+  await expect(page.getByText('125 / 127')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /Galata Finance/ }).first()).toBeVisible()
   await shot(page, 'home-en-1280')
   await page.goto('/cv')
   await expect(page.getByRole('heading', { name: 'Prisync' })).toBeVisible()
   await expect(page.locator('a[href="/cv/arda-ipek-en.pdf"]')).toBeVisible()
   await shot(page, 'cv-en-1280')
   await page.goto('/tr/cv')
-  await expect(page.getByText('2023 – Ağu 2026')).toBeVisible()
+  await expect(page.getByText('Nis 2023 – Ağu 2026')).toBeVisible()
   await shot(page, 'cv-tr-1280')
 })

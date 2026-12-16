@@ -3,7 +3,7 @@ import type { Locale } from './config'
 const en = {
   meta: {
     description:
-      'Agentic engineer building AI-powered products at Hiroo Studio. Investor, researcher, cyclist.',
+      'Backend & Applied AI Engineer building AI-powered products at Hiroo Studio. Investor, researcher, cyclist.',
   },
   nav: {
     writing: 'Writing',
@@ -50,7 +50,7 @@ const en = {
     title: 'Projects',
     description: 'AI-powered products I design, build and ship at Hiroo Studio.',
     intro:
-      'Products I design, build and ship at Hiroo Studio, my independent product studio — from the backend to the App Store. I work as an agentic engineer: I own the product, the architecture and the review, while AI agents like Claude Code write much of the code with me. Each one starts as something I need myself.',
+      'Products I design, build and ship at Hiroo Studio, my independent product studio — from the backend to the App Store. I work as a Backend & Applied AI Engineer: I own the product, the architecture and the review, while AI agents like Claude Code write much of the code with me. Each one starts as something I need myself.',
     shipped: 'Shipped',
     inTheWorks: 'In the works',
     status: {
@@ -96,7 +96,10 @@ const en = {
       'Stay curious, stay patient.',
     ],
     journal: 'Journal',
-    empty: 'First entry coming soon.',
+    empty: 'No published investing notes yet.',
+    toolTitle: 'Tool I use',
+    bookshelfLink: 'Bookshelf · Finance',
+    resourcesLink: 'Resources',
     loading: 'Loading the journal.',
     unavailable: 'The journal didn’t load.',
     retry: 'Try again',
@@ -146,7 +149,7 @@ export type Dictionary = typeof en
 const tr: Dictionary = {
   meta: {
     description:
-      'Hiroo Studio’da AI destekli ürünler geliştiren agentic engineer. Yatırımcı, araştırmacı, bisikletçi.',
+      'Hiroo Studio’da AI destekli ürünler geliştiren Backend & Applied AI Engineer. Yatırımcı, araştırmacı, bisikletçi.',
   },
   nav: {
     writing: 'Yazılar',
@@ -193,7 +196,7 @@ const tr: Dictionary = {
     title: 'Projeler',
     description: 'Hiroo Studio’da tasarlayıp geliştirdiğim ve yayına aldığım AI destekli ürünler.',
     intro:
-      'Bağımsız ürün stüdyom Hiroo Studio’da backend’den App Store’a kadar tasarlayıp geliştirdiğim ve yayına aldığım ürünler. Agentic engineer olarak çalışıyorum: ürün, mimari ve son kontrol bende; kodun büyük kısmını Claude Code gibi AI ajanları benimle birlikte yazıyor. Her biri kendi ihtiyacımdan doğuyor.',
+      'Bağımsız ürün stüdyom Hiroo Studio’da backend’den App Store’a kadar tasarlayıp geliştirdiğim ve yayına aldığım ürünler. Backend & Applied AI Engineer olarak çalışıyorum: ürün, mimari ve son kontrol bende; kodun büyük kısmını Claude Code gibi AI ajanları benimle birlikte yazıyor. Her biri kendi ihtiyacımdan doğuyor.',
     shipped: 'Yayında',
     inTheWorks: 'Yolda',
     status: {
@@ -239,7 +242,10 @@ const tr: Dictionary = {
       'Meraklı ve sabırlı kal.',
     ],
     journal: 'Günlük',
-    empty: 'İlk yazı yakında.',
+    empty: 'Henüz yayımlanmış yatırım notu yok.',
+    toolTitle: 'Kullandığım araç',
+    bookshelfLink: 'Kitaplık · Finans',
+    resourcesLink: 'Kaynaklar',
     loading: 'Günlük yükleniyor.',
     unavailable: 'Günlük yüklenmedi.',
     retry: 'Tekrar dene',

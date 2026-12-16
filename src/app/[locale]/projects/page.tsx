@@ -45,7 +45,6 @@ export default async function ProjectsPage({ params }: Props) {
               <ProjectCard
                 key={project.slug}
                 project={project}
-                locale={locale}
                 labels={t.status}
                 href={
                   project.detail

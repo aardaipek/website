@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { ProjectEvidenceBlock } from '@/components/project-evidence'
+import { QuoteVerification } from '@/components/quote-verification'
 import { StatusBadge } from '@/components/status-badge'
 import { TagList } from '@/components/tag-list'
 import { Interior, PageTitle } from '@/components/interior-frame'
@@ -125,6 +126,8 @@ export default async function ProjectPage({ params }: Props) {
                 ))}
               </ul>
             </section>
+
+            {project.slug === 'receipts' ? <QuoteVerification locale={locale} /> : null}
 
             {detail.evidence ? (
               <ProjectEvidenceBlock evidence={detail.evidence} locale={locale} />
