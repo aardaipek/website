@@ -515,4 +515,31 @@ Görsel dil **"Basılı kâğıt + hassas ölçüm aleti"** ilkesiyle çalışı
 
 - **Açık soru (kalan):** `public.active_agents` (`scope = 't3'`) kaydını yazan yerel/toplayıcı tarafı canlı ortamda devreye girene kadar ana sayfada terminal satırı sözleşme gereği gizli kalır; canlıya çıkarken bu tablonun read-only Neon kullanıcısına `SELECT` izni doğrulanmalıdır.
 - **Projeye özgü ders:** Blur zeminli uygulama kartları hem görsel sadeleşme sağlar hem de örnek/demo ekran görüntülerindeki yanıltıcı rakam sorununu rozet yığmadan çözer; web + tek sayfalık PDF için tek CV kaynağı sürüm kaymasını önler.
-- **Hipotez adayı (PM için):** Sol şeritte kısa ömürlü (`min(fresh_for_ms, 60000)` ms) terminal imleçli taze aktif ajan göstergesi ve orta vitrindeki ölçülü kâğıt/çizgi hover tepkisi, süs katmadan mühendislik karakterini güçlendirebilir.
+- **Hipotez adayı (PM için):** Sol şeritte kısa ömürlü (`min(fresh_for_ms, 60000)` ms) taze aktif ajan satırı ve orta sütunda ikonlu kartsız proje satırları, ana sayfayı sade tutarken canlı mühendislik etkinliğini ve ürünleri görünür kılar.
+
+---
+
+### §13.1 · Ana sayfa sadeleştirme güncellemesi · 16 Aralık 2026 (HIROO-59 · öncelikli)
+
+*Arda'nın 16 Aralık 2026 yeni ana sayfa kararları, yukarıdaki §13 eski ana sayfa vitrin / ayrı orkestrasyon kartı / stüdyo geneli kalite notlarının yerine geçer. İç sayfalar (`/projects`, `/projects/[slug]`, `/cv`, `/writing`, `/investing`, `/about`, `/photos`, `/resources`, `/bookshelf`, `404`), CV PDF'leri ve sağ şerit hızlı uygulama kartları korunur.*
+
+- **Sol şerit · Tek kompakt `AI kullanımı` / `AI usage` bloğu (A1–A2):**
+  - Alt etiket: `Son 30 gün` / `Last 30 days`.
+  - Ayrı `Ajan orkestrasyonu` kartı, ayrı başlık, terminal imleci, 24s/7g histogram, kalıcı araç çubuğu ve tekrarlı metrik kaldırılır.
+  - Alt alta tek kompakt 5 satır (solda koyu kalın `tabular-nums` sayı, yanında küçük normal etiket; tüm sayılar dinamik gerçek veriden gelir):
+    1. `Token` / `Tokens` (`TokenBreakdown` açılır araç kırılımı klavye/dokunma uyumlu)
+    2. `Şu an çalışan ajan` / `Agents running now` — aynı `/api/active-agents` (`no-store`, 20 sn poll, `visibilitychange`/`online`/`offline`) ve `min(fresh_for_ms, 60000)` ms tazelik sözleşmesi; taze `0` görünür, süre dolumu/offline/hata/geçersiz durumda satır gizlenir (`null`).
+    3. `İnceleme` / `Reviews`
+    4. `Birleşen PR` / `Merged PRs`
+    5. `Dağıtım` / `Deploys`
+- **Sol şerit · `Mühendislik kalitesi` / `Engineering quality` (A3):**
+  - Başlık korunur; `Stüdyo geneli` / `Studio-wide` ibaresi kaldırılır; yukarıdaki 5 metrik tekrar edilmez; uydurma oran veya iddia yazılmaz.
+  - Doğrulanabilir 3 uygulama ilkesi (bağımsız kontrol, otomatik doğrulama, ölçülen sınırlar) ve `/projects/receipts` ölçüm notuna sakin bağlantı yer alır.
+- **Orta sütun · Vitrinsiz akış ve kartsız `Projeler` satırları (A4):**
+  - Orta sütundaki iki büyük görselli vitrin kartı kaldırılır.
+  - Sıra: **`Yazılar` → `Yatırım notları` → `Projeler` → `Kariyer`**.
+  - `Projeler` / `Projects` altında kartsız 2 satır: küçük (`36 × 36 px`) gerçek optimize edilmiş uygulama ikonları (`public/projects/galata-finance-icon.webp` ve `public/projects/receipts-icon.webp`, sahte ikon/emoji yok) + ürün adı + kısa özet + detay sayfası bağlantısı (`/projects/galata-finance`, `/projects/receipts`) ve `Tüm projeler →` bağlantısı.
+- **Sağ şerit ve diğer sayfalar (A5):**
+  - Sağ şeritte kırpılmayan tam `Bülten & Defter`, altında görsel blur ve doğrudan yeni sekmede açılan `Galata Finance` ve `Receipts` uygulama kartları (`AppLaunchCard`) ve `Fotoğraflarım` korunur.
+  - `728 px` tablet düzeninde sağ sütun 5 satırda (`newsletter`, `apps`, `usage`, `quality`, `photos`) boşluksuz paketlenir; `< 700 px` mobil DOM ve görsel sırası: `writing → investing → projects → newsletter → apps → career → usage → quality → photos`.
+  - TR/EN `360`, `390`, `728`, `1280 px`, açık/koyu tema, klavye odak sırası ve `prefers-reduced-motion: reduce` korunur.

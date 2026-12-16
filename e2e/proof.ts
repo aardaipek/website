@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import { expect, type Page } from '@playwright/test'
 
-export const proof = process.env.HIROO_PROOF_DIR || '/tmp/interior-proof'
+export const proof = process.env.HIROO_PROOF_DIR || '/tmp/hiroo59-proof'
 fs.mkdirSync(proof, { recursive: true })
 
 export const widths = [390, 728, 1280] as const

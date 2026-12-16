@@ -26,32 +26,52 @@ import { ActivityChart } from './activity-chart'
 import { AppLaunchCard } from './app-launch-card'
 import { CareerFrame } from './career-frame'
 import { NewsletterClipping } from './newsletter-clipping'
+import { TokenBreakdown } from './token-breakdown'
 import styles from '@/app/[locale]/career.module.css'
 import galataShot from '../../public/projects/galata-finance-dashboard.webp'
+import galataIcon from '../../public/projects/galata-finance-icon.webp'
 import receiptsEn from '../../public/projects/receipts-en.webp'
+import receiptsIcon from '../../public/projects/receipts-icon.webp'
 import receiptsTr from '../../public/projects/receipts-tr.webp'
 
-const tones: Record<string, string> = {
-  claude: 'var(--accent)',
-  codex: 'var(--ink)',
-  antigravity: '#818b93',
-  cursor: '#999063',
-}
-
-const showcase: {
+const homeProjects: {
   slug: 'galata-finance' | 'receipts'
   blurb: { tr: string; en: string }
-  platforms: string
+  icon: StaticImageData
 }[] = [
   {
     slug: 'galata-finance',
     blurb: { tr: 'Portföy ve kişisel finans takibi', en: 'Portfolio and personal finance tracking' },
-    platforms: 'Web · iOS',
+    icon: galataIcon,
   },
   {
     slug: 'receipts',
     blurb: { tr: 'WhatsApp sohbetini paylaşılabilir bir fişe çevirir', en: 'Turns a WhatsApp chat into a receipt you can share' },
-    platforms: 'iOS',
+    icon: receiptsIcon,
+  },
+]
+
+const qualityItems: { title: { tr: string; en: string }; body: { tr: string; en: string } }[] = [
+  {
+    title: { tr: 'Bağımsız kontrol', en: 'Independent check' },
+    body: {
+      tr: 'Kodu yazan oturumun çıktısını ayrı bir oturumda kontrol ediyorum.',
+      en: 'I check code changes in a separate session from the one that wrote them.',
+    },
+  },
+  {
+    title: { tr: 'Otomatik doğrulama', en: 'Automated checks' },
+    body: {
+      tr: 'Bu sitede lint, derleme, test ve gizli bilgi taraması çalıştırıyorum.',
+      en: 'I run lint, builds, tests and secret scans on this site.',
+    },
+  },
+  {
+    title: { tr: 'Ölçülen sınırlar', en: 'Measured limits' },
+    body: {
+      tr: 'Model çıktılarını sabit örneklerde sınayıp bulduğum sınırları not ediyorum.',
+      en: 'I test model outputs on fixed samples and note the limits I find.',
+    },
   },
 ]
 
@@ -153,88 +173,97 @@ function usageUpdated(locale: Locale, sampledAt: number | null): string | null {
   return null
 }
 
-function Usage({ locale, stats, retryHref }: { locale: Locale; stats: AgentStats | null; retryHref: string }) {
+function Usage({
+  locale,
+  stats,
+  activeAgents,
+  retryHref,
+}: {
+  locale: Locale
+  stats: AgentStats | null
+  activeAgents: ActiveAgentsSample | null
+  retryHref: string
+}) {
   const t = getDictionary(locale).stats
   const stale = usageUpdated(locale, stats?.sampledAt ?? null)
   return (
     <section className={`${styles.section} ${styles.usage}`} aria-labelledby="usage-title">
       <h2 id="usage-title" className={styles.asideTitle}>
-        {locale === 'tr' ? 'Yapay zekâ kullanımı' : 'AI usage'}
+        {t.title}
       </h2>
       <p className={styles.note}>{t.period}</p>
-      {stats?.tokens ? (
-        <>
-          {stale ? <p className={styles.note}>{stale}</p> : null}
-          <b className={styles.number}>
-            {formatCount(stats.tokens.total, locale)} <span className={styles.unit}>{t.tokens}</span>
-          </b>
-          <div className={styles.bar} aria-hidden="true">
-            {stats.tokens.tools.map((tool) => (
-              <i
-                key={tool.key}
-                style={{
-                  ['--tone' as string]: tones[tool.key],
-                  ['--value' as string]: String(tool.tokens),
-                }}
-              />
-            ))}
-          </div>
-          <dl className={styles.rows}>
-            {stats.tokens.tools.map((tool) => (
-              <div key={tool.key}>
-                <dt>
-                  <i style={{ ['--tone' as string]: tones[tool.key] }} />
-                  {t.tools[tool.key]}
-                </dt>
-                <dd>{formatCount(tool.tokens, locale)}</dd>
-              </div>
-            ))}
-          </dl>
-        </>
-      ) : (
+      {stale ? <p className={styles.note}>{stale}</p> : null}
+      <ul className={styles.metricList}>
+        {stats?.tokens ? (
+          <li className={styles.metricRow} data-metric="tokens">
+            {stats.tokens.tools.length > 0 ? (
+              <TokenBreakdown
+                label={locale === 'tr' ? 'Araca göre token' : 'Tokens by tool'}
+                rows={stats.tokens.tools.map((tool) => ({
+                  name: t.tools[tool.key],
+                  value: formatCount(tool.tokens, locale),
+                }))}
+              >
+                <span className={styles.metricValue}>{formatCount(stats.tokens.total, locale)}</span>
+                <span className={styles.metricLabel}>{t.tokens}</span>
+              </TokenBreakdown>
+            ) : (
+              <>
+                <span className={styles.metricValue}>{formatCount(stats.tokens.total, locale)}</span>
+                <span className={styles.metricLabel}>{t.tokens}</span>
+              </>
+            )}
+          </li>
+        ) : null}
+        <ActivityChart locale={locale} initialActiveAgents={activeAgents} />
+        {stats?.reviews != null ? (
+          <li className={styles.metricRow} data-metric="reviews">
+            <span className={styles.metricValue}>{formatCount(stats.reviews, locale)}</span>
+            <span className={styles.metricLabel}>{t.reviews}</span>
+          </li>
+        ) : null}
+        {stats?.mergedPrs != null ? (
+          <li className={styles.metricRow} data-metric="merged-prs">
+            <span className={styles.metricValue}>{formatCount(stats.mergedPrs, locale)}</span>
+            <span className={styles.metricLabel}>{t.mergedPrs}</span>
+          </li>
+        ) : null}
+        {stats?.deploys != null ? (
+          <li className={styles.metricRow} data-metric="deploys">
+            <span className={styles.metricValue}>{formatCount(stats.deploys, locale)}</span>
+            <span className={styles.metricLabel}>{t.deploys}</span>
+          </li>
+        ) : null}
+      </ul>
+      {!stats ? (
         <p className={styles.note}>
           {locale === 'tr' ? 'Kullanım kaydı şu an yok.' : 'Usage records are unavailable.'}{' '}
           <a className={styles.textlink} href={retryHref}>
             {locale === 'tr' ? 'Yeniden dene' : 'Try again'}
           </a>
         </p>
-      )}
+      ) : null}
     </section>
   )
 }
 
-function Quality({ locale, stats, retryHref }: { locale: Locale; stats: AgentStats | null; retryHref: string }) {
-  const rows = [
-    stats?.reviews != null ? { label: locale === 'tr' ? 'İnceleme' : 'Reviews', value: stats.reviews } : null,
-    stats?.mergedPrs != null ? { label: locale === 'tr' ? 'Birleşen PR' : 'Merged PRs', value: stats.mergedPrs } : null,
-    stats?.deploys != null ? { label: locale === 'tr' ? 'Dağıtım' : 'Deploys', value: stats.deploys } : null,
-  ].filter((row): row is { label: string; value: number } => row !== null)
+function Quality({ locale }: { locale: Locale }) {
   return (
     <section className={`${styles.section} ${styles.quality}`} aria-labelledby="quality-title">
       <h2 id="quality-title" className={styles.asideTitle}>
         {locale === 'tr' ? 'Mühendislik kalitesi' : 'Engineering quality'}
       </h2>
-      <p className={styles.note}>{locale === 'tr' ? 'Stüdyo geneli · Son 30 gün' : 'Studio-wide · Last 30 days'}</p>
-      {rows.length > 0 ? (
-        <dl className={styles.totals}>
-          {rows.map((row) => (
-            <div key={row.label}>
-              <dt>{row.label}</dt>
-              <dd>{formatCount(row.value, locale)}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : (
-        <p className={styles.note}>
-          {locale === 'tr' ? 'Stüdyo geneli ölçüm şu an yok.' : 'Studio-wide measurements are unavailable.'}{' '}
-          <a className={styles.textlink} href={retryHref}>
-            {locale === 'tr' ? 'Yeniden dene' : 'Try again'}
-          </a>
-        </p>
-      )}
-      <p className={styles.sources}>
-        <span>GitHub · Vercel · Railway · T3/Claude</span>
-      </p>
+      <ul className={styles.qualityList}>
+        {qualityItems.map((item) => (
+          <li key={item.title.en}>
+            <strong>{tx(locale, item.title)}</strong>
+            <span>{tx(locale, item.body)}</span>
+          </li>
+        ))}
+      </ul>
+      <Link className={styles.textlink} href={localizePath(locale, '/projects/receipts')}>
+        {locale === 'tr' ? 'Receipts ölçüm notu' : 'Receipts benchmark note'} <span aria-hidden="true">→</span>
+      </Link>
     </section>
   )
 }
@@ -264,11 +293,6 @@ function PostRows({ locale, posts }: { locale: Locale; posts: Post[] }) {
   )
 }
 
-function stageImage(slug: string, locale: Locale): StaticImageData {
-  if (slug === 'receipts') return locale === 'tr' ? receiptsTr : receiptsEn
-  return galataShot
-}
-
 export function HomeCareer({
   locale,
   stats,
@@ -290,7 +314,7 @@ export function HomeCareer({
   const retry = localizePath(locale, '/')
   const photo = photos[0]
   const receiptImage = locale === 'tr' ? receiptsTr : receiptsEn
-  const cards = showcase.flatMap((item) => {
+  const items = homeProjects.flatMap((item) => {
     const project = projects.find((entry) => entry.slug === item.slug)
     return project ? [{ ...item, name: project.name }] : []
   })
@@ -300,39 +324,6 @@ export function HomeCareer({
       <Profile locale={locale} mode="home" />
       <CareerFrame
         slots={{
-          showcase: (
-            <section className={`${styles.section} ${styles.showcase}`} aria-labelledby="projects-title">
-              <h2 id="projects-title" className={styles.sub}>
-                {locale === 'tr' ? 'Projeler' : 'Projects'}
-              </h2>
-              <div className={styles.showcaseGrid}>
-                {cards.map((card) => (
-                  <Link key={card.slug} className={styles.showcaseCard} href={localizePath(locale, `/projects/${card.slug}`)}>
-                    <span
-                      className={`${styles.stage} ${card.slug === 'galata-finance' ? styles.stageGalata : styles.stageReceipts}`}
-                    >
-                      <Image
-                        className={card.slug === 'receipts' ? styles.receiptShot : styles.galataShot}
-                        src={stageImage(card.slug, locale)}
-                        alt=""
-                        sizes="(min-width: 1120px) 280px, 100vw"
-                      />
-                      {card.slug === 'galata-finance' ? <span className={styles.galataLine} aria-hidden="true" /> : null}
-                    </span>
-                    <span className={styles.showcaseName}>{card.name}</span>
-                    <span className={styles.note}>{tx(locale, card.blurb)}</span>
-                    <span className={styles.showcaseFoot}>
-                      <span>{card.platforms}</span>
-                      <span aria-hidden="true">→</span>
-                    </span>
-                  </Link>
-                ))}
-              </div>
-              <Link className={styles.textlink} href={localizePath(locale, '/projects')}>
-                {locale === 'tr' ? 'Tüm projeler' : 'All projects'} <span aria-hidden="true">→</span>
-              </Link>
-            </section>
-          ),
           writing: (
             <section className={`${styles.section} ${styles.writing}`} aria-labelledby="writing-title">
               <h2 id="writing-title" className={styles.sub}>
@@ -379,6 +370,42 @@ export function HomeCareer({
               </Link>
             </section>
           ),
+          projects: (
+            <section className={`${styles.section} ${styles.projects}`} aria-labelledby="projects-title">
+              <h2 id="projects-title" className={styles.sub}>
+                {locale === 'tr' ? 'Projeler' : 'Projects'}
+              </h2>
+              <div className={styles.projectList}>
+                {items.map((item) => (
+                  <Link
+                    key={item.slug}
+                    className={styles.projectRow}
+                    data-home-project={item.slug}
+                    href={localizePath(locale, `/projects/${item.slug}`)}
+                  >
+                    <Image
+                      className={styles.projectIcon}
+                      src={item.icon}
+                      alt=""
+                      width={36}
+                      height={36}
+                      sizes="36px"
+                    />
+                    <span className={styles.info}>
+                      <strong className={styles.entryTitle}>{item.name}</strong>
+                      <small className={`${styles.note} ${styles.entrySummary}`}>{tx(locale, item.blurb)}</small>
+                    </span>
+                    <span className={styles.projectArrow} aria-hidden="true">
+                      →
+                    </span>
+                  </Link>
+                ))}
+              </div>
+              <Link className={styles.textlink} href={localizePath(locale, '/projects')}>
+                {locale === 'tr' ? 'Tüm projeler' : 'All projects'} <span aria-hidden="true">→</span>
+              </Link>
+            </section>
+          ),
           career: (
             <section className={`${styles.section} ${styles.shortCareer}`}>
               <h2>{locale === 'tr' ? 'Kariyer' : 'Career'}</h2>
@@ -388,9 +415,8 @@ export function HomeCareer({
               </Link>
             </section>
           ),
-          usage: <Usage locale={locale} stats={stats} retryHref={retry} />,
-          runs: <ActivityChart locale={locale} initialActiveAgents={activeAgents} />,
-          quality: <Quality locale={locale} stats={stats} retryHref={retry} />,
+          usage: <Usage locale={locale} stats={stats} activeAgents={activeAgents} retryHref={retry} />,
+          quality: <Quality locale={locale} />,
           newsletter: (
             <section className={`${styles.section} ${styles.newsletter}`}>
               <NewsletterClipping locale={locale} t={newsletter} stacked />

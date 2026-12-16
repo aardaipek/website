@@ -40,7 +40,7 @@ export function TokenBreakdown({ children, rows, label }: Props) {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex items-baseline gap-1.5 underline decoration-stone-400 decoration-dotted underline-offset-4 dark:decoration-stone-500"
+        className="inline-flex min-h-[44px] -my-2.5 py-2.5 items-baseline gap-2 underline decoration-stone-400 decoration-dotted underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-700 dark:decoration-stone-500 dark:focus-visible:outline-amber-400"
       >
         {children}
       </button>

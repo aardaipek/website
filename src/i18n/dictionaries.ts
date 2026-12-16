@@ -41,7 +41,7 @@ const en = {
       antigravity: 'Antigravity',
       cursor: 'Cursor',
     },
-    running: 'AI tool processes',
+    running: 'Agents running now',
     reviews: 'Reviews',
     mergedPrs: 'Merged PRs',
     deploys: 'Deploys',
@@ -178,7 +178,7 @@ const tr: Dictionary = {
     elsewhere: 'Bağlantılar',
   },
   stats: {
-    title: 'AI Kullanımı',
+    title: 'AI kullanımı',
     period: 'Son 30 gün',
     tokens: 'Token',
     tools: {
@@ -187,10 +187,10 @@ const tr: Dictionary = {
       antigravity: 'Antigravity',
       cursor: 'Cursor',
     },
-    running: 'Yapay zekâ aracı süreci',
+    running: 'Şu an çalışan ajan',
     reviews: 'İnceleme',
-    mergedPrs: 'Merge edilen PR',
-    deploys: 'Deploy',
+    mergedPrs: 'Birleşen PR',
+    deploys: 'Dağıtım',
   },
   projects: {
     title: 'Projeler',

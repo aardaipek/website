@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
 import { test } from 'node:test'
 
 const parse = await import(new URL('../src/lib/public-writing-parse.ts', import.meta.url).href)
@@ -224,4 +225,14 @@ test('CV html is single-column ATS from shared source, EN Istanbul, no REST API 
   const tr = html('tr')
   assert.match(tr, /De Marke Labs<\/h2><p>Junior Software Developer<\/p><p>Nis 2019 – Eyl 2019<\/p>/)
   assert.doesNotMatch(tr, /De Marke[\s\S]{0,180}katkı|De Marke[\s\S]{0,180}geliştirdim/)
+})
+
+test('real optimized product icons exist as small valid WebP files', () => {
+  for (const name of ['galata-finance-icon.webp', 'receipts-icon.webp']) {
+    const fileUrl = new URL(`../public/projects/${name}`, import.meta.url)
+    const buf = fs.readFileSync(fileUrl)
+    assert.equal(buf.subarray(0, 4).toString('ascii'), 'RIFF', `${name} must start with RIFF`)
+    assert.equal(buf.subarray(8, 12).toString('ascii'), 'WEBP', `${name} must be WEBP`)
+    assert.ok(buf.length > 200 && buf.length < 15_000, `${name} should be a compact icon (${buf.length} bytes)`)
+  }
 })

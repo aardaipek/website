@@ -9,8 +9,24 @@ const widths = [
 ]
 
 const pages = [
-  { path: '/', name: 'home-en' },
-  { path: '/tr', name: 'home-tr' },
+  {
+    path: '/',
+    name: 'home-en',
+    usageTitle: 'AI usage',
+    usagePeriod: 'Last 30 days',
+    qualityTitle: 'Engineering quality',
+    qualitySiteCheck: 'I run lint, builds, tests and secret scans on this site.',
+    projectsPrefix: '/projects/',
+  },
+  {
+    path: '/tr',
+    name: 'home-tr',
+    usageTitle: 'AI kullanımı',
+    usagePeriod: 'Son 30 gün',
+    qualityTitle: 'Mühendislik kalitesi',
+    qualitySiteCheck: 'Bu sitede lint, derleme, test ve gizli bilgi taraması çalıştırıyorum.',
+    projectsPrefix: '/tr/projects/',
+  },
 ]
 
 for (const view of pages) {
@@ -20,26 +36,117 @@ for (const view of pages) {
       await expect(page.locator('h1')).toContainText('Arda')
       await expect(page.getByText('125 / 127')).toHaveCount(0)
       await expect(
-        page.getByText(/Shopthread|Place Timer|Shiploud|Örnek veri|Sample data|Nasıl sayıldı|How I counted|Son başlatma|Last start|En yoğun saat|Peak hour/),
+        page.getByText(
+          /Shopthread|Place Timer|Shiploud|Örnek veri|Sample data|Nasıl sayıldı|How I counted|Son başlatma|Last start|En yoğun saat|Peak hour|Ajan orkestrasyonu|AI orchestration|Stüdyo geneli|Studio-wide/,
+        ),
       ).toHaveCount(0)
-      // AI Usage must not show the removed Kaynaklar/Sources T3... line
+
+      // A1: Single compact AI usage block, no separate orchestration heading or Sources line
       const usageSection = page.locator('section[aria-labelledby="usage-title"]')
       await expect(usageSection).toBeVisible()
+      await expect(usageSection.locator('#usage-title')).toHaveText(view.usageTitle)
+      await expect(usageSection.getByText(view.usagePeriod)).toBeVisible()
       await expect(usageSection.getByText(/Kaynaklar|Sources|Claude Code/)).toHaveCount(0)
-      // Engineering quality must not leak Receipts 98 proxy test
+      await expect(page.locator('#orchestration-title')).toHaveCount(0)
+
+      // Verify metric order inside the single compact AI usage list when metrics are loaded
+      const metricOrder = await usageSection.locator('li[data-metric]').evaluateAll((nodes) =>
+        nodes.map((node) => node.getAttribute('data-metric')),
+      )
+      const canonical = ['tokens', 'running', 'reviews', 'merged-prs', 'deploys']
+      let lastIndex = -1
+      for (const key of metricOrder) {
+        const idx = canonical.indexOf(key || '')
+        expect(idx).toBeGreaterThan(lastIndex)
+        lastIndex = idx
+      }
+
+      // A3: Engineering quality keeps verifiable content, omits Studio-wide and does not repeat the 5 metrics
       const qualitySection = page.locator('section[aria-labelledby="quality-title"]')
       await expect(qualitySection).toBeVisible()
-      await expect(qualitySection.getByText(/98|proxy/i)).toHaveCount(0)
+      await expect(qualitySection.locator('#quality-title')).toHaveText(view.qualityTitle)
+      await expect(
+        qualitySection.getByText(
+          /98|proxy|Stüdyo geneli|Studio-wide|Her sürüm öncesi|before every release|Tokens|Agents running now|Reviews|Merged PRs|Deploys|Token|Şu an çalışan ajan|İnceleme|Birleşen PR|Dağıtım/i,
+        ),
+      ).toHaveCount(0)
+      await expect(qualitySection.getByText(view.qualitySiteCheck)).toBeVisible()
+      await expect(qualitySection.locator(`a[href="${view.projectsPrefix}receipts"]`)).toBeVisible()
 
-      await expect(page.locator('a[href="https://app.galatafinance.com"]')).toBeVisible()
-      await expect(page.locator('a[href="https://apps.apple.com/app/id6816905001"]')).toBeVisible()
+      // A4: Middle column order Writing -> Investing notes -> Projects (cardless 2 rows with real small icons)
+      const writingBox = await page.locator('section[aria-labelledby="writing-title"]').boundingBox()
+      const investingBox = await page.locator('section[aria-labelledby="investing-title"]').boundingBox()
+      const projectsSection = page.locator('section[aria-labelledby="projects-title"]')
+      const projectsBox = await projectsSection.boundingBox()
+      expect(writingBox).not.toBeNull()
+      expect(investingBox).not.toBeNull()
+      expect(projectsBox).not.toBeNull()
+      expect(writingBox!.y).toBeLessThan(investingBox!.y)
+      expect(investingBox!.y).toBeLessThan(projectsBox!.y)
+
+      const projectRows = projectsSection.locator('a[data-home-project]')
+      await expect(projectRows).toHaveCount(2)
+      await expect(projectRows.nth(0)).toHaveAttribute('href', `${view.projectsPrefix}galata-finance`)
+      await expect(projectRows.nth(0)).toContainText('Galata Finance')
+      await expect(projectRows.nth(1)).toHaveAttribute('href', `${view.projectsPrefix}receipts`)
+      await expect(projectRows.nth(1)).toContainText('Receipts')
+
+      await settleImages(page)
+      const iconChecks = await projectRows.locator('img').evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const img = node as HTMLImageElement
+          const rect = img.getBoundingClientRect()
+          return {
+            complete: img.complete,
+            naturalWidth: img.naturalWidth,
+            naturalHeight: img.naturalHeight,
+            width: Math.round(rect.width),
+            height: Math.round(rect.height),
+          }
+        }),
+      )
+      expect(iconChecks).toHaveLength(2)
+      for (const icon of iconChecks) {
+        expect(icon.complete).toBeTruthy()
+        expect(icon.naturalWidth).toBeGreaterThanOrEqual(32)
+        expect(icon.naturalHeight).toBeGreaterThanOrEqual(32)
+        expect(icon.naturalWidth).toBe(icon.naturalHeight)
+        expect(icon.width).toBeGreaterThanOrEqual(32)
+        expect(icon.width).toBeLessThanOrEqual(48)
+        expect(icon.height).toBeGreaterThanOrEqual(32)
+        expect(icon.height).toBeLessThanOrEqual(48)
+      }
+
+      // Cardless row check (no boxed border around project rows)
+      const firstRowStyle = await projectRows.first().evaluate((el) => {
+        const s = getComputedStyle(el)
+        return {
+          borderTopWidth: parseFloat(s.borderTopWidth),
+          borderRightWidth: parseFloat(s.borderRightWidth),
+          borderBottomWidth: parseFloat(s.borderBottomWidth),
+          borderLeftWidth: parseFloat(s.borderLeftWidth),
+        }
+      })
+      expect(firstRowStyle.borderTopWidth).toBe(0)
+      expect(firstRowStyle.borderRightWidth).toBe(0)
+      expect(firstRowStyle.borderBottomWidth).toBe(0)
+      expect(firstRowStyle.borderLeftWidth).toBe(0)
+
+      // A5: Right quick-launch blur cards open directly in a new tab
+      const galataLaunch = page.locator('a[data-product="galata"][href="https://app.galatafinance.com"]')
+      const receiptsLaunch = page.locator('a[data-product="receipts"][href="https://apps.apple.com/app/id6816905001"]')
+      await expect(galataLaunch).toBeVisible()
+      await expect(galataLaunch).toHaveAttribute('target', '_blank')
+      await expect(galataLaunch).toHaveAttribute('rel', /noopener/)
+      await expect(receiptsLaunch).toBeVisible()
+      await expect(receiptsLaunch).toHaveAttribute('target', '_blank')
+      await expect(receiptsLaunch).toHaveAttribute('rel', /noopener/)
       await expect(page.locator('a[href^="mailto:ardaipek66@gmail.com"]').first()).toBeVisible()
       await expect(page.locator('a[href^="tel:"]')).toHaveCount(0)
 
       // Newsletter image must be visible in full with natural 3:4 aspect ratio (no cropping)
       const newsletterImg = page.locator('aside[aria-labelledby="newsletter-title"] img')
       await expect(newsletterImg).toBeVisible()
-      await settleImages(page)
       const ratioCheck = await newsletterImg.evaluate((node) => {
         const img = node as HTMLImageElement
         const rect = img.getBoundingClientRect()
@@ -127,7 +234,71 @@ for (const view of [
   }
 }
 
-test('active agents live lifecycle: fresh count, fresh 0, TTL auto-hide, 20s poll, visibility, error/null/stale/offline', async ({
+test('homepage project rows navigate to Galata Finance and Receipts detail pages in TR and EN', async ({
+  page,
+}) => {
+  for (const locale of [
+    { home: '/', prefix: '/projects/' },
+    { home: '/tr', prefix: '/tr/projects/' },
+  ]) {
+    for (const item of [
+      { slug: 'galata-finance', heading: 'Galata Finance' },
+      { slug: 'receipts', heading: 'Receipts' },
+    ]) {
+      await open(page, locale.home, 1280)
+      const row = page.locator(`a[data-home-project="${item.slug}"]`)
+      await expect(row).toHaveAttribute('href', `${locale.prefix}${item.slug}`)
+      await row.click()
+      await expect(page).toHaveURL(new RegExp(`${locale.prefix}${item.slug}$`))
+      await expect(page.getByRole('heading', { level: 1, name: item.heading })).toBeVisible()
+    }
+  }
+})
+
+test('compact AI usage shows exact 5-row metric order with dynamic numbers and keyboard-accessible token breakdown', async ({
+  page,
+}) => {
+  test.skip(!process.env.HIROO_METRICS_READ_URL, 'requires HIROO_METRICS_READ_URL')
+
+  await page.route('**/api/active-agents', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'Cache-Control': 'no-store' },
+      body: JSON.stringify({ sampled_at: new Date().toISOString(), active: 1, fresh_for_ms: 60_000, scope: 't3' }),
+    })
+  })
+
+  for (const view of [
+    { path: '/', labels: ['Tokens', 'Agents running now', 'Reviews', 'Merged PRs', 'Deploys'] },
+    { path: '/tr', labels: ['Token', 'Şu an çalışan ajan', 'İnceleme', 'Birleşen PR', 'Dağıtım'] },
+  ]) {
+    await open(page, view.path, 1280)
+    const usage = page.locator('section[aria-labelledby="usage-title"]')
+    await expect(usage.locator('li[data-metric="running"]')).toBeVisible()
+    const rows = usage.locator('li[data-metric]')
+    await expect(rows).toHaveCount(5)
+    const keys = await rows.evaluateAll((nodes) => nodes.map((n) => n.getAttribute('data-metric')))
+    expect(keys).toEqual(['tokens', 'running', 'reviews', 'merged-prs', 'deploys'])
+    for (let i = 0; i < view.labels.length; i += 1) {
+      await expect(rows.nth(i)).toContainText(view.labels[i])
+    }
+
+    // Token breakdown popover opens via keyboard and closes on Escape
+    const breakdownButton = usage.locator('li[data-metric="tokens"] button')
+    await breakdownButton.focus()
+    await page.keyboard.press('Enter')
+    await expect(breakdownButton).toHaveAttribute('aria-expanded', 'true')
+    const panelId = await breakdownButton.getAttribute('aria-controls')
+    expect(panelId).toBeTruthy()
+    await expect(page.locator(`#${panelId}`)).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(breakdownButton).toHaveAttribute('aria-expanded', 'false')
+    await expect(page.locator(`#${panelId}`)).toBeHidden()
+  }
+})
+
+test('active agents live lifecycle: inline row, fresh count, fresh 0, TTL auto-hide, 20s poll, visibility, error/null/stale/offline', async ({
   page,
 }) => {
   let payload: unknown = null
@@ -156,37 +327,45 @@ test('active agents live lifecycle: fresh count, fresh 0, TTL auto-hide, 20s pol
   await page.clock.install()
   await open(page, '/tr', 1280)
   const browserNow = () => page.evaluate(() => Date.now())
+  const usageSection = page.locator('section[aria-labelledby="usage-title"]')
+  const runningRow = usageSection.locator('li[data-metric="running"]')
 
-  // 1) Fresh positive count (active: 2)
+  // 1) Fresh positive count (active: 2) renders inline in AI kullanımı without a separate heading
   payload = { sampled_at: new Date(await browserNow()).toISOString(), active: 2, fresh_for_ms: 60_000, scope: 't3' }
   await page.clock.runFor(20_500)
-  await expect(page.locator('[data-active-agents="2"]')).toBeVisible()
-  await expect(page.getByText('> 2 aktif ajan')).toBeVisible()
+  await expect(runningRow).toBeVisible()
+  await expect(runningRow).toHaveAttribute('data-active-agents', '2')
+  await expect(runningRow).toContainText('2')
+  await expect(runningRow).toContainText('Şu an çalışan ajan')
+  await expect(page.locator('#orchestration-title')).toHaveCount(0)
+  await expect(page.getByText('> 2 aktif ajan')).toHaveCount(0)
   await shot(page, 'active-live-2-tr-1280')
 
-  // 2) Null hides count and cursor
+  // 2) Null hides the live row completely
   payload = null
   await page.clock.runFor(20_500)
-  await expect(page.locator('[data-orchestration-live="true"]')).toHaveCount(0)
+  await expect(runningRow).toHaveCount(0)
   await shot(page, 'active-expired-hidden-tr-1280')
 
-  // 3) Fresh 0 is separately valid
+  // 3) Fresh 0 is separately valid and visible
   payload = { sampled_at: new Date(await browserNow()).toISOString(), active: 0, fresh_for_ms: 60_000, scope: 't3' }
   await page.clock.runFor(20_500)
-  await expect(page.locator('[data-active-agents="0"]')).toBeVisible()
-  await expect(page.getByText('> 0 aktif ajan')).toBeVisible()
+  await expect(runningRow).toBeVisible()
+  await expect(runningRow).toHaveAttribute('data-active-agents', '0')
+  await expect(runningRow).toContainText('0')
+  await expect(runningRow).toContainText('Şu an çalışan ajan')
   await shot(page, 'active-live-0-tr-1280')
 
-  // 4) Error (HTTP 500) hides count and cursor
+  // 4) Error (HTTP 500) hides row
   status = 500
   await page.clock.runFor(20_500)
-  await expect(page.locator('[data-orchestration-live="true"]')).toHaveCount(0)
+  await expect(runningRow).toHaveCount(0)
 
   // 5) Stale sample (> 60s even if fresh_for_ms is 120000) is rejected
   status = 200
   payload = { sampled_at: new Date((await browserNow()) - 61_000).toISOString(), active: 4, fresh_for_ms: 120_000, scope: 't3' }
   await page.clock.runFor(20_500)
-  await expect(page.locator('[data-orchestration-live="true"]')).toHaveCount(0)
+  await expect(runningRow).toHaveCount(0)
 
   // 6) Visibility change revalidates immediately
   const beforeHits = hits
@@ -194,49 +373,181 @@ test('active agents live lifecycle: fresh count, fresh 0, TTL auto-hide, 20s pol
   await page.evaluate(() => {
     document.dispatchEvent(new Event('visibilitychange'))
   })
-  await expect(page.locator('[data-active-agents="1"]')).toBeVisible()
+  await expect(runningRow).toHaveAttribute('data-active-agents', '1')
   expect(hits).toBeGreaterThan(beforeHits)
 
   // 7) Short TTL (4s) self-hides automatically before the next 20s poll
   await page.clock.runFor(4_500)
-  await expect(page.locator('[data-orchestration-live="true"]')).toHaveCount(0)
+  await expect(runningRow).toHaveCount(0)
 
   // 8) Offline event immediately clears active display
   payload = { sampled_at: new Date(await browserNow()).toISOString(), active: 3, fresh_for_ms: 60_000, scope: 't3' }
   await page.evaluate(() => {
     document.dispatchEvent(new Event('visibilitychange'))
   })
-  await expect(page.locator('[data-active-agents="3"]')).toBeVisible()
+  await expect(runningRow).toHaveAttribute('data-active-agents', '3')
   await page.evaluate(() => {
     window.dispatchEvent(new Event('offline'))
   })
-  await expect(page.locator('[data-orchestration-live="true"]')).toHaveCount(0)
+  await expect(runningRow).toHaveCount(0)
+
+  // 9) EN locale displays exact "Agents running now" label
+  payload = { sampled_at: new Date(await browserNow()).toISOString(), active: 1, fresh_for_ms: 60_000, scope: 't3' }
+  await open(page, '/', 1280)
+  await page.evaluate(() => {
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  const enRow = page.locator('section[aria-labelledby="usage-title"] li[data-metric="running"]')
+  await expect(enRow).toBeVisible()
+  await expect(enRow).toHaveAttribute('data-active-agents', '1')
+  await expect(enRow).toContainText('1')
+  await expect(enRow).toContainText('Agents running now')
 })
 
-test('reduced motion disables hover/focus transforms, shine pseudo-animation and cursor blink', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' })
+test('active agents aborts in-flight fetch on offline, stays hidden if delayed response settles, and restores fresh sample on online', async ({
+  page,
+}) => {
+  let mode: 'initial' | 'delay' | 'online' | 'stale-error' | 'fresh-after-race' = 'initial'
+  let delayedStartedResolve: (() => void) | null = null
+  const delayedStarted = new Promise<void>((resolve) => {
+    delayedStartedResolve = resolve
+  })
+  let releaseDelayed: (() => void) | null = null
+  const delayedGate = new Promise<void>((resolve) => {
+    releaseDelayed = resolve
+  })
+  let staleErrorStartedResolve: (() => void) | null = null
+  const staleErrorStarted = new Promise<void>((resolve) => {
+    staleErrorStartedResolve = resolve
+  })
+  let releaseStaleError: (() => void) | null = null
+  const staleErrorGate = new Promise<void>((resolve) => {
+    releaseStaleError = resolve
+  })
+  let abortedRequests = 0
+
+  page.on('requestfailed', (request) => {
+    if (request.url().includes('/api/active-agents')) {
+      abortedRequests += 1
+    }
+  })
+
   await page.route('**/api/active-agents', async (route) => {
+    if (mode === 'initial') {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'Cache-Control': 'no-store' },
+        body: JSON.stringify({ sampled_at: new Date().toISOString(), active: 3, fresh_for_ms: 60_000, scope: 't3' }),
+      })
+      return
+    }
+    if (mode === 'delay') {
+      delayedStartedResolve?.()
+      await delayedGate
+      await route
+        .fulfill({
+          status: 200,
+          contentType: 'application/json',
+          headers: { 'Cache-Control': 'no-store' },
+          body: JSON.stringify({ sampled_at: new Date().toISOString(), active: 7, fresh_for_ms: 60_000, scope: 't3' }),
+        })
+        .catch(() => {})
+      return
+    }
+    if (mode === 'stale-error') {
+      staleErrorStartedResolve?.()
+      await staleErrorGate
+      await route
+        .fulfill({
+          status: 500,
+          contentType: 'application/json',
+          body: 'null',
+        })
+        .catch(() => {})
+      return
+    }
+    if (mode === 'fresh-after-race') {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'Cache-Control': 'no-store' },
+        body: JSON.stringify({ sampled_at: new Date().toISOString(), active: 4, fresh_for_ms: 60_000, scope: 't3' }),
+      })
+      return
+    }
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
+      headers: { 'Cache-Control': 'no-store' },
       body: JSON.stringify({ sampled_at: new Date().toISOString(), active: 2, fresh_for_ms: 60_000, scope: 't3' }),
     })
   })
+
+  try {
+    await open(page, '/tr', 1280)
+    const runningRow = page.locator('section[aria-labelledby="usage-title"] li[data-metric="running"]')
+    await expect(runningRow).toBeVisible()
+    await expect(runningRow).toHaveAttribute('data-active-agents', '3')
+
+    // Start an in-flight request, then go offline before it resolves
+    mode = 'delay'
+    await page.evaluate(() => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    await delayedStarted
+
+    await page.context().setOffline(true)
+    await expect(runningRow).toHaveCount(0)
+    await expect.poll(() => abortedRequests).toBeGreaterThanOrEqual(1)
+
+    // Release the delayed response while still offline; row must remain hidden
+    releaseDelayed?.()
+    await page.waitForTimeout(250)
+    await expect(runningRow).toHaveCount(0)
+
+    // Going back online fetches a fresh sample and shows the row again
+    mode = 'online'
+    await page.context().setOffline(false)
+    await expect(runningRow).toBeVisible()
+    await expect(runningRow).toHaveAttribute('data-active-agents', '2')
+    await expect(runningRow).toContainText('2')
+    await expect(runningRow).toContainText('Şu an çalışan ajan')
+
+    // A superseded in-flight request that later errors must not wipe newer valid data
+    mode = 'stale-error'
+    await page.evaluate(() => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    await staleErrorStarted
+
+    mode = 'fresh-after-race'
+    await page.evaluate(() => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    await expect(runningRow).toHaveAttribute('data-active-agents', '4')
+
+    releaseStaleError?.()
+    await page.waitForTimeout(250)
+    await expect(runningRow).toBeVisible()
+    await expect(runningRow).toHaveAttribute('data-active-agents', '4')
+  } finally {
+    releaseDelayed?.()
+    releaseStaleError?.()
+    await page.context().setOffline(false)
+  }
+})
+
+test('reduced motion disables hover/focus transforms and shine pseudo-animation', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await open(page, '/tr', 1280)
-  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
-  await expect(page.locator('[data-active-agents="2"]')).toBeVisible()
 
-  const cursorAnim = await page.locator('[data-active-agents="2"] span').last().evaluate((el) => ({
-    animationName: getComputedStyle(el).animationName,
-    opacity: getComputedStyle(el).opacity,
-  }))
-  expect(cursorAnim.animationName).toBe('none')
-  expect(cursorAnim.opacity).toBe('1')
-
-  const showcaseCard = page.locator('a[href$="/projects/galata-finance"]').first()
-  await showcaseCard.hover()
-  const cardTransform = await showcaseCard.evaluate((el) => getComputedStyle(el).transform)
-  expect(cardTransform).toBe('none')
+  const projectRow = page.locator('a[data-home-project="galata-finance"]').first()
+  await projectRow.hover()
+  const rowArrowTransform = await projectRow
+    .locator('span[aria-hidden="true"]')
+    .evaluate((el) => getComputedStyle(el).transform)
+  expect(rowArrowTransform).toBe('none')
 
   const launchCard = page.locator('a[data-product="galata"]').first()
   await launchCard.focus()

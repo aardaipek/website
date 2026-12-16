@@ -30,8 +30,18 @@ test('live public writing renders 6 Turkish posts, 4 investing notes, separated 
     expect(summaryBox!.y).toBeGreaterThanOrEqual(titleBox!.y + 14)
 
     await shot(page, `live-home-tr-${width}`)
-    if (width === 1280) await darkShot(page, 'live-home-tr-1280-dark')
+    if (width === 1280) {
+      await darkShot(page, 'live-home-tr-1280-dark')
+      await page.evaluate(() => localStorage.removeItem('theme'))
+    }
   }
+
+  await open(page, '/', 1280)
+  await expect(page.getByRole('heading', { name: 'Writing' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /AKSGY Q226 Rapor/ })).toBeVisible()
+  await shot(page, 'live-home-en-1280')
+  await darkShot(page, 'live-home-en-1280-dark')
+  await page.evaluate(() => localStorage.removeItem('theme'))
 
   await open(page, '/tr/writing', 1280)
   for (const slug of allPosts) {
@@ -72,10 +82,10 @@ test('live public writing renders 6 Turkish posts, 4 investing notes, separated 
 
   // Hover & focus visual captures
   await open(page, '/tr', 1280)
-  const card = page.locator('a[href$="/projects/galata-finance"]').first()
-  await card.hover()
+  const projectRow = page.locator('a[data-home-project="galata-finance"]').first()
+  await projectRow.hover()
   await page.screenshot({ path: `${proof}/hover-galata-tr-1280.png`, fullPage: false })
-  await card.focus()
+  await projectRow.focus()
   await page.screenshot({ path: `${proof}/focus-galata-tr-1280.png`, fullPage: false })
   const launch = page.locator('a[href="https://app.galatafinance.com"]').first()
   await launch.focus()

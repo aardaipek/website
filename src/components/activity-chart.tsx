@@ -2,27 +2,20 @@
 
 import { useEffect, useState } from 'react'
 import type { Locale } from '@/i18n/config'
+import { getDictionary } from '@/i18n/dictionaries'
 import {
   ACTIVE_POLL_MS,
   activeRemainingMs,
   parseActiveAgentsRow,
   type ActiveAgentsSample,
 } from '@/lib/agent-activity'
-import { tx, type Copy } from '@/lib/career'
+import { formatCount } from '@/lib/format-count'
 import styles from '@/app/[locale]/career.module.css'
 
-const copy = {
-  title: { tr: 'Ajan orkestrasyonu', en: 'AI orchestration' } satisfies Copy,
-  active: {
-    tr: (n: number) => `> ${n} aktif ajan`,
-    en: (n: number) => `> ${n} active ${n === 1 ? 'agent' : 'agents'}`,
-  },
-}
-
 /**
- * Live-only agent orchestration indicator.
- * Shows ONLY a verified fresh active agent count + terminal cursor from `public.active_agents`.
+ * Live-only active agent row inside the compact AI usage block.
  * Polls `/api/active-agents` (`no-store`) every 20s, revalidates on tab visibility/online,
+ * renders fresh `0` and positive counts inline without a separate heading,
  * and hides itself automatically when `min(fresh_for_ms, 60000)` elapses or on offline/error/null.
  */
 export function ActivityChart({
@@ -33,8 +26,9 @@ export function ActivityChart({
   initialActiveAgents: ActiveAgentsSample | null
 }) {
   const [sample, setSample] = useState<ActiveAgentsSample | null>(initialActiveAgents)
+  const label = getDictionary(locale).stats.running
 
-  // Expiry timer: hides count and cursor automatically when min(fresh_for_ms, 60000) elapses.
+  // Expiry timer: hides the row automatically when min(fresh_for_ms, 60000) elapses.
   useEffect(() => {
     if (!sample) return
     const remaining = activeRemainingMs(sample, Date.now())
@@ -56,35 +50,62 @@ export function ActivityChart({
     let cancelled = false
     let controller: AbortController | null = null
 
+    const isOnline = () => typeof navigator === 'undefined' || navigator.onLine !== false
+
+    const abortInFlight = () => {
+      controller?.abort()
+      controller = null
+    }
+
     const refresh = async () => {
-      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      abortInFlight()
+      if (!isOnline()) {
         if (!cancelled) setSample(null)
         return
       }
-      controller?.abort()
       const nextController = new AbortController()
       controller = nextController
+      const isCurrent = () =>
+        !cancelled && controller === nextController && !nextController.signal.aborted
+
       try {
         const res = await fetch('/api/active-agents', {
           cache: 'no-store',
           signal: nextController.signal,
           headers: { accept: 'application/json' },
         })
+        if (!isCurrent()) return
+        if (!isOnline()) {
+          setSample(null)
+          return
+        }
         if (!res.ok) {
-          if (!cancelled) setSample(null)
+          setSample(null)
           return
         }
         const data: unknown = await res.json()
+        if (!isCurrent()) return
+        if (!isOnline()) {
+          setSample(null)
+          return
+        }
         const valid = parseActiveAgentsRow(data, Date.now())
-        if (!cancelled) setSample(valid)
+        if (!isCurrent()) return
+        setSample(valid)
       } catch (error) {
+        if (!isCurrent()) return
         if ((error as { name?: string } | null)?.name === 'AbortError') return
-        if (!cancelled) setSample(null)
+        setSample(null)
       }
     }
 
     const onVisibility = () => {
       if (document.visibilityState !== 'visible') return
+      if (!isOnline()) {
+        abortInFlight()
+        if (!cancelled) setSample(null)
+        return
+      }
       setSample((current) => (current && activeRemainingMs(current, Date.now()) > 0 ? current : null))
       void refresh()
     }
@@ -94,7 +115,8 @@ export function ActivityChart({
     }
 
     const onOffline = () => {
-      setSample(null)
+      abortInFlight()
+      if (!cancelled) setSample(null)
     }
 
     const interval = window.setInterval(() => {
@@ -111,7 +133,7 @@ export function ActivityChart({
 
     return () => {
       cancelled = true
-      controller?.abort()
+      abortInFlight()
       window.clearInterval(interval)
       document.removeEventListener('visibilitychange', onVisibility)
       window.removeEventListener('online', onOnline)
@@ -122,25 +144,9 @@ export function ActivityChart({
   if (!sample) return null
 
   return (
-    <section
-      className={`${styles.section} ${styles.runs}`}
-      aria-labelledby="orchestration-title"
-      data-orchestration-live="true"
-    >
-      <h2 id="orchestration-title" className={styles.asideTitle}>
-        {tx(locale, copy.title)}
-      </h2>
-      <p className={styles.term} data-active-agents={sample.active}>
-        <span>{copy.active[locale](sample.active)}</span>
-        <span
-          className={
-            sample.active > 0
-              ? `${styles.cursor} ${styles.cursorLive}`
-              : `${styles.cursor} ${styles.cursorDim}`
-          }
-          aria-hidden="true"
-        />
-      </p>
-    </section>
+    <li className={styles.metricRow} data-metric="running" data-active-agents={sample.active}>
+      <span className={styles.metricValue}>{formatCount(sample.active, locale)}</span>
+      <span className={styles.metricLabel}>{label}</span>
+    </li>
   )
 }
