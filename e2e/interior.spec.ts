@@ -175,6 +175,8 @@ test('keyboard order, escape, zoom and reduced motion', async ({ page }) => {
   await page.keyboard.press('Enter')
   await expect(page.locator('#mobile-menu')).toBeVisible()
   await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', { name: 'Ana sayfa', exact: true })).toBeFocused()
+  await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: 'Yazılar', exact: true })).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/\/tr\/writing$/)

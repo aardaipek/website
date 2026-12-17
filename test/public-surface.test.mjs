@@ -140,50 +140,110 @@ test('public writing stays off unless explicitly enabled without Notion or the i
   assert.equal(parse.publicWritingEnabled({ HIROO_PUBLIC_WRITING: '1' }), true)
 })
 
-test('active agents enforce t3 scope, ISO timestamp, bounded int, fresh 0, and min(fresh_for_ms, 60000)', () => {
+test('snapshot running_agents and active payload enforce allow-list, fresh 0, and 3h freshness window', () => {
   const now = Date.parse('2026-12-16T12:00:00.000Z')
   const iso = (offsetMs) => new Date(now + offsetMs).toISOString()
+  const ts = (offsetMs) => String((now + offsetMs) / 1000)
+  const freshMs = activity.FRESH_FOR
 
-  // Fresh positive count
+  // Snapshot row: allow-lists claude + codex + antigravity, ignores t3 host count
+  const snapOk = activity.parseSnapshotRunningRow(
+    { ts: ts(-10 * 60_000), running_agents: { claude: 2, codex: 1, antigravity: 0, t3: 4 } },
+    now,
+  )
+  assert.deepEqual(snapOk, {
+    sampled_at: iso(-10 * 60_000),
+    active: 3,
+    fresh_for_ms: freshMs,
+    scope: 'snapshot',
+  })
+
+  // Snapshot row: stringified JSON and fresh 0 are valid
+  const snapZero = activity.parseSnapshotRunningRow(
+    {
+      collected_at: iso(-5_000),
+      running_agents: JSON.stringify({ claude: 0, codex: 0, antigravity: 0, t3: 2 }),
+    },
+    now,
+  )
+  assert.deepEqual(snapZero, {
+    sampled_at: iso(-5_000),
+    active: 0,
+    fresh_for_ms: freshMs,
+    scope: 'snapshot',
+  })
+
+  // Snapshot row: exact 3h boundary valid; > 3h, future, missing allow-listed key, corrupt JSON -> null
+  assert.notEqual(
+    activity.parseSnapshotRunningRow(
+      { ts: ts(-freshMs), running_agents: { claude: 1, codex: 0, antigravity: 0 } },
+      now,
+    ),
+    null,
+  )
+  assert.equal(
+    activity.parseSnapshotRunningRow(
+      { ts: ts(-freshMs - 1), running_agents: { claude: 1, codex: 0, antigravity: 0 } },
+      now,
+    ),
+    null,
+  )
+  assert.equal(
+    activity.parseSnapshotRunningRow(
+      { ts: ts(1000), running_agents: { claude: 1, codex: 0, antigravity: 0 } },
+      now,
+    ),
+    null,
+  )
+  assert.equal(
+    activity.parseSnapshotRunningRow({ ts: ts(-1000), running_agents: { claude: 1, codex: 0 } }, now),
+    null,
+  )
+  assert.equal(activity.parseSnapshotRunningRow({ ts: ts(-1000), running_agents: '{bad' }, now), null)
+  assert.equal(activity.parseSnapshotRunningRow(null, now), null)
+
+  // Client payload validation: fresh positive, fresh 0, TTL clamped to FRESH_FOR, shorter TTL respected
   const ok = activity.parseActiveAgentsRow(
-    { sampled_at: iso(-10_000), active: 3, fresh_for_ms: 60_000, scope: 't3' },
+    { sampled_at: iso(-10_000), active: 3, fresh_for_ms: freshMs, scope: 'snapshot' },
     now,
   )
-  assert.deepEqual(ok, { sampled_at: iso(-10_000), active: 3, fresh_for_ms: 60_000, scope: 't3' })
-  assert.equal(activity.activeRemainingMs(ok, now), 50_000)
+  assert.deepEqual(ok, { sampled_at: iso(-10_000), active: 3, fresh_for_ms: freshMs, scope: 'snapshot' })
+  assert.equal(activity.activeRemainingMs(ok, now), freshMs - 10_000)
 
-  // Fresh 0 is separately valid
   const zero = activity.parseActiveAgentsRow(
-    { sampled_at: iso(-5_000), active: 0, fresh_for_ms: 60_000, scope: 't3' },
+    { sampled_at: iso(-5_000), active: 0, fresh_for_ms: freshMs, scope: 'snapshot' },
     now,
   )
-  assert.deepEqual(zero, { sampled_at: iso(-5_000), active: 0, fresh_for_ms: 60_000, scope: 't3' })
+  assert.deepEqual(zero, { sampled_at: iso(-5_000), active: 0, fresh_for_ms: freshMs, scope: 'snapshot' })
 
-  // Clamped to min(fresh_for_ms, 60000): 120s fresh_for_ms still expires at 60s
   const clamped = activity.parseActiveAgentsRow(
-    { sampled_at: iso(-60_000), active: 2, fresh_for_ms: 120_000, scope: 't3' },
+    { sampled_at: iso(-freshMs), active: 2, fresh_for_ms: freshMs * 2, scope: 'snapshot' },
     now,
   )
-  assert.equal(clamped?.fresh_for_ms, 60_000)
+  assert.equal(clamped?.fresh_for_ms, freshMs)
   assert.equal(
-    activity.parseActiveAgentsRow({ sampled_at: iso(-60_001), active: 2, fresh_for_ms: 120_000, scope: 't3' }, now),
+    activity.parseActiveAgentsRow(
+      { sampled_at: iso(-freshMs - 1), active: 2, fresh_for_ms: freshMs * 2, scope: 'snapshot' },
+      now,
+    ),
+    null,
+  )
+  assert.equal(
+    activity.parseActiveAgentsRow(
+      { sampled_at: iso(-30_001), active: 1, fresh_for_ms: 30_000, scope: 'snapshot' },
+      now,
+    ),
     null,
   )
 
-  // Shorter fresh_for_ms respected
-  assert.equal(
-    activity.parseActiveAgentsRow({ sampled_at: iso(-30_001), active: 1, fresh_for_ms: 30_000, scope: 't3' }, now),
-    null,
-  )
-
-  // Future, wrong scope, invalid timestamp, non-integer, negative, out of bounds, missing -> null
-  assert.equal(activity.parseActiveAgentsRow({ sampled_at: iso(1000), active: 1, fresh_for_ms: 60_000, scope: 't3' }, now), null)
-  assert.equal(activity.parseActiveAgentsRow({ sampled_at: iso(-1000), active: 1, fresh_for_ms: 60_000, scope: 'claude' }, now), null)
-  assert.equal(activity.parseActiveAgentsRow({ sampled_at: '2026-12-16', active: 1, fresh_for_ms: 60_000, scope: 't3' }, now), null)
-  assert.equal(activity.parseActiveAgentsRow({ sampled_at: iso(-1000), active: 1.5, fresh_for_ms: 60_000, scope: 't3' }, now), null)
-  assert.equal(activity.parseActiveAgentsRow({ sampled_at: iso(-1000), active: -1, fresh_for_ms: 60_000, scope: 't3' }, now), null)
-  assert.equal(activity.parseActiveAgentsRow({ sampled_at: iso(-1000), active: 1001, fresh_for_ms: 60_000, scope: 't3' }, now), null)
-  assert.equal(activity.parseActiveAgentsRow({ sampled_at: iso(-1000), active: null, fresh_for_ms: 60_000, scope: 't3' }, now), null)
+  // Future, wrong scope (including legacy t3), invalid timestamp, non-integer, negative, out of bounds, missing -> null
+  assert.equal(activity.parseActiveAgentsRow({ sampled_at: iso(1000), active: 1, fresh_for_ms: freshMs, scope: 'snapshot' }, now), null)
+  assert.equal(activity.parseActiveAgentsRow({ sampled_at: iso(-1000), active: 1, fresh_for_ms: freshMs, scope: 't3' }, now), null)
+  assert.equal(activity.parseActiveAgentsRow({ sampled_at: '2026-12-16', active: 1, fresh_for_ms: freshMs, scope: 'snapshot' }, now), null)
+  assert.equal(activity.parseActiveAgentsRow({ sampled_at: iso(-1000), active: 1.5, fresh_for_ms: freshMs, scope: 'snapshot' }, now), null)
+  assert.equal(activity.parseActiveAgentsRow({ sampled_at: iso(-1000), active: -1, fresh_for_ms: freshMs, scope: 'snapshot' }, now), null)
+  assert.equal(activity.parseActiveAgentsRow({ sampled_at: iso(-1000), active: 1001, fresh_for_ms: freshMs, scope: 'snapshot' }, now), null)
+  assert.equal(activity.parseActiveAgentsRow({ sampled_at: iso(-1000), active: null, fresh_for_ms: freshMs, scope: 'snapshot' }, now), null)
   assert.equal(activity.parseActiveAgentsRow(null, now), null)
 })
 

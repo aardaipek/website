@@ -1,8 +1,10 @@
 import 'server-only'
 import {
+  FRESH_FOR,
   hourlyActivity,
   dailyActivity,
-  parseActiveAgentsRow,
+  parseRunningAgentsCount,
+  parseSnapshotRunningRow,
   type ActiveAgentsSample,
   type Activity,
 } from './agent-activity'
@@ -33,6 +35,7 @@ const TOOL_ORDER: ToolKey[] = ['claude', 'codex', 'antigravity', 'cursor']
 type Raw = {
   tokens: Record<ToolKey, number> | null
   snapshotMs: number | null
+  running: number | null
   reviews: number | null
   mergedPrs: number | null
   deploys: number | null
@@ -44,8 +47,8 @@ export type AgentStats = {
   windowDay: string
   sampledAt: number | null
   tokens: { total: number; tools: { key: ToolKey; tokens: number }[] } | null
-  /** Operating-system process totals stay off the public page. */
-  running: null
+  /** Hourly snapshot total of allow-listed agent processes (claude, codex, antigravity). */
+  running: number | null
   reviews: number | null
   mergedPrs: number | null
   deploys: number | null
@@ -139,10 +142,12 @@ async function fetchRaw(day: string): Promise<Raw> {
 
   const snapshot = snapshotRows[0]
   const snapshotSeconds = count(snapshot?.ts)
+  const running = parseRunningAgentsCount(snapshot?.running_agents)
 
   return {
     tokens,
     snapshotMs: snapshotSeconds === null ? null : snapshotSeconds * 1000,
+    running,
     reviews: count(reviewRows[0]?.n),
     mergedPrs: count(prRows[0]?.n),
     deploys: count(deployRows[0]?.n),
@@ -151,7 +156,7 @@ async function fetchRaw(day: string): Promise<Raw> {
 
 // A failed fetch throws, and unstable_cache does not store a thrown result,
 // so an outage is retried on the next render instead of being cached for an hour.
-const getRaw = unstable_cache(fetchRaw, ['hiroo-agent-stats-v3'], { revalidate: REVALIDATE_SECONDS })
+const getRaw = unstable_cache(fetchRaw, ['hiroo-agent-stats-v4'], { revalidate: REVALIDATE_SECONDS })
 
 /** Returns null when the database is not configured, unreachable, or has nothing to show. */
 export async function getAgentStats(): Promise<AgentStats | null> {
@@ -176,24 +181,28 @@ export async function getAgentStats(): Promise<AgentStats | null> {
         }
       : null
 
+  const now = Date.now()
+  const snapshotFresh = raw.snapshotMs !== null && raw.snapshotMs <= now && now - raw.snapshotMs <= FRESH_FOR
+
   const stats: AgentStats = {
     windowDay: day,
     tokens,
     sampledAt: raw.snapshotMs,
-    running: null,
+    running: snapshotFresh ? raw.running : null,
     reviews: raw.reviews,
     mergedPrs: raw.mergedPrs,
     deploys: raw.deploys,
   }
 
-  const hasAny = [stats.tokens, stats.reviews, stats.mergedPrs, stats.deploys].some((value) => value !== null)
+  const hasAny = [stats.tokens, stats.running, stats.reviews, stats.mergedPrs, stats.deploys].some(
+    (value) => value !== null,
+  )
   return hasAny ? stats : null
 }
 
 /**
- * Uncached live active-agent sample from `public.active_agents`.
- * Never embedded in `unstable_cache`; returns null on missing config, missing table,
- * error, invalid/future/stale row, or non-t3 scope.
+ * Uncached latest hourly snapshot of running agent processes from `snapshots.running_agents`.
+ * Returns null on missing config, query error, invalid/future/stale (> 3h) snapshot, or missing counts.
  */
 export async function getActiveAgents(): Promise<ActiveAgentsSample | null> {
   const conn = process.env.HIROO_METRICS_READ_URL
@@ -201,11 +210,11 @@ export async function getActiveAgents(): Promise<ActiveAgentsSample | null> {
   try {
     const rows = await query(
       conn,
-      'SELECT sampled_at, active, fresh_for_ms, scope FROM public.active_agents WHERE id=1',
+      'SELECT EXTRACT(EPOCH FROM collected_at)::text AS ts, running_agents FROM snapshots ORDER BY collected_at DESC LIMIT 1',
       [],
       { noStore: true },
     )
-    return parseActiveAgentsRow(rows[0], Date.now())
+    return parseSnapshotRunningRow(rows[0], Date.now())
   } catch {
     return null
   }

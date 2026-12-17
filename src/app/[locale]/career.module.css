@@ -396,6 +396,12 @@
   animation: blink 1.2s step-end 4;
 }
 
+.cursorIdle {
+  background: var(--note);
+  opacity: 0.55;
+  animation: none;
+}
+
 @keyframes blink {
   50% { opacity: 0; }
 }

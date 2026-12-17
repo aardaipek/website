@@ -528,7 +528,7 @@ Görsel dil **"Basılı kâğıt + hassas ölçüm aleti"** ilkesiyle çalışı
   - Ayrı `Ajan orkestrasyonu` kartı, ayrı başlık, 24s/7g histogram, kalıcı araç çubuğu ve tekrarlı metrik kaldırılır.
   - Alt alta tek kompakt 5 satır (solda koyu kalın `tabular-nums` sayı, yanında küçük normal etiket; tüm sayılar dinamik gerçek veriden gelir):
     1. `Token` / `Tokens` (`TokenBreakdown` açılır araç kırılımı klavye/dokunma uyumlu)
-    2. `Şu an çalışan ajan` / `Agents running now` — aynı `/api/active-agents` (`no-store`, 20 sn poll, `visibilitychange`/`online`/`offline`) ve `min(fresh_for_ms, 60000)` ms tazelik sözleşmesi; taze `0` görünür. Süre dolumu, bağlantı kesilmesi ve geçersiz yanıtta sayı kaldırılır, etiket ve `Ölçüm yok` / `Unavailable` kalır. Satır sonundaki dekoratif imleç dört kez yanıp söner ve hareket azaltıldığında sabit kalır.
+    2. `Çalışan ajan (saatlik)` / `Running agents (hourly)` — `/api/active-agents` (`no-store`, 60 sn poll, `visibilitychange`/`online`/`offline`) üzerinden mevcut Neon `snapshots.running_agents` (Claude, Codex, Antigravity süreçleri; `t3` hariç) ve `collected_at` saatlik kesitini okur; 3 saat (`FRESH_FOR`) tazelik eşiği geçerlidir ve taze `0` görünür. Süre dolumu, bağlantı kesilmesi, bayatlık ve geçersiz yanıtta sayı kaldırılır, etiket ve `Ölçüm yok` / `Unavailable` kalır. `> 0` iken satır sonundaki imleç vurgu renginde dört kez yanıp söner (hareket azaltıldığında sabit); `0` ve eksik veri durumunda sönük sabit imleç görünür. Tooltip saatlik kesit kapsamını ve son ölçüm zamanını dürüstçe belirtir.
     3. `İnceleme` / `Reviews`
     4. `Birleşen PR` / `Merged PRs`
     5. `Dağıtım` / `Deploys`

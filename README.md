@@ -11,7 +11,7 @@ Next.js + Tailwind + Notion API, Vercel'de yayında. Komutlar: `npm run dev`, `n
 
 ## Yerel ajan ölçümü
 
-Node 24 ile `projects/website` dizininde, yalnızca yerel veriyi okumak için `HIROO_METRICS_PREVIEW=1 HIROO_ACTIVE_PREVIEW=1 node scripts/metrics-preview.mjs` çalıştır. Yazdırılan yerel URL’yi ikinci terminalde `HIROO_METRICS_READ_URL` olarak ayarlayıp `npm run dev` çalıştır. Bu adaptörün erişebildiği yerel T3 verisi ve metrik SQLite dosyası gerekir. Üretimde okuma hesabı `public.active_agents` tablosuna erişebilmeli ve ayrı toplayıcı güncel T3 ölçümü yazmalıdır. Erişim veya taze ölçüm yoksa sayı yerine eksik veri durumu görünür.
+Node 24 ile `projects/website` dizininde, yalnızca yerel veriyi okumak için `HIROO_METRICS_PREVIEW=1 node scripts/metrics-preview.mjs` çalıştır. Yazdırılan yerel URL’yi ikinci terminalde `HIROO_METRICS_READ_URL` olarak ayarlayıp `npm run dev` çalıştır. Bu adaptörün erişebildiği yerel metrik SQLite dosyası gerekir. Üretimde okuma hesabı Neon `snapshots` tablosundan son `running_agents` (Claude, Codex, Antigravity süreçleri) ve `collected_at` kesitini okur (3 saat tazelik eşiği). Erişim veya taze ölçüm yoksa sayı yerine eksik veri durumu (`Ölçüm yok` / `Unavailable`) görünür.
 
 > Aşağıdaki metin projenin ilk Create React App şablonundan kalmıştır ve güncel değildir.
 

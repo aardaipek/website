@@ -291,13 +291,18 @@ test('compact AI usage shows exact 5-row metric order with dynamic numbers and k
       status: 200,
       contentType: 'application/json',
       headers: { 'Cache-Control': 'no-store' },
-      body: JSON.stringify({ sampled_at: new Date().toISOString(), active: 1, fresh_for_ms: 60_000, scope: 't3' }),
+      body: JSON.stringify({
+        sampled_at: new Date().toISOString(),
+        active: 1,
+        fresh_for_ms: 10_800_000,
+        scope: 'snapshot',
+      }),
     })
   })
 
   for (const view of [
-    { path: '/', labels: ['Tokens', 'Agents running now', 'Reviews', 'Merged PRs', 'Deploys'] },
-    { path: '/tr', labels: ['Token', 'Şu an çalışan ajan', 'İnceleme', 'Birleşen PR', 'Dağıtım'] },
+    { path: '/', labels: ['Tokens', 'Running agents (hourly)', 'Reviews', 'Merged PRs', 'Deploys'] },
+    { path: '/tr', labels: ['Token', 'Çalışan ajan (saatlik)', 'İnceleme', 'Birleşen PR', 'Dağıtım'] },
   ]) {
     await open(page, view.path, 1280)
     const usage = page.locator('section[aria-labelledby="usage-title"]')
@@ -324,12 +329,13 @@ test('compact AI usage shows exact 5-row metric order with dynamic numbers and k
   }
 })
 
-test('active agents live lifecycle: inline row, fresh count, fresh 0, TTL expiry, 20s poll, visibility, error/null/stale/offline', async ({
+test('active agents snapshot lifecycle: inline row, fresh count, fresh 0, cursor states, TTL expiry, poll, visibility, error/null/stale/offline', async ({
   page,
 }) => {
   let payload: unknown = null
   let status = 200
   let hits = 0
+  const freshMs = 10_800_000
 
   await page.route('**/api/active-agents', async (route) => {
     hits += 1
@@ -355,63 +361,75 @@ test('active agents live lifecycle: inline row, fresh count, fresh 0, TTL expiry
   const browserNow = () => page.evaluate(() => Date.now())
   const usageSection = page.locator('section[aria-labelledby="usage-title"]')
   const runningRow = usageSection.locator('li[data-metric="running"]')
+  const cursor = runningRow.locator('[data-cursor]')
 
-  // 1) Fresh positive count (active: 2) renders inline in AI kullanımı without a separate heading
-  payload = { sampled_at: new Date(await browserNow()).toISOString(), active: 2, fresh_for_ms: 60_000, scope: 't3' }
-  await page.clock.runFor(20_500)
+  // 1) Fresh positive count (active: 2) renders inline with blinking cursor and honest snapshot tooltip
+  payload = { sampled_at: new Date(await browserNow()).toISOString(), active: 2, fresh_for_ms: freshMs, scope: 'snapshot' }
+  await page.clock.runFor(60_500)
   await expect(runningRow).toBeVisible()
   await expect(runningRow).toHaveAttribute('data-active-agents', '2')
   await expect(runningRow).toContainText('2')
-  await expect(runningRow).toContainText('Şu an çalışan ajan')
+  await expect(runningRow).toContainText('Çalışan ajan (saatlik)')
+  await expect(runningRow).toHaveAttribute('title', /Saatlik kesit/)
+  await expect(cursor).toHaveAttribute('data-cursor', 'active')
   await expect(page.locator('#orchestration-title')).toHaveCount(0)
   await expect(page.getByText('> 2 aktif ajan')).toHaveCount(0)
   await shot(page, 'active-live-2-tr-1280')
 
-  // 2) Null clears only the count
+  // 2) Null clears only the count and switches cursor to idle
   payload = null
-  await page.clock.runFor(20_500)
+  await page.clock.runFor(60_500)
   await expect(runningRow).toContainText('Ölçüm yok')
   await expect(runningRow).not.toHaveAttribute('data-active-agents')
+  await expect(cursor).toHaveAttribute('data-cursor', 'idle')
+  await expect(cursor).toHaveCSS('animation-name', 'none')
   await shot(page, 'active-unavailable-tr-1280')
 
-  // 3) Fresh 0 is separately valid and visible
-  payload = { sampled_at: new Date(await browserNow()).toISOString(), active: 0, fresh_for_ms: 60_000, scope: 't3' }
-  await page.clock.runFor(20_500)
+  // 3) Fresh 0 is separately valid, visible, and renders dimmed static cursor
+  payload = { sampled_at: new Date(await browserNow()).toISOString(), active: 0, fresh_for_ms: freshMs, scope: 'snapshot' }
+  await page.clock.runFor(60_500)
   await expect(runningRow).toBeVisible()
   await expect(runningRow).toHaveAttribute('data-active-agents', '0')
   await expect(runningRow).toContainText('0')
-  await expect(runningRow).toContainText('Şu an çalışan ajan')
+  await expect(runningRow).toContainText('Çalışan ajan (saatlik)')
+  await expect(cursor).toHaveAttribute('data-cursor', 'idle')
+  await expect(cursor).toHaveCSS('animation-name', 'none')
   await shot(page, 'active-live-0-tr-1280')
 
   // 4) Error (HTTP 500) clears count
   status = 500
-  await page.clock.runFor(20_500)
+  await page.clock.runFor(60_500)
   await expect(runningRow).toContainText('Ölçüm yok')
   await expect(runningRow).not.toHaveAttribute('data-active-agents')
 
-  // 5) Stale sample (> 60s even if fresh_for_ms is 120000) is rejected
+  // 5) Stale snapshot (> 3h even if fresh_for_ms is larger) is rejected
   status = 200
-  payload = { sampled_at: new Date((await browserNow()) - 61_000).toISOString(), active: 4, fresh_for_ms: 120_000, scope: 't3' }
-  await page.clock.runFor(20_500)
+  payload = {
+    sampled_at: new Date((await browserNow()) - freshMs - 1_000).toISOString(),
+    active: 4,
+    fresh_for_ms: freshMs * 2,
+    scope: 'snapshot',
+  }
+  await page.clock.runFor(60_500)
   await expect(runningRow).toContainText('Ölçüm yok')
   await expect(runningRow).not.toHaveAttribute('data-active-agents')
 
   // 6) Visibility change revalidates immediately
   const beforeHits = hits
-  payload = { sampled_at: new Date(await browserNow()).toISOString(), active: 1, fresh_for_ms: 4_000, scope: 't3' }
+  payload = { sampled_at: new Date(await browserNow()).toISOString(), active: 1, fresh_for_ms: 4_000, scope: 'snapshot' }
   await page.evaluate(() => {
     document.dispatchEvent(new Event('visibilitychange'))
   })
   await expect(runningRow).toHaveAttribute('data-active-agents', '1')
   expect(hits).toBeGreaterThan(beforeHits)
 
-  // 7) Short TTL (4s) clears count automatically before the next 20s poll
+  // 7) Short TTL (4s) clears count automatically before the next poll
   await page.clock.runFor(4_500)
   await expect(runningRow).toContainText('Ölçüm yok')
   await expect(runningRow).not.toHaveAttribute('data-active-agents')
 
   // 8) Offline event immediately clears active display
-  payload = { sampled_at: new Date(await browserNow()).toISOString(), active: 3, fresh_for_ms: 60_000, scope: 't3' }
+  payload = { sampled_at: new Date(await browserNow()).toISOString(), active: 3, fresh_for_ms: freshMs, scope: 'snapshot' }
   await page.evaluate(() => {
     document.dispatchEvent(new Event('visibilitychange'))
   })
@@ -422,8 +440,8 @@ test('active agents live lifecycle: inline row, fresh count, fresh 0, TTL expiry
   await expect(runningRow).toContainText('Ölçüm yok')
   await expect(runningRow).not.toHaveAttribute('data-active-agents')
 
-  // 9) EN locale displays exact "Agents running now" label
-  payload = { sampled_at: new Date(await browserNow()).toISOString(), active: 1, fresh_for_ms: 60_000, scope: 't3' }
+  // 9) EN locale displays honest "Running agents (hourly)" label and snapshot tooltip
+  payload = { sampled_at: new Date(await browserNow()).toISOString(), active: 1, fresh_for_ms: freshMs, scope: 'snapshot' }
   await open(page, '/', 1280)
   await page.evaluate(() => {
     document.dispatchEvent(new Event('visibilitychange'))
@@ -432,7 +450,8 @@ test('active agents live lifecycle: inline row, fresh count, fresh 0, TTL expiry
   await expect(enRow).toBeVisible()
   await expect(enRow).toHaveAttribute('data-active-agents', '1')
   await expect(enRow).toContainText('1')
-  await expect(enRow).toContainText('Agents running now')
+  await expect(enRow).toContainText('Running agents (hourly)')
+  await expect(enRow).toHaveAttribute('title', /Hourly snapshot/)
 })
 
 test('active agents aborts in-flight fetch on offline, keeps the count cleared if delayed response settles, and restores fresh sample on online', async ({
@@ -469,7 +488,7 @@ test('active agents aborts in-flight fetch on offline, keeps the count cleared i
         status: 200,
         contentType: 'application/json',
         headers: { 'Cache-Control': 'no-store' },
-        body: JSON.stringify({ sampled_at: new Date().toISOString(), active: 3, fresh_for_ms: 60_000, scope: 't3' }),
+        body: JSON.stringify({ sampled_at: new Date().toISOString(), active: 3, fresh_for_ms: 10_800_000, scope: 'snapshot' }),
       })
       return
     }
@@ -481,7 +500,7 @@ test('active agents aborts in-flight fetch on offline, keeps the count cleared i
           status: 200,
           contentType: 'application/json',
           headers: { 'Cache-Control': 'no-store' },
-          body: JSON.stringify({ sampled_at: new Date().toISOString(), active: 7, fresh_for_ms: 60_000, scope: 't3' }),
+          body: JSON.stringify({ sampled_at: new Date().toISOString(), active: 7, fresh_for_ms: 10_800_000, scope: 'snapshot' }),
         })
         .catch(() => {})
       return
@@ -503,7 +522,7 @@ test('active agents aborts in-flight fetch on offline, keeps the count cleared i
         status: 200,
         contentType: 'application/json',
         headers: { 'Cache-Control': 'no-store' },
-        body: JSON.stringify({ sampled_at: new Date().toISOString(), active: 4, fresh_for_ms: 60_000, scope: 't3' }),
+        body: JSON.stringify({ sampled_at: new Date().toISOString(), active: 4, fresh_for_ms: 10_800_000, scope: 'snapshot' }),
       })
       return
     }
@@ -511,7 +530,7 @@ test('active agents aborts in-flight fetch on offline, keeps the count cleared i
       status: 200,
       contentType: 'application/json',
       headers: { 'Cache-Control': 'no-store' },
-      body: JSON.stringify({ sampled_at: new Date().toISOString(), active: 2, fresh_for_ms: 60_000, scope: 't3' }),
+      body: JSON.stringify({ sampled_at: new Date().toISOString(), active: 2, fresh_for_ms: 10_800_000, scope: 'snapshot' }),
     })
   })
 
@@ -545,7 +564,7 @@ test('active agents aborts in-flight fetch on offline, keeps the count cleared i
     await expect(runningRow).toBeVisible()
     await expect(runningRow).toHaveAttribute('data-active-agents', '2')
     await expect(runningRow).toContainText('2')
-    await expect(runningRow).toContainText('Şu an çalışan ajan')
+    await expect(runningRow).toContainText('Çalışan ajan (saatlik)')
 
     // A superseded in-flight request that later errors must not wipe newer valid data
     mode = 'stale-error'

@@ -1,10 +1,11 @@
-// Public aggregates and active-agent contract. Pure parsing independent of DB and Next cache.
+// Public aggregates and snapshot running-agent contract. Pure parsing independent of DB and Next cache.
 export const HOUR = 3_600_000
 export const FRESH_FOR = 3 * HOUR
-export const ACTIVE_MAX_FRESH_MS = 60_000
+export const ACTIVE_MAX_FRESH_MS = FRESH_FOR
 export const ACTIVE_MAX_COUNT = 1_000
-export const ACTIVE_SCOPE = 't3' as const
-export const ACTIVE_POLL_MS = 20_000
+export const ACTIVE_SCOPE = 'snapshot' as const
+export const ACTIVE_POLL_MS = 60_000
+export const RUNNING_AGENT_KEYS = ['claude', 'codex', 'antigravity'] as const
 
 type Row = Record<string, unknown>
 
@@ -31,6 +32,17 @@ function isoTimestamp(value: unknown) {
     : NaN
 }
 
+function epochSecondsMs(value: unknown): number {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) && value > 0 ? Math.round(value * 1000) : NaN
+  }
+  if (typeof value === 'string' && /^\d+(\.\d+)?$/.test(value)) {
+    const seconds = Number(value)
+    return Number.isFinite(seconds) && seconds > 0 ? Math.round(seconds * 1000) : NaN
+  }
+  return NaN
+}
+
 function validCount(n: unknown): n is number {
   return typeof n === 'number' && Number.isSafeInteger(n) && n >= 0
 }
@@ -47,10 +59,54 @@ function parseNonNegInt(value: unknown): number | null {
 }
 
 /**
- * Validates one row from `public.active_agents` (`SELECT sampled_at, active, fresh_for_ms, scope FROM public.active_agents WHERE id=1`).
- * Requires `scope === 't3'`, valid ISO timestamp not in the future, positive bounded integer `fresh_for_ms`,
- * bounded integer `active` (0..1000, fresh 0 is valid), and elapsed time <= `min(fresh_for_ms, 60000)`.
- * Never filled from operating-system process lists.
+ * Sums allow-listed agent process counts from a `snapshots.running_agents` JSON object or string.
+ * Excludes `t3` because it is the host app process count, not an agent worker.
+ */
+export function parseRunningAgentsCount(value: unknown): number | null {
+  let parsed: unknown = value
+  if (typeof parsed === 'string') {
+    try {
+      parsed = JSON.parse(parsed)
+    } catch {
+      return null
+    }
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null
+  const byKey = parsed as Row
+  let total = 0
+  for (const key of RUNNING_AGENT_KEYS) {
+    const n = parseNonNegInt(byKey[key])
+    if (n === null) return null
+    total += n
+  }
+  return total <= ACTIVE_MAX_COUNT ? total : null
+}
+
+/**
+ * Validates one row from `snapshots` (`SELECT EXTRACT(EPOCH FROM collected_at)::text AS ts, running_agents FROM snapshots ORDER BY collected_at DESC LIMIT 1`).
+ * Requires a valid non-future timestamp within `FRESH_FOR` (3 hours) and valid allow-listed process counts (`0..1000`, fresh `0` is valid).
+ */
+export function parseSnapshotRunningRow(row: unknown, nowMs: number): ActiveAgentsSample | null {
+  if (!row || typeof row !== 'object' || !Number.isFinite(nowMs)) return null
+  const record = row as Row
+  const sampledAtMs =
+    record.ts !== undefined ? epochSecondsMs(record.ts) : timestamp(record.collected_at ?? record.sampled_at)
+  if (!Number.isFinite(sampledAtMs) || sampledAtMs > nowMs) return null
+  if (nowMs - sampledAtMs > ACTIVE_MAX_FRESH_MS) return null
+  const active = parseRunningAgentsCount(record.running_agents)
+  if (active === null) return null
+  return {
+    sampled_at: new Date(sampledAtMs).toISOString(),
+    active,
+    fresh_for_ms: ACTIVE_MAX_FRESH_MS,
+    scope: ACTIVE_SCOPE,
+  }
+}
+
+/**
+ * Validates a serialized `/api/active-agents` response payload on the client.
+ * Requires `scope === 'snapshot'`, valid ISO timestamp not in the future, positive bounded integer `fresh_for_ms`,
+ * bounded integer `active` (0..1000, fresh 0 is valid), and elapsed time <= `min(fresh_for_ms, FRESH_FOR)`.
  */
 export function parseActiveAgentsRow(row: unknown, nowMs: number): ActiveAgentsSample | null {
   if (!row || typeof row !== 'object' || !Number.isFinite(nowMs)) return null
@@ -72,7 +128,7 @@ export function parseActiveAgentsRow(row: unknown, nowMs: number): ActiveAgentsS
   }
 }
 
-/** Milliseconds remaining before an active-agent sample expires and must hide itself. */
+/** Milliseconds remaining before a snapshot sample expires and must clear its count. */
 export function activeRemainingMs(sample: ActiveAgentsSample, nowMs: number): number {
   const sampledAtMs = isoTimestamp(sample.sampled_at)
   const ttl = Math.min(sample.fresh_for_ms, ACTIVE_MAX_FRESH_MS)

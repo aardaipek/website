@@ -12,11 +12,24 @@ import {
 import { formatCount } from '@/lib/format-count'
 import styles from '@/app/[locale]/career.module.css'
 
+function formatSampleTime(sampledAt: string, locale: Locale): string | null {
+  const ms = Date.parse(sampledAt)
+  if (!Number.isFinite(ms)) return null
+  return new Intl.DateTimeFormat(locale === 'tr' ? 'tr-TR' : 'en-GB', {
+    timeZone: 'Europe/Istanbul',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZoneName: 'short',
+  }).format(ms)
+}
+
 /**
- * Live-only active agent row inside the compact AI usage block.
- * Polls `/api/active-agents` (`no-store`) every 20s, revalidates on tab visibility/online,
- * renders fresh `0` and positive counts inline without a separate heading,
- * and clears the count automatically when `min(fresh_for_ms, 60000)` elapses or on offline/error/null.
+ * Hourly snapshot running-agent row inside the compact AI usage block.
+ * Reads `snapshots.running_agents` via `/api/active-agents` (`no-store`), revalidates on interval
+ * and tab visibility/online, renders fresh `0` (dimmed static cursor) and positive counts (blinking
+ * cursor, static under reduced motion) inline without a separate heading, and clears the count
+ * automatically when the freshness window elapses or on offline/error/null.
  */
 export function ActivityChart({
   locale,
@@ -28,7 +41,7 @@ export function ActivityChart({
   const [sample, setSample] = useState<ActiveAgentsSample | null>(initialActiveAgents)
   const label = getDictionary(locale).stats.running
 
-  // Expiry timer: clears the count automatically when min(fresh_for_ms, 60000) elapses.
+  // Expiry timer: clears the count automatically when min(fresh_for_ms, FRESH_FOR) elapses.
   useEffect(() => {
     if (!sample) return
     const remaining = activeRemainingMs(sample, Date.now())
@@ -45,7 +58,7 @@ export function ActivityChart({
     return () => window.clearTimeout(timer)
   }, [sample])
 
-  // 20s no-store polling + tab visibility / online / offline revalidation.
+  // Periodic no-store polling + tab visibility / online / offline revalidation.
   useEffect(() => {
     let cancelled = false
     let controller: AbortController | null = null
@@ -142,13 +155,32 @@ export function ActivityChart({
   }, [])
 
   const missing = locale === 'tr' ? 'Ölçüm yok' : 'Unavailable'
+  const isActive = sample !== null && sample.active > 0
+  const sampledTime = sample ? formatSampleTime(sample.sampled_at, locale) : null
+  const scopeNote =
+    locale === 'tr'
+      ? sampledTime
+        ? `Saatlik kesit (Claude, Codex, Antigravity süreçleri) · Son ölçüm: ${sampledTime}`
+        : 'Saatlik kesit (Claude, Codex, Antigravity süreçleri) · Güncel ölçüm yok'
+      : sampledTime
+        ? `Hourly snapshot (Claude, Codex, Antigravity processes) · Last sampled: ${sampledTime}`
+        : 'Hourly snapshot (Claude, Codex, Antigravity processes) · No recent snapshot'
 
   return (
-    <li className={styles.metricRow} data-metric="running" data-active-agents={sample?.active}>
+    <li
+      className={styles.metricRow}
+      data-metric="running"
+      data-active-agents={sample?.active}
+      title={scopeNote}
+    >
       {sample && <span className={styles.metricValue}>{formatCount(sample.active, locale)}</span>}
       <span className={styles.metricLabel}>
         {label}{sample ? null : ` · ${missing}`}
-        <span aria-hidden="true" className={styles.cursor} />
+        <span
+          aria-hidden="true"
+          data-cursor={isActive ? 'active' : 'idle'}
+          className={isActive ? styles.cursor : `${styles.cursor} ${styles.cursorIdle}`}
+        />
       </span>
     </li>
   )
