@@ -85,7 +85,10 @@ export default async function RootLayout({ children, params }: Props) {
     href: localizePath(locale, `/${key}`),
     label: nav[key],
   })
-  const links = pages.map(toLink)
+  const links = [
+    { href: localizePath(locale, '/'), label: locale === 'tr' ? 'Ana sayfa' : 'Home' },
+    ...pages.map(toLink),
+  ]
   const footerPages = (['bookshelf', 'resources'] as const).map(toLink)
 
   return (

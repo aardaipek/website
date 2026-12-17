@@ -30,7 +30,7 @@ export function Nav({ homeHref, links, labels }: Props) {
 
   const linkClass = (href: string) =>
     `transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-500 focus-visible:outline-offset-2 ${
-      pathname === href || pathname.startsWith(href + '/')
+      pathname === href || (href !== homeHref && pathname.startsWith(href + '/'))
         ? 'text-stone-900 dark:text-stone-100'
         : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
     }`
@@ -46,10 +46,10 @@ export function Nav({ homeHref, links, labels }: Props) {
         </Link>
 
         {/* Desktop */}
-        <div className="hidden md:flex items-center">
-          <div className="flex items-center gap-4">
+        <div className="hidden min-w-0 md:flex items-center ml-4">
+          <div className="flex flex-wrap justify-end items-center gap-x-4 gap-y-2">
             {links.map(({ href, label }) => (
-              <Link key={href} href={href} className={`text-sm font-medium ${linkClass(href)}`}>
+              <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} className={`whitespace-nowrap text-sm font-medium ${linkClass(href)}`}>
                 {label}
               </Link>
             ))}
@@ -112,8 +112,9 @@ export function Nav({ homeHref, links, labels }: Props) {
             <Link
               key={href}
               href={href}
+              aria-current={pathname === href ? "page" : undefined}
               onClick={() => setOpen(false)}
-              className={`flex min-h-11 items-center text-sm font-medium ${linkClass(href)}`}
+              className={`flex min-h-11 items-center whitespace-nowrap text-sm font-medium ${linkClass(href)}`}
             >
               {label}
             </Link>

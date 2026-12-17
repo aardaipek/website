@@ -386,32 +386,49 @@
   color: var(--note);
 }
 
-.qualityTags {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 6px;
-  margin-top: 12px;
+.cursor {
+  display: inline-block;
+  width: 0.48em;
+  height: 1em;
+  margin-inline-start: 0.3em;
+  vertical-align: -0.12em;
+  background: var(--accent);
+  animation: blink 1.2s step-end 4;
 }
 
-.qualityTag {
-  display: inline-flex;
-  align-items: center;
-  max-width: 100%;
-  padding: 5px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--line);
-  background: var(--surface-subtle);
-  box-shadow: 0 1px 2px rgba(28, 25, 23, 0.06);
-  font-size: 13px;
-  line-height: 1.35;
-  font-weight: 500;
-  letter-spacing: -0.01em;
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+.quality p {
+  margin: 12px 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--note);
+}
+
+.skillList {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.skillList dt {
+  font-weight: 650;
   color: var(--ink);
 }
 
-:global(.dark) .qualityTag {
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.32);
+.skillList dd {
+  color: var(--note);
+  margin-top: 3px;
+  text-wrap: pretty;
+}
+
+.summary h3 {
+  margin: 22px 0 6px;
+  font-size: 18px;
 }
 
 .photo {
@@ -857,8 +874,12 @@
     row-gap: 5px;
   }
 
-  .cvgrid { display: block; }
-  .cvMain { display: block; }
+  .cvgrid { display: flex; flex-direction: column; gap: 0; align-items: stretch; }
+  .cvMain, .cvSide { display: contents; }
+  .downloads { order: -3; }
+  .summary { order: -2; }
+  .tech { order: -1; }
+  .pdf { margin-bottom: 0; }
 }
 
 /* Placed last so no subsequent rule overrides reduced motion (hover/focus transforms, shine, cursor blink). */

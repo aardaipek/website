@@ -2,6 +2,17 @@
 
 Next.js + Tailwind + Notion API, Vercel'de yayında. Komutlar: `npm run dev`, `npm run build`, `npm start`. Studio girişi ve güncel durum: [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md).
 
+## Google Takvim
+
+1. [Plan tablosundan](https://support.google.com/calendar/answer/16287038?hl=en) ikincil takvimde randevu programı oluşturma ve birden fazla takvimde müsaitlik kontrolü desteğini doğrula. Kişisel Gmail hesabı tek başına ikincil takvimi desteklemez. Work seçilemiyorsa veya Personal çakışmaları kontrol edilemiyorsa `MEETING_URL` boş kalır. Bu durumda site görüşme için e-posta taslağı açar.
+2. Desteklenen hesapta masaüstü Google Takvim → Oluştur → [Randevu programı](https://support.google.com/calendar/answer/10729749?hl=en). Başlık, süre, Europe/Istanbul, uygun saatler, bildirim süresi ve görüşmeler arası boşluğu belirle. Takvim olarak **Work** seç. Müsaitlik denetimine **Work** ve **Personal** ekle. [Meşgul zamanların engellendiğini kontrol et](https://support.google.com/calendar/answer/16287054?hl=en).
+3. İleri adımında görüşme yöntemini, formu ve herkese açık bilgileri kontrol et. Kaydettikten sonra Rezervasyon sayfaları menüsünden [bağlantıyı kopyala](https://support.google.com/calendar/answer/10733297?hl=en). Gizli pencerede açıp saat dilimini ve her iki takvimde dolu zamanların gizlendiğini doğrula.
+4. Yalnızca herkese açık `https://calendar.app.google/…` veya `https://calendar.google.com/calendar/appointments/schedules/…` bağlantısını `MEETING_URL` olarak derleme ve çalışma ortamına ekle. CV statik üretildiği için her değişiklikte yeniden derle. Ana sayfa ve CV’de iki dilde bağlantının doğru sayfayı yeni sekmede açtığını kontrol et. Takvim kimliği, OAuth veya API anahtarı gerekmez.
+
+## Yerel ajan ölçümü
+
+Node 24 ile `projects/website` dizininde, yalnızca yerel veriyi okumak için `HIROO_METRICS_PREVIEW=1 HIROO_ACTIVE_PREVIEW=1 node scripts/metrics-preview.mjs` çalıştır. Yazdırılan yerel URL’yi ikinci terminalde `HIROO_METRICS_READ_URL` olarak ayarlayıp `npm run dev` çalıştır. Bu adaptörün erişebildiği yerel T3 verisi ve metrik SQLite dosyası gerekir. Üretimde okuma hesabı `public.active_agents` tablosuna erişebilmeli ve ayrı toplayıcı güncel T3 ölçümü yazmalıdır. Erişim veya taze ölçüm yoksa sayı yerine eksik veri durumu görünür.
+
 > Aşağıdaki metin projenin ilk Create React App şablonundan kalmıştır ve güncel değildir.
 
 ---

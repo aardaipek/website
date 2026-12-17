@@ -17,10 +17,11 @@ import {
   pdfFiles,
   person,
   summary,
-  technologies,
+  skills,
+  agentPractice,
   tx,
 } from '@/lib/career'
-import { meetingHref } from '@/lib/meeting'
+import { appointmentUrl } from '@/lib/meeting'
 import { photos } from '@/lib/photos'
 import { ActivityChart } from './activity-chart'
 import { AppLaunchCard } from './app-launch-card'
@@ -49,12 +50,6 @@ const homeProjects: {
     blurb: { tr: 'WhatsApp sohbetini paylaşılabilir bir fişe çevirir', en: 'Turns a WhatsApp chat into a receipt you can share' },
     icon: receiptsIcon,
   },
-]
-
-const qualityTags: { tr: string; en: string }[] = [
-  { tr: 'İş bölümü', en: 'Assigning tasks' },
-  { tr: 'Bağımsız inceleme', en: 'Independent review' },
-  { tr: 'Otomatik test', en: 'Automated testing' },
 ]
 
 function mail() {
@@ -95,7 +90,8 @@ export function Profile({ locale, mode }: { locale: Locale; mode: 'home' | 'cv' 
 }
 
 export function CareerContact({ locale }: { locale: Locale }) {
-  const meeting = meetingHref()
+  const meeting = appointmentUrl(process.env.MEETING_URL)
+  const subject = locale === 'tr' ? 'Görüşme talebi' : 'Meeting request'
   return (
     <div className={styles.pageFoot}>
       <div>
@@ -110,23 +106,23 @@ export function CareerContact({ locale }: { locale: Locale }) {
         </div>
       </div>
       <div>
-        <a className={styles.textlink} href={meeting.href} {...(meeting.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
-          {meeting.external
+        <a className={styles.textlink} href={meeting ?? `${mail()}?subject=${encodeURIComponent(subject)}`} {...(meeting ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+          {meeting
             ? locale === 'tr'
               ? 'Görüşme planla'
               : 'Schedule a meeting'
             : locale === 'tr'
-              ? 'E-posta ile ulaş'
-              : 'Reach out by email'}
+              ? 'Görüşme için e-posta gönder'
+              : 'Email me to arrange a call'}
         </a>
         <p className={styles.note}>
-          {meeting.external
+          {meeting
             ? locale === 'tr'
-              ? 'Takvim bağlantısı yeni sekmede açılır.'
-              : 'The calendar link opens in a new tab.'
+              ? 'Google Takvim yeni sekmede açılır.'
+              : 'Google Calendar opens in a new tab.'
             : locale === 'tr'
-              ? 'Randevu bağlantısı yok. Şimdilik e-postayla ulaşabilirsiniz.'
-              : 'There is no booking link yet. For now, please reach out by email.'}
+              ? 'Konuyu ve sana uyan birkaç saati yazabilirsin.'
+              : 'Include the topic and a few times that work for you.'}
         </p>
       </div>
     </div>
@@ -235,13 +231,14 @@ function Quality({ locale }: { locale: Locale }) {
       <h2 id="quality-title" className={styles.asideTitle}>
         {locale === 'tr' ? 'Mühendislik kalitesi' : 'Engineering quality'}
       </h2>
-      <div className={styles.qualityTags}>
-        {qualityTags.map((tag) => (
-          <span key={tag.en} className={styles.qualityTag} data-quality-tag="">
-            {tx(locale, tag)}
-          </span>
-        ))}
-      </div>
+      <p>
+        {locale === 'tr'
+          ? 'Receipts’te modelin alıntı yaptığı kişi o mesajı gerçekten yazmış mı? 3 sentetik sohbetle 15 deneme yaptım. 127 alıntının 125’i doğru kişinin mesajıyla eşleşti. 2’sini doğrulayamadım.'
+          : 'Did the person quoted by Receipts actually write that message? I ran 15 tests on 3 synthetic chats. I could match 125 of 127 quotes to a message from the attributed speaker. I couldn’t verify the other 2.'}
+      </p>
+      <Link className={styles.textlink} href={localizePath(locale, '/projects/receipts')}>
+        {locale === 'tr' ? 'Alıntıları nasıl kontrol ettim?' : 'How I checked the quotes'}
+      </Link>
     </section>
   )
 }
@@ -446,6 +443,8 @@ export function CvDocument({ locale }: { locale: Locale }) {
           <section className={`${styles.section} ${styles.summary}`}>
             <h2>{locale === 'tr' ? 'Profil' : 'Profile'}</h2>
             <p>{tx(locale, summary)}</p>
+            <h3>{locale === 'tr' ? 'Kodlama ajanlarıyla nasıl çalışıyorum' : 'How I work with coding agents'}</h3>
+            <p>{tx(locale, agentPractice)}</p>
           </section>
           <section className={`${styles.section} ${styles.experience}`}>
             <h2>{locale === 'tr' ? 'Deneyim' : 'Experience'}</h2>
@@ -482,15 +481,17 @@ export function CvDocument({ locale }: { locale: Locale }) {
                 EN · PDF
               </a>
             </div>
-            <p className={styles.note}>
-              {locale === 'tr'
-                ? 'İki dosya da bu sayfadaki doğrulanmış metindir. Telefon numarası ve özel adres yoktur.'
-                : 'Both files use the verified text on this page. No phone number or private address is included.'}
-            </p>
           </section>
           <section className={`${styles.section} ${styles.tech}`}>
             <h2 className={styles.asideTitle}>{locale === 'tr' ? 'Beceriler' : 'Skills'}</h2>
-            <p className={styles.note}>{technologies}</p>
+            <dl className={styles.skillList}>
+              {skills.map(({ label, items }) => (
+                <div key={label.en}>
+                  <dt>{tx(locale, label)}</dt>
+                  <dd>{items.join(' · ')}</dd>
+                </div>
+              ))}
+            </dl>
           </section>
           <section className={`${styles.section} ${styles.refs}`}>
             <h2 className={styles.asideTitle}>{locale === 'tr' ? 'Bağlantılar' : 'Links'}</h2>

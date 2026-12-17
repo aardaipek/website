@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url'
 
 const root = path.resolve(import.meta.dirname, '..')
 const career = await import(pathToFileURL(path.join(root, 'src/lib/career.ts')).href)
-const { jobs, education, person, technologies, summary, tx, pdfFiles } = career
+const { jobs, education, person, skills, agentPractice, summary, tx, pdfFiles } = career
 
 export function html(locale) {
   const items = jobs
@@ -16,7 +16,7 @@ export function html(locale) {
     .join('\n')
   const links = [
     { href: `mailto:${person.email}`, text: person.email },
-    ...person.links.map((link) => ({ href: link.href, text: link.href })),
+    ...person.links.map((link) => ({ href: link.href, text: link.href.replace('https://', '') })),
   ]
     .map((link) => `<li><a href="${link.href}">${link.text}</a></li>`)
     .join('')
@@ -25,39 +25,51 @@ export function html(locale) {
 <meta charset="utf-8">
 <title>${person.name} — CV</title>
 <style>
-  @page { size: A4; margin: 12mm 14mm; }
+  @page { size: A4; margin: 15mm; }
   html, body { margin: 0; }
   body {
     font-family: Arial, Helvetica, sans-serif;
-    font-size: 9.5pt;
-    line-height: 1.32;
-    color: #111;
+    font-size: 11pt;
+    line-height: 1.42;
+    color: #232932;
     hyphens: none;
-    -webkit-hyphens: none;
     font-kerning: none;
     font-variant-ligatures: none;
-    text-rendering: optimizeSpeed;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
-  h1 { font-size: 18pt; font-weight: 700; margin: 0 0 2px; }
-  h2 { font-size: 11pt; font-weight: 700; margin: 9px 0 3px; }
-  p, li { margin: 0 0 2.5px; hyphens: none; -webkit-hyphens: none; }
-  ul { margin: 0; padding: 0; list-style: none; }
-  a { color: inherit; text-decoration: none; white-space: nowrap; word-break: keep-all; }
+  h1, h2, p, ul { margin: 0; }
+  h1 { font-size: 25pt; line-height: 1.1; letter-spacing: -.65pt; }
+  header { border-bottom: 1.5pt solid #965012; padding-bottom: 9pt; }
+  header p { font-size: 12pt; font-weight: bold; margin: 3pt 0; }
+  header span, section p:nth-child(3) { color: #485461; font-weight: normal; font-size: 9.5pt; display: inline; }
+  header span::before, section p:nth-child(3)::before { content: '  ·  '; white-space: pre; }
+  .practice { margin-top: 5pt; }
+  ul { display: flex; justify-content: space-between; padding: 0; list-style: none; font-size: 9pt; }
+  a { color: #354551; text-decoration: none; white-space: nowrap; }
+  body > h2 { color: #83400c; font-size: 11pt; letter-spacing: .5pt; margin: 12pt 0 4pt; }
+  body > h2:not(:first-of-type) { border-top: .6pt solid #d2d6d9; padding-top: 8pt; }
+  section { break-inside: avoid; }
+  section + section { margin-top: 9pt; }
+  section h2, section p:nth-child(2) { display: inline; font-size: 11pt; }
+  section p:nth-child(2)::before { content: '  /  '; white-space: pre; color: #687580; }
+  section p:nth-child(4) { margin-top: 2pt; }
+  .skills { line-height: 1.48; }
 </style>
+<header>
 <h1>${person.name}</h1>
-<p>${person.title}</p>
-<p>${tx(locale, person.location)}</p>
+<p>${person.title}<span>${tx(locale, person.location)}</span></p>
 <ul>${links}</ul>
+</header>
 <h2>${locale === 'tr' ? 'Profil' : 'Profile'}</h2>
 <p>${tx(locale, summary)}</p>
+<p class="practice">${tx(locale, agentPractice)}</p>
 <h2>${locale === 'tr' ? 'Deneyim' : 'Experience'}</h2>
 ${items}
 <h2>${locale === 'tr' ? 'Eğitim' : 'Education'}</h2>
-<p>${tx(locale, education.org)}</p>
-<p>${tx(locale, education.program)}</p>
-<p>${education.period}</p>
+<section><h2>${tx(locale, education.org)}</h2><p>${tx(locale, education.program)}</p><p>${education.period}</p></section>
 <h2>${locale === 'tr' ? 'Beceriler' : 'Skills'}</h2>
-<p>${technologies}</p>
+<div class="skills">${skills.map(({ label, items }) => `<p><strong>${tx(locale, label)}</strong> · ${items.join(', ')}</p>`).join('')}</div>
 </html>`
 }
 

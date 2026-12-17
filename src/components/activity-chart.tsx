@@ -16,7 +16,7 @@ import styles from '@/app/[locale]/career.module.css'
  * Live-only active agent row inside the compact AI usage block.
  * Polls `/api/active-agents` (`no-store`) every 20s, revalidates on tab visibility/online,
  * renders fresh `0` and positive counts inline without a separate heading,
- * and hides itself automatically when `min(fresh_for_ms, 60000)` elapses or on offline/error/null.
+ * and clears the count automatically when `min(fresh_for_ms, 60000)` elapses or on offline/error/null.
  */
 export function ActivityChart({
   locale,
@@ -28,7 +28,7 @@ export function ActivityChart({
   const [sample, setSample] = useState<ActiveAgentsSample | null>(initialActiveAgents)
   const label = getDictionary(locale).stats.running
 
-  // Expiry timer: hides the row automatically when min(fresh_for_ms, 60000) elapses.
+  // Expiry timer: clears the count automatically when min(fresh_for_ms, 60000) elapses.
   useEffect(() => {
     if (!sample) return
     const remaining = activeRemainingMs(sample, Date.now())
@@ -141,12 +141,15 @@ export function ActivityChart({
     }
   }, [])
 
-  if (!sample) return null
+  const missing = locale === 'tr' ? 'Ölçüm yok' : 'Unavailable'
 
   return (
-    <li className={styles.metricRow} data-metric="running" data-active-agents={sample.active}>
-      <span className={styles.metricValue}>{formatCount(sample.active, locale)}</span>
-      <span className={styles.metricLabel}>{label}</span>
+    <li className={styles.metricRow} data-metric="running" data-active-agents={sample?.active}>
+      {sample && <span className={styles.metricValue}>{formatCount(sample.active, locale)}</span>}
+      <span className={styles.metricLabel}>
+        {label}{sample ? null : ` · ${missing}`}
+        <span aria-hidden="true" className={styles.cursor} />
+      </span>
     </li>
   )
 }

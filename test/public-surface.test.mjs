@@ -236,3 +236,13 @@ test('real optimized product icons exist as small valid WebP files', () => {
     assert.ok(buf.length > 200 && buf.length < 15_000, `${name} should be a compact icon (${buf.length} bytes)`)
   }
 })
+
+test('booking allows Google appointment links and rejects other or missing destinations', async () => {
+  const { appointmentUrl } = await import('../src/lib/meeting.ts')
+  for (const url of ['https://calendar.app.google/abc123', 'https://calendar.google.com/calendar/appointments/schedules/Ab-c_123?gv=true']) {
+    assert.equal(appointmentUrl(' ' + url + ' '), url)
+  }
+  for (const value of [undefined, '', 'http://calendar.app.google/test', 'https://calendar.app.google.evil.test/abc', 'https://calendar.google.com/calendar/u/0', 'https://calendar.app.google/@other', 'javascript:alert(1)']) {
+    assert.equal(appointmentUrl(value), null)
+  }
+})

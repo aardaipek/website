@@ -32,7 +32,7 @@ const pages = [
     usageTitle: 'AI usage',
     usagePeriod: 'Last 30 days',
     qualityTitle: 'Engineering quality',
-    qualityTags: ['Assigning tasks', 'Independent review', 'Automated testing'],
+    sample: '3 synthetic chats',
     projectsPrefix: '/projects/',
   },
   {
@@ -41,7 +41,7 @@ const pages = [
     usageTitle: 'AI kullanımı',
     usagePeriod: 'Son 30 gün',
     qualityTitle: 'Mühendislik kalitesi',
-    qualityTags: ['İş bölümü', 'Bağımsız inceleme', 'Otomatik test'],
+    sample: '3 sentetik sohbet',
     projectsPrefix: '/tr/projects/',
   },
 ]
@@ -78,71 +78,22 @@ for (const view of pages) {
         lastIndex = idx
       }
 
-      // B1–B4: Engineering quality renders only heading + 3 compact non-interactive tags, no list/link/button/paragraph/body copy
       const qualitySection = page.locator('section[aria-labelledby="quality-title"]')
-      await expect(qualitySection).toBeVisible()
       await expect(qualitySection.locator('#quality-title')).toHaveText(view.qualityTitle)
-      await expect(qualitySection.locator('ul, ol, li, [role="list"], [role="listitem"]')).toHaveCount(0)
-      await expect(qualitySection.locator('a')).toHaveCount(0)
-      await expect(qualitySection.locator('button, [role="button"], [tabindex]')).toHaveCount(0)
-      await expect(qualitySection.locator('p')).toHaveCount(0)
-      await expect(
-        qualitySection.locator('details, summary, [title], [aria-describedby], [aria-expanded], [hidden]'),
-      ).toHaveCount(0)
-
-      const qualityTagNodes = qualitySection.locator('[data-quality-tag]')
-      await expect(qualityTagNodes).toHaveCount(3)
-      const lightQualityCheck = await qualitySection.evaluate((section) => {
-        const secRect = section.getBoundingClientRect()
-        const headingText = section.querySelector('#quality-title')?.textContent?.trim() ?? ''
-        const textNodes: string[] = []
-        const walker = document.createTreeWalker(section, NodeFilter.SHOW_TEXT)
-        let current = walker.nextNode()
-        while (current) {
-          const value = (current.textContent ?? '').trim()
-          if (value) textNodes.push(value)
-          current = walker.nextNode()
-        }
-        const tags = Array.from(section.querySelectorAll('[data-quality-tag]'))
-        const wrapper = tags[0]?.parentElement
-        const wrapperStyle = wrapper ? getComputedStyle(wrapper) : null
-        return {
-          headingText,
-          textNodes,
-          sectionOverflow: section.scrollWidth - section.clientWidth,
-          wrapperDisplay: wrapperStyle?.display ?? '',
-          wrapperWrap: wrapperStyle?.flexWrap ?? '',
-          tags: tags.map((tag) => {
-            const rect = tag.getBoundingClientRect()
-            const style = getComputedStyle(tag)
-            return {
-              tagName: tag.tagName,
-              text: tag.textContent?.trim() ?? '',
-              cursor: style.cursor,
-              color: style.color,
-              backgroundColor: style.backgroundColor,
-              borderRadius: parseFloat(style.borderRadius),
-              borderTopWidth: parseFloat(style.borderTopWidth),
-              fitsLeft: rect.left >= secRect.left - 1,
-              fitsRight: rect.right <= secRect.right + 1,
-            }
-          }),
-        }
-      })
-      expect(lightQualityCheck.tags.map((tag) => tag.text)).toEqual(view.qualityTags)
-      expect(lightQualityCheck.textNodes).toEqual([view.qualityTitle, ...view.qualityTags])
-      expect(lightQualityCheck.sectionOverflow).toBeLessThanOrEqual(1)
-      expect(lightQualityCheck.wrapperDisplay).toBe('flex')
-      expect(lightQualityCheck.wrapperWrap).toBe('wrap')
-      for (const tag of lightQualityCheck.tags) {
-        expect(tag.tagName).toBe('SPAN')
-        expect(tag.cursor).not.toBe('pointer')
-        expect(tag.borderRadius).toBeGreaterThan(0)
-        expect(tag.borderTopWidth).toBeGreaterThan(0)
-        expect(tag.fitsLeft).toBeTruthy()
-        expect(tag.fitsRight).toBeTruthy()
-        expect(rgbContrast(tag.color, tag.backgroundColor)).toBeGreaterThanOrEqual(4.5)
+      await expect(qualitySection.locator('p')).toContainText(view.sample)
+      await expect(qualitySection.locator('p')).toContainText('125')
+      await expect(qualitySection.locator('p')).toContainText('127')
+      await expect(qualitySection.locator('a')).toHaveAttribute('href', view.projectsPrefix + 'receipts')
+      const checkQuality = async () => {
+        const info = await qualitySection.evaluate((section) => ({
+          overflow: section.scrollWidth - section.clientWidth,
+          color: getComputedStyle(section.querySelector('p')!).color,
+          background: getComputedStyle(document.body).backgroundColor,
+        }))
+        expect(info.overflow).toBeLessThanOrEqual(1)
+        expect(rgbContrast(info.color, info.background)).toBeGreaterThanOrEqual(4.5)
       }
+      await checkQuality()
 
       // A4: Middle column order Writing -> Investing notes -> Projects (cardless 2 rows with real small icons)
       const writingBox = await page.locator('section[aria-labelledby="writing-title"]').boundingBox()
@@ -242,32 +193,7 @@ for (const view of pages) {
       await shot(page, `${view.name}-${size.width}`)
       await darkShot(page, `${view.name}-${size.width}-dark`)
 
-      // Verify compact quality tags stay readable with high contrast and no overflow in dark theme
-      const darkQualityCheck = await qualitySection.evaluate((section) => {
-        const secRect = section.getBoundingClientRect()
-        return {
-          sectionOverflow: section.scrollWidth - section.clientWidth,
-          tags: Array.from(section.querySelectorAll('[data-quality-tag]')).map((tag) => {
-            const rect = tag.getBoundingClientRect()
-            const style = getComputedStyle(tag)
-            return {
-              color: style.color,
-              backgroundColor: style.backgroundColor,
-              fitsLeft: rect.left >= secRect.left - 1,
-              fitsRight: rect.right <= secRect.right + 1,
-            }
-          }),
-        }
-      })
-      expect(darkQualityCheck.sectionOverflow).toBeLessThanOrEqual(1)
-      expect(darkQualityCheck.tags).toHaveLength(3)
-      for (let i = 0; i < darkQualityCheck.tags.length; i += 1) {
-        const tag = darkQualityCheck.tags[i]
-        expect(tag.fitsLeft).toBeTruthy()
-        expect(tag.fitsRight).toBeTruthy()
-        expect(tag.backgroundColor).not.toBe(lightQualityCheck.tags[i].backgroundColor)
-        expect(rgbContrast(tag.color, tag.backgroundColor)).toBeGreaterThanOrEqual(4.5)
-      }
+      await checkQuality()
     })
   }
 }
@@ -314,8 +240,10 @@ for (const view of [
       await expect(page.locator('a[href="/cv/arda-ipek-tr.pdf"]')).toBeVisible()
       await expect(page.locator('a[href^="tel:"]')).toHaveCount(0)
 
-      const mainBox = await page.locator('article').first().boundingBox()
-      const sideBox = await page.locator('aside').first().boundingBox()
+      await expect(page.locator('aside dl dt')).toHaveCount(4)
+      await expect(page.getByText(/Playwright/)).toBeVisible()
+      const mainBox = await page.locator('article section').first().boundingBox()
+      const sideBox = await page.locator('aside dl').boundingBox()
       expect(mainBox).not.toBeNull()
       expect(sideBox).not.toBeNull()
       if (size.width >= 728) {
@@ -396,7 +324,7 @@ test('compact AI usage shows exact 5-row metric order with dynamic numbers and k
   }
 })
 
-test('active agents live lifecycle: inline row, fresh count, fresh 0, TTL auto-hide, 20s poll, visibility, error/null/stale/offline', async ({
+test('active agents live lifecycle: inline row, fresh count, fresh 0, TTL expiry, 20s poll, visibility, error/null/stale/offline', async ({
   page,
 }) => {
   let payload: unknown = null
@@ -439,11 +367,12 @@ test('active agents live lifecycle: inline row, fresh count, fresh 0, TTL auto-h
   await expect(page.getByText('> 2 aktif ajan')).toHaveCount(0)
   await shot(page, 'active-live-2-tr-1280')
 
-  // 2) Null hides the live row completely
+  // 2) Null clears only the count
   payload = null
   await page.clock.runFor(20_500)
-  await expect(runningRow).toHaveCount(0)
-  await shot(page, 'active-expired-hidden-tr-1280')
+  await expect(runningRow).toContainText('Ölçüm yok')
+  await expect(runningRow).not.toHaveAttribute('data-active-agents')
+  await shot(page, 'active-unavailable-tr-1280')
 
   // 3) Fresh 0 is separately valid and visible
   payload = { sampled_at: new Date(await browserNow()).toISOString(), active: 0, fresh_for_ms: 60_000, scope: 't3' }
@@ -454,16 +383,18 @@ test('active agents live lifecycle: inline row, fresh count, fresh 0, TTL auto-h
   await expect(runningRow).toContainText('Şu an çalışan ajan')
   await shot(page, 'active-live-0-tr-1280')
 
-  // 4) Error (HTTP 500) hides row
+  // 4) Error (HTTP 500) clears count
   status = 500
   await page.clock.runFor(20_500)
-  await expect(runningRow).toHaveCount(0)
+  await expect(runningRow).toContainText('Ölçüm yok')
+  await expect(runningRow).not.toHaveAttribute('data-active-agents')
 
   // 5) Stale sample (> 60s even if fresh_for_ms is 120000) is rejected
   status = 200
   payload = { sampled_at: new Date((await browserNow()) - 61_000).toISOString(), active: 4, fresh_for_ms: 120_000, scope: 't3' }
   await page.clock.runFor(20_500)
-  await expect(runningRow).toHaveCount(0)
+  await expect(runningRow).toContainText('Ölçüm yok')
+  await expect(runningRow).not.toHaveAttribute('data-active-agents')
 
   // 6) Visibility change revalidates immediately
   const beforeHits = hits
@@ -474,9 +405,10 @@ test('active agents live lifecycle: inline row, fresh count, fresh 0, TTL auto-h
   await expect(runningRow).toHaveAttribute('data-active-agents', '1')
   expect(hits).toBeGreaterThan(beforeHits)
 
-  // 7) Short TTL (4s) self-hides automatically before the next 20s poll
+  // 7) Short TTL (4s) clears count automatically before the next 20s poll
   await page.clock.runFor(4_500)
-  await expect(runningRow).toHaveCount(0)
+  await expect(runningRow).toContainText('Ölçüm yok')
+  await expect(runningRow).not.toHaveAttribute('data-active-agents')
 
   // 8) Offline event immediately clears active display
   payload = { sampled_at: new Date(await browserNow()).toISOString(), active: 3, fresh_for_ms: 60_000, scope: 't3' }
@@ -487,7 +419,8 @@ test('active agents live lifecycle: inline row, fresh count, fresh 0, TTL auto-h
   await page.evaluate(() => {
     window.dispatchEvent(new Event('offline'))
   })
-  await expect(runningRow).toHaveCount(0)
+  await expect(runningRow).toContainText('Ölçüm yok')
+  await expect(runningRow).not.toHaveAttribute('data-active-agents')
 
   // 9) EN locale displays exact "Agents running now" label
   payload = { sampled_at: new Date(await browserNow()).toISOString(), active: 1, fresh_for_ms: 60_000, scope: 't3' }
@@ -502,7 +435,7 @@ test('active agents live lifecycle: inline row, fresh count, fresh 0, TTL auto-h
   await expect(enRow).toContainText('Agents running now')
 })
 
-test('active agents aborts in-flight fetch on offline, stays hidden if delayed response settles, and restores fresh sample on online', async ({
+test('active agents aborts in-flight fetch on offline, keeps the count cleared if delayed response settles, and restores fresh sample on online', async ({
   page,
 }) => {
   let mode: 'initial' | 'delay' | 'online' | 'stale-error' | 'fresh-after-race' = 'initial'
@@ -596,13 +529,15 @@ test('active agents aborts in-flight fetch on offline, stays hidden if delayed r
     await delayedStarted
 
     await page.context().setOffline(true)
-    await expect(runningRow).toHaveCount(0)
+    await expect(runningRow).toContainText('Ölçüm yok')
+    await expect(runningRow).not.toHaveAttribute('data-active-agents')
     await expect.poll(() => abortedRequests).toBeGreaterThanOrEqual(1)
 
     // Release the delayed response while still offline; row must remain hidden
     releaseDelayed?.()
     await page.waitForTimeout(250)
-    await expect(runningRow).toHaveCount(0)
+    await expect(runningRow).toContainText('Ölçüm yok')
+    await expect(runningRow).not.toHaveAttribute('data-active-agents')
 
     // Going back online fetches a fresh sample and shows the row again
     mode = 'online'
@@ -694,6 +629,7 @@ test('mobile menu closes with Escape', async ({ page }) => {
   const toggle = page.getByRole('button', { name: 'Menüyü aç/kapat' })
   await toggle.click()
   await expect(page.locator('#mobile-menu')).toBeVisible()
+  await expect(page.locator('#mobile-menu a').first()).toHaveText(/Home|Ana sayfa/)
   await page.keyboard.press('Escape')
   await expect(page.locator('#mobile-menu')).toBeHidden()
   await expect(toggle).toBeFocused()
@@ -730,5 +666,29 @@ test('pdf files are real single-page documents', async ({ request }) => {
     const body = await response.body()
     expect(body.subarray(0, 5).toString()).toBe('%PDF-')
     expect(body.length).toBeGreaterThan(2_000)
+    expect(body.toString('latin1').match(/\/Type\s*\/Page\b/g)).toHaveLength(1)
+  }
+})
+
+test('unavailable agent reading keeps label and cursor without a fake zero', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.route('**/api/active-agents', route => route.fulfill({ json: null }))
+  await open(page, '/', 1280)
+  const row = page.locator('li[data-metric="running"]')
+  await expect(row).toContainText('Unavailable', { timeout: 3000 })
+  await expect(row).not.toHaveAttribute('data-active-agents')
+  await expect(row.locator('[aria-hidden="true"]').last()).toHaveCSS('animation-name', 'none')
+})
+
+test('desktop Home and both CV downloads', async ({ page }) => {
+  await open(page, '/cv', 1280)
+  await expect(page.getByRole('navigation').getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('href', '/')
+  for (const locale of ['tr', 'en']) {
+    const filename = `arda-ipek-${locale}.pdf`
+    const downloading = page.waitForEvent('download')
+    await page.locator(`a[download][href="/cv/${filename}"]`).click()
+    const download = await downloading
+    expect(download.suggestedFilename()).toBe(filename)
+    expect(await download.failure()).toBeNull()
   }
 })

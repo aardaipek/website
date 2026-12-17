@@ -525,16 +525,16 @@ Görsel dil **"Basılı kâğıt + hassas ölçüm aleti"** ilkesiyle çalışı
 
 - **Sol şerit · Tek kompakt `AI kullanımı` / `AI usage` bloğu (A1–A2):**
   - Alt etiket: `Son 30 gün` / `Last 30 days`.
-  - Ayrı `Ajan orkestrasyonu` kartı, ayrı başlık, terminal imleci, 24s/7g histogram, kalıcı araç çubuğu ve tekrarlı metrik kaldırılır.
+  - Ayrı `Ajan orkestrasyonu` kartı, ayrı başlık, 24s/7g histogram, kalıcı araç çubuğu ve tekrarlı metrik kaldırılır.
   - Alt alta tek kompakt 5 satır (solda koyu kalın `tabular-nums` sayı, yanında küçük normal etiket; tüm sayılar dinamik gerçek veriden gelir):
     1. `Token` / `Tokens` (`TokenBreakdown` açılır araç kırılımı klavye/dokunma uyumlu)
-    2. `Şu an çalışan ajan` / `Agents running now` — aynı `/api/active-agents` (`no-store`, 20 sn poll, `visibilitychange`/`online`/`offline`) ve `min(fresh_for_ms, 60000)` ms tazelik sözleşmesi; taze `0` görünür, süre dolumu/offline/hata/geçersiz durumda satır gizlenir (`null`).
+    2. `Şu an çalışan ajan` / `Agents running now` — aynı `/api/active-agents` (`no-store`, 20 sn poll, `visibilitychange`/`online`/`offline`) ve `min(fresh_for_ms, 60000)` ms tazelik sözleşmesi; taze `0` görünür. Süre dolumu, bağlantı kesilmesi ve geçersiz yanıtta sayı kaldırılır, etiket ve `Ölçüm yok` / `Unavailable` kalır. Satır sonundaki dekoratif imleç dört kez yanıp söner ve hareket azaltıldığında sabit kalır.
     3. `İnceleme` / `Reviews`
     4. `Birleşen PR` / `Merged PRs`
     5. `Dağıtım` / `Deploys`
 - **Sol şerit · `Mühendislik kalitesi` / `Engineering quality` (A3):**
   - Başlık korunur; `Stüdyo geneli` / `Studio-wide` ibaresi kaldırılır; yukarıdaki 5 metrik tekrar edilmez; uydurma oran veya iddia yazılmaz.
-  - Doğrulanabilir 3 uygulama ilkesi (bağımsız kontrol, otomatik doğrulama, ölçülen sınırlar) ve `/projects/receipts` ölçüm notuna sakin bağlantı yer alır.
+  - Receipts’te 3 sentetik sohbetle yapılan 15 denemede 127 alıntıdan 125’inin eşleştiği, ikisinin doğrulanamadığı anlatılır. Yerelleştirilmiş `/projects/receipts` bağlantısı yönteme götürür.
 - **Orta sütun · Vitrinsiz akış ve kartsız `Projeler` satırları (A4):**
   - Orta sütundaki iki büyük görselli vitrin kartı kaldırılır.
   - Sıra: **`Yazılar` → `Yatırım notları` → `Projeler` → `Kariyer`**.
@@ -543,3 +543,12 @@ Görsel dil **"Basılı kâğıt + hassas ölçüm aleti"** ilkesiyle çalışı
   - Sağ şeritte kırpılmayan tam `Bülten & Defter`, altında görsel blur ve doğrudan yeni sekmede açılan `Galata Finance` ve `Receipts` uygulama kartları (`AppLaunchCard`) ve `Fotoğraflarım` korunur.
   - `728 px` tablet düzeninde sağ sütun 5 satırda (`newsletter`, `apps`, `usage`, `quality`, `photos`) boşluksuz paketlenir; `< 700 px` mobil DOM ve görsel sırası: `writing → investing → projects → newsletter → apps → career → usage → quality → photos`.
   - TR/EN `360`, `390`, `728`, `1280 px`, açık/koyu tema, klavye odak sırası ve `prefers-reduced-motion: reduce` korunur.
+
+## 15. Menü, CV ve iletişim
+
+Bu bölüm ve §14’teki sayaç ile kalite davranışı, §13’teki eski tariflerin yerini alır.
+
+- Menüde ilk bağlantı `Ana sayfa` / `Home`. Türkçe ana sayfa yalnız `/tr` adresinde etkin.
+- CV’de profil ve ajan incelemesi örneği, ters kronolojik deneyim ve eğitim yer alır. Dört beceri grubu 15 px metinle sağ sütunda gösterilir. Mobilde indirme kimliğin, beceriler profilin altına geçer.
+- PDF’nin kaynak metni web ile ortak. 15 mm kenarlı tek A4, 11 pt gövde, şirket, rol ve tarih aynı okuma sırasındadır. Bağlantılar tıklanabilir. Üretim için Node 24 ve Chrome ile `npm run cv:pdf`.
+- Randevu için [Google Takvim kurulumu](README.md#google-takvim) geçerlidir. Bağlantı eksik veya geçersizse görüşme konulu e-posta bağlantısı kullanılır.

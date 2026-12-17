@@ -25,8 +25,13 @@ export const availability: Copy = {
 
 /** Confirmed CV text. De Marke has a title and dates only; no contribution is invented. */
 export const summary: Copy = {
-  tr: '7 yıl backend ve full-stack geliştirme yaptım. Şimdi Hiroo Studio’da kodlama ajanlarının işlerini planlıyor, mimari kararları alıyor ve son kod incelemesini yapıyorum.',
-  en: 'I spent 7 years in backend and full-stack roles. At Hiroo Studio, I now coordinate coding agents, make architecture decisions and review the code before release.',
+  tr: '7 yıl backend ve full-stack geliştirme yaptım. Hiroo Studio’da mimariyi ben belirliyorum. Kodlama ajanlarına işi bölüp veriyorum ve son kod incelemesini kendim yapıyorum.',
+  en: 'I spent 7 years in backend and full-stack roles. At Hiroo Studio, I design the architecture, split the work among coding agents and review the code before release.',
+}
+
+export const agentPractice: Copy = {
+  tr: 'Kodu yazan ajandan ayrı bir ajana inceleme yaptırıyorum. Bu sitede ikinci ajan, bağlantı kesildikten sonra gelen bir yanıtın eski ajan sayısını yeniden ekrana getirebildiğini fark etti. Düzeltmeden sonra aynı durumu Playwright ile test ettik. Test sonuçlarına ve koda bakıp neyi yayınlayacağıma ben karar veriyorum.',
+  en: 'I have a second agent review the first agent’s code. On this site, the reviewer spotted a bug that could bring an old agent count back on screen after the connection dropped. We added a Playwright test for that scenario. I review the code and test results before deciding what to ship.',
 }
 
 export const jobs: {
@@ -40,8 +45,8 @@ export const jobs: {
     org: { tr: 'Hiroo Studio', en: 'Hiroo Studio' },
     role: 'Founder & Engineer',
     body: {
-      tr: 'Receipts’te sohbetleri iPhone’da ayrıştırıp adları takma adlarla değiştirdim. AI analizi için açık onay ve tek kullanımlık erişim şartı koydum. 3 sentetik sohbette yaptığım 15 denemede modelin seçtiği 127 alıntının 125’i doğru kişinin mesajlarıyla eşleşti. Galata Finance’te kullanıcıların işlemlerini günlük dille yazıp kaydedebilmesi için bir dil modeli kullandım.',
-      en: 'In Receipts, I built on-device chat parsing and replaced names with aliases. I required explicit consent and a single-use ticket for AI analysis. Across 15 runs on 3 synthetic chats, 125 of 127 model-selected quotes matched messages from the attributed speaker. In Galata Finance, I used an LLM to let people record transactions in everyday language.',
+      tr: 'Receipts’te sohbetleri iPhone’da ayrıştırıp isimleri takma adlarla değiştirdim. AI analizi için açık onay ve tek kullanımlık erişim şartı koydum. 3 sentetik sohbette 15 deneme yaptım. 127 alıntının 125’i doğru kişinin mesajıyla eşleşti. Galata Finance’te kullanıcıların günlük dille yazdığı işlemleri kaydetmek için bir dil modeli kullandım.',
+      en: 'In Receipts, I built on-device chat parsing, replaced names with aliases and required explicit consent and a single-use ticket for AI analysis. Across 15 runs on 3 synthetic chats, 125 of 127 quotes matched a message from the attributed speaker. In Galata Finance, I used an LLM to let people log transactions in everyday language.',
     },
   },
   {
@@ -87,8 +92,12 @@ export const education = {
   },
 }
 
-export const technologies =
-  'TypeScript, Node.js, NestJS, PostgreSQL, Redis, AWS, React, SwiftUI, Claude Code, Codex, LLM evaluation'
+export const skills = [
+  { label: { tr: 'Backend', en: 'Backend' }, items: ['TypeScript', 'Node.js', 'NestJS'] },
+  { label: { tr: 'Veri ve altyapı', en: 'Data & infrastructure' }, items: ['PostgreSQL', 'Redis', 'AWS'] },
+  { label: { tr: 'Web ve mobil', en: 'Web & mobile' }, items: ['React', 'SwiftUI'] },
+  { label: { tr: 'Yapay zekâ', en: 'Applied AI' }, items: ['Claude Code', 'Codex', 'LLM evaluation'] },
+]
 
 /** Dated benchmark. Not a live counter. */
 export const quoteBenchmark = {
