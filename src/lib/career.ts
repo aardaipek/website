@@ -165,15 +165,15 @@ export const engineeringQuality: {
     {
       title: { tr: 'Kapsam ve mimari', en: 'Scope and architecture' },
       body: {
-        tr: 'İşe başlamadan kapsamı ve mimari sınırları ben çiziyorum.',
-        en: 'I set the scope and architectural boundaries before work starts.',
+        tr: 'İşe başlamadan kapsam ve mimari sınırlar netleşiyor.',
+        en: 'Scope and architectural boundaries are set before work starts.',
       },
     },
     {
       title: { tr: 'Bağımsız inceleme', en: 'Independent review' },
       body: {
-        tr: 'Kodu yazan kendi işini onaylamıyor, ayrı bir ajan ya da ben bakıyorum.',
-        en: 'Whoever writes the code never approves it, so another agent or I review it.',
+        tr: 'Kodu yazan ajan kendi işini onaylamıyor, ayrı bir AI modeli inceliyor.',
+        en: 'The coding agent never approves its own work, so a separate AI model reviews it.',
       },
     },
     {
@@ -186,8 +186,8 @@ export const engineeringQuality: {
     {
       title: { tr: 'Merge ve yayın', en: 'Merge and release' },
       body: {
-        tr: 'Kodu ve sonuçları görüp son kararı kendim veriyorum.',
-        en: 'I look over the code and results myself before I merge or ship.',
+        tr: 'Kritik kararları ben alıyorum, merge ve deploy’u kendim onaylıyorum.',
+        en: 'I make the critical calls and approve every merge and deploy myself.',
       },
     },
   ],

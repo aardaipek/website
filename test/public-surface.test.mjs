@@ -331,11 +331,40 @@ test('engineering quality uses 4-step vertical gate chain in TR and EN with no R
       engineeringQuality.steps.map((step) => tx(locale, step.title)),
       expected[locale].steps,
     )
+    const bodies = engineeringQuality.steps.map((step) => tx(locale, step.body))
     const combined = [
       tx(locale, engineeringQuality.title),
       tx(locale, engineeringQuality.linkLabel),
       ...engineeringQuality.steps.flatMap((step) => [tx(locale, step.title), tx(locale, step.body)]),
     ].join(' ')
     assert.doesNotMatch(combined, /Receipts|sentetik|synthetic|\d/)
+
+    // Step 2: independent AI model review, no "ya da ben" / "or I"
+    assert.match(bodies[1], /\bAI\b/)
+    assert.doesNotMatch(bodies[1], /ya da ben|\bor I\b/)
+
+    // Steps 1-3: no first-person human emphasis
+    const firstPersonPattern = locale === 'tr' ? /\bben\b|kendim/i : /\bI\b|myself/
+    for (const body of bodies.slice(0, 3)) {
+      assert.doesNotMatch(body, firstPersonPattern)
+    }
+
+    // Step 4: human approval, critical decisions, merge and deploy
+    const step4 = bodies[3]
+    if (locale === 'tr') {
+      assert.match(step4, /\bben\b/)
+      assert.match(step4, /kendim/)
+      assert.match(step4, /kritik karar/i)
+      assert.match(step4, /merge/i)
+      assert.match(step4, /deploy/i)
+      assert.match(step4, /onayl/i)
+    } else {
+      assert.match(step4, /\bI\b/)
+      assert.match(step4, /myself/)
+      assert.match(step4, /critical calls/i)
+      assert.match(step4, /merge/i)
+      assert.match(step4, /deploy/i)
+      assert.match(step4, /approve/i)
+    }
   }
 })

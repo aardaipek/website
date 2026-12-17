@@ -33,6 +33,7 @@ const pages = [
     usagePeriod: 'Last 30 days',
     qualityTitle: 'Engineering quality',
     qualitySteps: ['Scope and architecture', 'Independent review', 'Automated checks', 'Merge and release'],
+    qualityStep4Human: /\bI\b.*approve.*merge.*deploy.*myself/,
     qualityLink: 'How I work',
     cvHref: '/cv',
     projectsPrefix: '/projects/',
@@ -44,6 +45,7 @@ const pages = [
     usagePeriod: 'Son 30 gün',
     qualityTitle: 'Mühendislik kalitesi',
     qualitySteps: ['Kapsam ve mimari', 'Bağımsız inceleme', 'Otomatik kontroller', 'Merge ve yayın'],
+    qualityStep4Human: /\bben\b.*merge.*deploy’u kendim onaylıyorum/,
     qualityLink: 'Çalışma biçimim',
     cvHref: '/tr/cv',
     projectsPrefix: '/tr/projects/',
@@ -90,6 +92,9 @@ for (const view of pages) {
         await expect(qualitySteps.nth(i)).toBeVisible()
         await expect(qualitySteps.nth(i).locator('strong')).toHaveText(view.qualitySteps[i])
       }
+      await expect(qualitySteps.nth(1).locator('p')).toContainText(/\bAI\b/)
+      await expect(qualitySteps.nth(1).locator('p')).not.toContainText(/ya da ben|\bor I\b/)
+      await expect(qualitySteps.nth(3).locator('p')).toContainText(view.qualityStep4Human)
       await expect(qualitySection).not.toContainText(/Receipts|sentetik|synthetic|125|127|\b98\b/)
       const qualityLink = qualitySection.locator('a')
       await expect(qualityLink).toHaveAttribute('href', view.cvHref)
