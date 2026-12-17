@@ -532,9 +532,11 @@ Görsel dil **"Basılı kâğıt + hassas ölçüm aleti"** ilkesiyle çalışı
     3. `İnceleme` / `Reviews`
     4. `Birleşen PR` / `Merged PRs`
     5. `Dağıtım` / `Deploys`
-- **Sol şerit · `Mühendislik kalitesi` / `Engineering quality` (A3):**
-  - Başlık korunur; `Stüdyo geneli` / `Studio-wide` ibaresi kaldırılır; yukarıdaki 5 metrik tekrar edilmez; uydurma oran veya iddia yazılmaz.
-  - Receipts’te 3 sentetik sohbetle yapılan 15 denemede 127 alıntıdan 125’inin eşleştiği, ikisinin doğrulanamadığı anlatılır. Yerelleştirilmiş `/projects/receipts` bağlantısı yönteme götürür.
+- **Sol şerit · `Mühendislik kalitesi` / `Engineering quality` (A3 · Yol 1 revizyonu):**
+  - Başlık korunur; `Stüdyo geneli` / `Studio-wide` ibaresi, eski Receipts 125/127 alıntı deneyi paragrafı ve `/projects/receipts` bağlantısı bu bölümden kaldırılır; yukarıdaki 5 metrik tekrar edilmez; uydurma oran veya iddia yazılmaz.
+  - Kutusuz (kart çerçevesi, kutu arka planı ve gölge yok), semantik `<ol>` ile 4 adımlı dikey kapı zinciri sunulur: sol kenarda adımları bağlayan `1px solid var(--line)` dikey hat ve her adımda hatta hizalı `6px × 6px` dairesel nokta (ilk 3 adımda `var(--note)`, son adımda `var(--accent)`).
+  - 4 adım: **Kapsam ve mimari** / **Scope and architecture** → **Bağımsız inceleme** / **Independent review** → **Otomatik kontroller** / **Automated checks** → **Merge ve yayın** / **Merge and release**.
+  - Alt bağlantı yerelleştirilmiş `/cv` sayfasına gider (`Çalışma biçimim →` / `How I work →`, `styles.textlink`).
 - **Orta sütun · Vitrinsiz akış ve kartsız `Projeler` satırları (A4):**
   - Orta sütundaki iki büyük görselli vitrin kartı kaldırılır.
   - Sıra: **`Yazılar` → `Yatırım notları` → `Projeler` → `Kariyer`**.

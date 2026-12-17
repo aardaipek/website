@@ -152,6 +152,51 @@ export const proxyTests = {
 
 export const careerBlurb = summary
 
+export const engineeringQuality: {
+  title: Copy
+  steps: { title: Copy; body: Copy }[]
+  linkLabel: Copy
+} = {
+  title: {
+    tr: 'Mühendislik kalitesi',
+    en: 'Engineering quality',
+  },
+  steps: [
+    {
+      title: { tr: 'Kapsam ve mimari', en: 'Scope and architecture' },
+      body: {
+        tr: 'İşe başlamadan kapsamı ve mimari sınırları ben çiziyorum.',
+        en: 'I set the scope and architectural boundaries before work starts.',
+      },
+    },
+    {
+      title: { tr: 'Bağımsız inceleme', en: 'Independent review' },
+      body: {
+        tr: 'Kodu yazan kendi işini onaylamıyor, ayrı bir ajan ya da ben bakıyorum.',
+        en: 'Whoever writes the code never approves it, so another agent or I review it.',
+      },
+    },
+    {
+      title: { tr: 'Otomatik kontroller', en: 'Automated checks' },
+      body: {
+        tr: 'Her değişiklik test, build ve güvenlik taramasından geçiyor.',
+        en: 'Every change runs through tests, a build and a security scan.',
+      },
+    },
+    {
+      title: { tr: 'Merge ve yayın', en: 'Merge and release' },
+      body: {
+        tr: 'Kodu ve sonuçları görüp son kararı kendim veriyorum.',
+        en: 'I look over the code and results myself before I merge or ship.',
+      },
+    },
+  ],
+  linkLabel: {
+    tr: 'Çalışma biçimim',
+    en: 'How I work',
+  },
+}
+
 export const pdfFiles = {
   tr: '/cv/arda-ipek-tr.pdf',
   en: '/cv/arda-ipek-en.pdf',

@@ -306,3 +306,36 @@ test('booking allows Google appointment links and rejects other or missing desti
     assert.equal(appointmentUrl(value), null)
   }
 })
+
+test('engineering quality uses 4-step vertical gate chain in TR and EN with no Receipts or number leakage', async () => {
+  const { engineeringQuality, tx } = await import('../src/lib/career.ts')
+  assert.equal(engineeringQuality.steps.length, 4)
+
+  const expected = {
+    tr: {
+      title: 'Mühendislik kalitesi',
+      steps: ['Kapsam ve mimari', 'Bağımsız inceleme', 'Otomatik kontroller', 'Merge ve yayın'],
+      linkLabel: 'Çalışma biçimim',
+    },
+    en: {
+      title: 'Engineering quality',
+      steps: ['Scope and architecture', 'Independent review', 'Automated checks', 'Merge and release'],
+      linkLabel: 'How I work',
+    },
+  }
+
+  for (const locale of ['tr', 'en']) {
+    assert.equal(tx(locale, engineeringQuality.title), expected[locale].title)
+    assert.equal(tx(locale, engineeringQuality.linkLabel), expected[locale].linkLabel)
+    assert.deepEqual(
+      engineeringQuality.steps.map((step) => tx(locale, step.title)),
+      expected[locale].steps,
+    )
+    const combined = [
+      tx(locale, engineeringQuality.title),
+      tx(locale, engineeringQuality.linkLabel),
+      ...engineeringQuality.steps.flatMap((step) => [tx(locale, step.title), tx(locale, step.body)]),
+    ].join(' ')
+    assert.doesNotMatch(combined, /Receipts|sentetik|synthetic|\d/)
+  }
+})

@@ -32,7 +32,9 @@ const pages = [
     usageTitle: 'AI usage',
     usagePeriod: 'Last 30 days',
     qualityTitle: 'Engineering quality',
-    sample: '3 synthetic chats',
+    qualitySteps: ['Scope and architecture', 'Independent review', 'Automated checks', 'Merge and release'],
+    qualityLink: 'How I work',
+    cvHref: '/cv',
     projectsPrefix: '/projects/',
   },
   {
@@ -41,7 +43,9 @@ const pages = [
     usageTitle: 'AI kullanımı',
     usagePeriod: 'Son 30 gün',
     qualityTitle: 'Mühendislik kalitesi',
-    sample: '3 sentetik sohbet',
+    qualitySteps: ['Kapsam ve mimari', 'Bağımsız inceleme', 'Otomatik kontroller', 'Merge ve yayın'],
+    qualityLink: 'Çalışma biçimim',
+    cvHref: '/tr/cv',
     projectsPrefix: '/tr/projects/',
   },
 ]
@@ -80,18 +84,53 @@ for (const view of pages) {
 
       const qualitySection = page.locator('section[aria-labelledby="quality-title"]')
       await expect(qualitySection.locator('#quality-title')).toHaveText(view.qualityTitle)
-      await expect(qualitySection.locator('p')).toContainText(view.sample)
-      await expect(qualitySection.locator('p')).toContainText('125')
-      await expect(qualitySection.locator('p')).toContainText('127')
-      await expect(qualitySection.locator('a')).toHaveAttribute('href', view.projectsPrefix + 'receipts')
+      const qualitySteps = qualitySection.locator('ol > li')
+      await expect(qualitySteps).toHaveCount(4)
+      for (let i = 0; i < view.qualitySteps.length; i += 1) {
+        await expect(qualitySteps.nth(i)).toBeVisible()
+        await expect(qualitySteps.nth(i).locator('strong')).toHaveText(view.qualitySteps[i])
+      }
+      await expect(qualitySection).not.toContainText(/Receipts|sentetik|synthetic|125|127|\b98\b/)
+      const qualityLink = qualitySection.locator('a')
+      await expect(qualityLink).toHaveAttribute('href', view.cvHref)
+      await expect(qualityLink).toContainText(view.qualityLink)
       const checkQuality = async () => {
-        const info = await qualitySection.evaluate((section) => ({
-          overflow: section.scrollWidth - section.clientWidth,
-          color: getComputedStyle(section.querySelector('p')!).color,
-          background: getComputedStyle(document.body).backgroundColor,
-        }))
+        const info = await qualitySection.evaluate((section) => {
+          const list = section.querySelector('ol')!
+          const items = Array.from(list.querySelectorAll('li'))
+          const firstDot = getComputedStyle(items[0], '::before')
+          const lastDot = getComputedStyle(items[items.length - 1], '::before')
+          const firstLine = getComputedStyle(items[0], '::after')
+          const lastLine = getComputedStyle(items[items.length - 1], '::after')
+          const listStyle = getComputedStyle(list)
+          const linkRect = section.querySelector('a')!.getBoundingClientRect()
+          return {
+            overflow: section.scrollWidth - section.clientWidth,
+            color: getComputedStyle(items[0].querySelector('p')!).color,
+            background: getComputedStyle(document.body).backgroundColor,
+            listBg: listStyle.backgroundColor,
+            listShadow: listStyle.boxShadow,
+            listBorderWidth: parseFloat(listStyle.borderTopWidth),
+            firstDotSize: [firstDot.width, firstDot.height],
+            lastDotSize: [lastDot.width, lastDot.height],
+            firstDotBg: firstDot.backgroundColor,
+            lastDotBg: lastDot.backgroundColor,
+            firstLineWidth: parseFloat(firstLine.borderLeftWidth),
+            lastLineContent: lastLine.content,
+            linkHeight: linkRect.height,
+          }
+        })
         expect(info.overflow).toBeLessThanOrEqual(1)
         expect(rgbContrast(info.color, info.background)).toBeGreaterThanOrEqual(4.5)
+        expect(info.listBg).toBe('rgba(0, 0, 0, 0)')
+        expect(info.listShadow).toBe('none')
+        expect(info.listBorderWidth).toBe(0)
+        expect(info.firstDotSize).toEqual(['6px', '6px'])
+        expect(info.lastDotSize).toEqual(['6px', '6px'])
+        expect(info.lastDotBg).not.toBe(info.firstDotBg)
+        expect(info.firstLineWidth).toBe(1)
+        expect(info.lastLineContent).toBe('none')
+        expect(info.linkHeight).toBeGreaterThanOrEqual(44)
       }
       await checkQuality()
 

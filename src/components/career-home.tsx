@@ -13,6 +13,7 @@ import {
   availability,
   careerBlurb,
   education,
+  engineeringQuality,
   jobs,
   pdfFiles,
   person,
@@ -229,15 +230,18 @@ function Quality({ locale }: { locale: Locale }) {
   return (
     <section className={`${styles.section} ${styles.quality}`} aria-labelledby="quality-title">
       <h2 id="quality-title" className={styles.asideTitle}>
-        {locale === 'tr' ? 'Mühendislik kalitesi' : 'Engineering quality'}
+        {tx(locale, engineeringQuality.title)}
       </h2>
-      <p>
-        {locale === 'tr'
-          ? 'Receipts’te modelin alıntı yaptığı kişi o mesajı gerçekten yazmış mı? 3 sentetik sohbetle 15 deneme yaptım. 127 alıntının 125’i doğru kişinin mesajıyla eşleşti. 2’sini doğrulayamadım.'
-          : 'Did the person quoted by Receipts actually write that message? I ran 15 tests on 3 synthetic chats. I could match 125 of 127 quotes to a message from the attributed speaker. I couldn’t verify the other 2.'}
-      </p>
-      <Link className={styles.textlink} href={localizePath(locale, '/projects/receipts')}>
-        {locale === 'tr' ? 'Alıntıları nasıl kontrol ettim?' : 'How I checked the quotes'}
+      <ol className={styles.qualityChain}>
+        {engineeringQuality.steps.map((step) => (
+          <li key={step.title.en} className={styles.qualityStep}>
+            <strong className={styles.qualityStepTitle}>{tx(locale, step.title)}</strong>
+            <p className={styles.qualityStepBody}>{tx(locale, step.body)}</p>
+          </li>
+        ))}
+      </ol>
+      <Link className={styles.textlink} href={localizePath(locale, '/cv')}>
+        {tx(locale, engineeringQuality.linkLabel)} <span aria-hidden="true">→</span>
       </Link>
     </section>
   )
