@@ -179,15 +179,15 @@ export const engineeringQuality: {
     {
       title: { tr: 'Otomatik kontroller', en: 'Automated checks' },
       body: {
-        tr: 'Her değişiklik test, build ve güvenlik taramasından geçiyor.',
-        en: 'Every change runs through tests, a build and a security scan.',
+        tr: 'Her değişiklik test, build ve güvenlik taramasından geçiyor. Ajanların teslim için zorunlu görevleri yerine getirmeleri gerekiyor.',
+        en: 'Every change runs through tests, a build and a security scan. Agents have to complete the required tasks before handing off.',
       },
     },
     {
       title: { tr: 'Merge ve yayın', en: 'Merge and release' },
       body: {
-        tr: 'Kritik kararları ben alıyorum, merge ve deploy’u kendim onaylıyorum.',
-        en: 'I make the critical calls and approve every merge and deploy myself.',
+        tr: 'Kritik kararlar insan onayına bırakılmış durumda, merge ve deploy kritik konular harici otomatik çıkıyor.',
+        en: 'Critical decisions are left to human approval, and merges and deploys go out automatically except for critical issues.',
       },
     },
   ],

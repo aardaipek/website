@@ -343,28 +343,32 @@ test('engineering quality uses 4-step vertical gate chain in TR and EN with no R
     assert.match(bodies[1], /\bAI\b/)
     assert.doesNotMatch(bodies[1], /ya da ben|\bor I\b/)
 
-    // Steps 1-3: no first-person human emphasis
+    // Steps 1-4: no first-person human emphasis
     const firstPersonPattern = locale === 'tr' ? /\bben\b|kendim/i : /\bI\b|myself/
-    for (const body of bodies.slice(0, 3)) {
+    for (const body of bodies) {
       assert.doesNotMatch(body, firstPersonPattern)
     }
 
-    // Step 4: human approval, critical decisions, merge and deploy
+    // Step 3: automated checks and mandatory agent handoff tasks
+    const step3 = bodies[2]
+    if (locale === 'tr') {
+      assert.match(step3, /test, build ve güvenlik taramasından geçiyor/i)
+      assert.match(step3, /ajanların teslim için zorunlu görevleri/i)
+    } else {
+      assert.match(step3, /tests, a build and a security scan/i)
+      assert.match(step3, /agents have to complete the required tasks before handing off/i)
+    }
+
+    // Step 4: critical decisions left to human approval, non-critical merges and deploys automatic
     const step4 = bodies[3]
     if (locale === 'tr') {
-      assert.match(step4, /\bben\b/)
-      assert.match(step4, /kendim/)
-      assert.match(step4, /kritik karar/i)
-      assert.match(step4, /merge/i)
-      assert.match(step4, /deploy/i)
-      assert.match(step4, /onayl/i)
+      assert.match(step4, /kritik kararlar insan onayına bırakılmış durumda/i)
+      assert.match(step4, /merge ve deploy/i)
+      assert.match(step4, /kritik konular harici otomatik/i)
     } else {
-      assert.match(step4, /\bI\b/)
-      assert.match(step4, /myself/)
-      assert.match(step4, /critical calls/i)
-      assert.match(step4, /merge/i)
-      assert.match(step4, /deploy/i)
-      assert.match(step4, /approve/i)
+      assert.match(step4, /critical decisions are left to human approval/i)
+      assert.match(step4, /merges and deploys/i)
+      assert.match(step4, /automatically except for critical issues/i)
     }
   }
 })
