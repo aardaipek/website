@@ -91,3 +91,23 @@ test('live public writing renders 6 Turkish posts, 4 investing notes, separated 
   await launch.focus()
   await page.screenshot({ path: `${proof}/focus-launch-tr-1280.png`, fullPage: false })
 })
+
+test('writing article keeps vertical rhythm between paragraphs and headings', async ({ page }) => {
+  await open(page, '/tr/writing/aksgy-q226-inceleme', 1280)
+  await expect(page.locator('.prose')).toBeVisible()
+  const rhythm = await page.locator('.prose').evaluate((root) => {
+    const paragraphs = Array.from(root.querySelectorAll('p'))
+    const pair = paragraphs.find((p) => p.nextElementSibling?.tagName === 'P') ?? null
+    const heading = Array.from(root.querySelectorAll('h2')).find((h) => h.previousElementSibling !== null) ?? null
+    return {
+      paragraphGap: pair
+        ? pair.nextElementSibling!.getBoundingClientRect().top - pair.getBoundingClientRect().bottom
+        : null,
+      headingMarginTop: heading ? parseFloat(getComputedStyle(heading).marginTop) : null,
+    }
+  })
+  expect(rhythm.paragraphGap).not.toBeNull()
+  expect(rhythm.paragraphGap!).toBeGreaterThan(0)
+  expect(rhythm.headingMarginTop).not.toBeNull()
+  expect(rhythm.headingMarginTop!).toBeGreaterThan(0)
+})
