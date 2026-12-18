@@ -1,3 +1,4 @@
+import { summary } from '../src/lib/career'
 import { expect, test } from '@playwright/test'
 import { darkShot, noOverflow, open, proof, settleImages, shot } from './proof'
 
@@ -34,7 +35,7 @@ const pages = [
     qualityTitle: 'Engineering quality',
     qualitySteps: ['Scope and architecture', 'Independent review', 'Automated checks', 'Merge and release'],
     qualityStep3Checks: /tests, a build and a security scan.*Agents have to complete the required tasks before handing off/,
-    qualityStep4Human: /Critical decisions are left to human approval.*merges and deploys go out automatically except for critical issues/,
+    qualityStep4Human: 'Releases require approval.',
     qualityLink: 'How I work',
     cvHref: '/cv',
     projectsPrefix: '/projects/',
@@ -47,7 +48,7 @@ const pages = [
     qualityTitle: 'Mühendislik kalitesi',
     qualitySteps: ['Kapsam ve mimari', 'Bağımsız inceleme', 'Otomatik kontroller', 'Merge ve yayın'],
     qualityStep3Checks: /test, build ve güvenlik taramasından geçiyor.*Ajanların teslim için zorunlu görevleri/,
-    qualityStep4Human: /Kritik kararlar insan onayına bırakılmış durumda.*merge ve deploy kritik konular harici otomatik çıkıyor/,
+    qualityStep4Human: 'Yayın için onay gerekir.',
     qualityLink: 'Çalışma biçimim',
     cvHref: '/tr/cv',
     projectsPrefix: '/tr/projects/',
@@ -59,6 +60,7 @@ for (const view of pages) {
     test(`${view.name} ${size.name}`, async ({ page }) => {
       await open(page, view.path, size.width)
       await expect(page.locator('h1')).toContainText('Arda')
+      await expect(page.getByText(view.path === '/' ? summary.en : summary.tr, { exact: true })).toBeVisible()
       await expect(page.getByText('125 / 127')).toHaveCount(0)
       await expect(
         page.getByText(
@@ -290,10 +292,22 @@ for (const view of [
       await expect(page.locator('a[href="/cv/arda-ipek-tr.pdf"]')).toBeVisible()
       await expect(page.locator('a[href^="tel:"]')).toHaveCount(0)
 
-      await expect(page.locator('aside dl dt')).toHaveCount(4)
-      await expect(page.getByText(/Playwright/)).toBeVisible()
+      await expect(page.locator('article dl dt')).toHaveCount(4)
+      const tr = view.path === '/tr/cv'
+      await expect(page.locator('a[href*="twitter.com"], a[href*="://x.com"]')).toHaveCount(0)
+      const cv = page.locator('article')
+      await expect(cv.getByText(tr ? summary.tr : summary.en, { exact: true })).toBeVisible()
+      await expect(cv.locator('h2')).toHaveText(tr
+        ? ['SEÇİLİ AI ÇALIŞMALARI · Hiroo Studio', 'ÖNCEKİ DENEYİM', 'TEKNİK YETKİNLİKLER', 'EĞİTİM']
+        : ['SELECTED AI WORK · Hiroo Studio', 'PRIOR EXPERIENCE', 'TECHNICAL SKILLS', 'EDUCATION'])
+      await expect(cv.locator('h3')).toContainText(['Galata Finance', 'Receipts', 'Shiploud', 'Prisync', 'Martı', 'PrimeApps', 'De Marke Labs', 'Haliç'])
+      await expect(cv).not.toContainText(/Playwright|coding agents|Kodlama ajanlarıyla/)
+      await expect(cv).toContainText(tr ? '3 sentetik sohbette' : '15 runs on 3 synthetic chats')
+      await expect(page.locator('aside a:not([download])')).toHaveText([
+        /ardaipek.net/, /ardaipek66@gmail.com/, /linkedin.com/, /github.com/,
+      ])
       const mainBox = await page.locator('article section').first().boundingBox()
-      const sideBox = await page.locator('aside dl').boundingBox()
+      const sideBox = await page.locator('aside a[href^="mailto:"]').boundingBox()
       expect(mainBox).not.toBeNull()
       expect(sideBox).not.toBeNull()
       if (size.width >= 728) {
@@ -704,22 +718,34 @@ test('mobile menu closes with Escape', async ({ page }) => {
   await expect(toggle).toBeFocused()
 })
 
-test('about and metadata use Backend & Applied AI Engineer and omit unfinished products', async ({ page }) => {
-  for (const path of ['/', '/tr', '/about', '/tr/about', '/projects', '/tr/projects']) {
+test('about and metadata use Senior Software Engineer | Applied AI & Agentic Systems and omit unfinished products', async ({ page }) => {
+  const approvedTitle = 'Senior Software Engineer | Applied AI & Agentic Systems'
+  for (const path of ['/', '/tr', '/cv', '/tr/cv', '/about', '/tr/about', '/projects', '/tr/projects']) {
     await page.goto(path)
     const desc = await page.locator('meta[name="description"]').getAttribute('content')
     expect(desc || '').not.toMatch(/agentic engineer/i)
+    if (path === '/' || path === '/tr' || path === '/cv' || path === '/tr/cv') {
+      expect(desc || '').toContain(approvedTitle)
+    }
   }
 
+  await page.goto('/')
+  await expect(page).toHaveTitle(`Arda İpek · ${approvedTitle}`)
+  await expect(page.getByText(approvedTitle).first()).toBeVisible()
+
+  await page.goto('/cv')
+  await expect(page.getByText(approvedTitle).first()).toBeVisible()
+  await expect(page.getByText(summary.en, { exact: true })).toBeVisible()
+
   await page.goto('/about')
-  await expect(page.getByText('Backend & Applied AI Engineer')).toBeVisible()
+  await expect(page.getByText(approvedTitle)).toBeVisible()
   await expect(page.getByText(/agentic engineer/i)).toHaveCount(0)
   await expect(page.getByText(/Senior Software Developer at Prisync from April 2023 to August 2026/)).toBeVisible()
   await expect(page.getByText(/Shopthread|Place Timer|Shiploud/)).toHaveCount(0)
   await expect(page.getByText(/Outside of work/)).toHaveCount(0)
 
   await page.goto('/tr/about')
-  await expect(page.getByText('Backend & Applied AI Engineer')).toBeVisible()
+  await expect(page.getByText(approvedTitle)).toBeVisible()
   await expect(page.getByText(/agentic engineer/i)).toHaveCount(0)
   await expect(page.getByText(/Nis 2023 – Ağu 2026/).first()).toBeVisible()
   await expect(page.getByText('geliştiriyorum')).toHaveCount(0)

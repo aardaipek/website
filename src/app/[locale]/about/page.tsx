@@ -7,6 +7,7 @@ import { Interior, PageTitle } from '@/components/interior-frame'
 import { isLocale, localizePath, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { pageMetadata } from '@/i18n/metadata'
+import { person } from '@/lib/career'
 import styles from '../interior.module.css'
 
 type Props = { params: Promise<{ locale: string }> }
@@ -87,7 +88,7 @@ function story(locale: Locale) {
         <p>
           Bağımsız ürün stüdyom{' '}
           <InlineLink href="https://hiroostudio.app">Hiroo Studio</InlineLink>
-          ’yu yürütüyorum. Orada bir <Strong>Backend &amp; Applied AI Engineer</Strong> olarak
+          ’yu yürütüyorum. Orada <Strong>{person.title}</Strong> olarak
           çalışıyorum: ürün kararları, mimari ve son kontrol bende; kodun,
           testlerin ve dokümantasyonun büyük kısmını Claude Code ve Codex gibi
           AI ajanları, ortak stüdyo kurallarıyla benimle birlikte yazıyor. Tek
@@ -152,7 +153,7 @@ function story(locale: Locale) {
         I run{' '}
         <InlineLink href="https://hiroostudio.app">Hiroo Studio</InlineLink>,
         my independent product studio. I work there as a{' '}
-        <Strong>Backend &amp; Applied AI Engineer</Strong>: I own the product decisions, the
+        <Strong>{person.title}</Strong>: I own the product decisions, the
         architecture and the final review, while AI agents such as Claude Code
         and Codex write much of the code, tests and documentation with me under
         one shared set of studio rules. That is how one person can design,

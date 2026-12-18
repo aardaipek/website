@@ -264,26 +264,37 @@ test('public project list is only Galata Finance and Receipts with concise contr
   assert.deepEqual(projects.detailSlugs, ['galata-finance', 'receipts'])
 })
 
-test('CV html is single-column ATS from shared source, EN Istanbul, no REST API claim, no phone/projects', () => {
+test('CV html is single-column ATS from shared source, EN Istanbul, no REST API claim, no phone or separate projects section', () => {
   for (const locale of ['tr', 'en']) {
     const page = html(locale)
-    assert.match(page, /Backend &amp; Applied AI Engineer|Backend & Applied AI Engineer/)
-    assert.match(page, locale === 'tr' ? /Nisan 2026 – Bugün/ : /Apr 2026 – Present/)
+    assert.match(
+      page,
+      /Senior Software Engineer \| Applied AI &amp; Agentic Systems|Senior Software Engineer \| Applied AI & Agentic Systems/,
+    )
+    assert.match(page, locale === 'tr' ? /Nis 2026 – Bugün/ : /Apr 2026 – Present/)
     assert.match(page, locale === 'tr' ? /Nis 2023 – Ağu 2026/ : /Apr 2023 – Aug 2026/)
     assert.match(page, locale === 'tr' ? /İstanbul, UTC\+3/ : /Istanbul, UTC\+3/)
     assert.match(page, /C#\/\.NET/)
     assert.match(page, /AngularJS/)
     assert.match(page, /low-code/)
+    assert.match(page, /OAuth 2\.1\/PKCE/)
+    assert.match(page, /MCP/)
     assert.match(page, /125/)
     assert.match(page, /127/)
-    assert.match(page, /LLM evaluation/)
+    assert.match(page, /Shiploud/)
+    assert.match(page, /LLM Evaluation/)
     assert.doesNotMatch(page, /REST API|Shopthread|Seçili projeler|Selected projects|tel:/)
     assert.equal(page.includes('display:grid') || page.includes('column-count'), false)
   }
   const en = html('en')
   assert.equal(en.includes('İstanbul, UTC+3'), false)
+  assert.match(en, /I spent seven years building backend and full-stack applications/)
+  assert.match(en, /125\/127 quotes.*15 runs on 3 synthetic chats/)
+  assert.match(en, /55 seconds per script versus 218 seconds/)
   const tr = html('tr')
-  assert.match(tr, /De Marke Labs<\/h2><p>Junior Software Developer<\/p><p>Nis 2019 – Eyl 2019<\/p>/)
+  assert.match(tr, /Yedi yıldır yazılım geliştiriyorum/)
+  assert.match(tr, /3 sentetik sohbette 15 denemede üretilen 127 alıntının 125’i/)
+  assert.match(tr, /De Marke Labs<\/h3>\s*<span class="exp-role"> Junior Software Developer<\/span>\s*<\/div>\s*<span class="date"> Nis 2019 – Eyl 2019<\/span>\s*<\/div>\s*<\/article>/)
   assert.doesNotMatch(tr, /De Marke[\s\S]{0,180}katkı|De Marke[\s\S]{0,180}geliştirdim/)
 })
 
@@ -359,17 +370,14 @@ test('engineering quality uses 4-step vertical gate chain in TR and EN with no R
       assert.match(step3, /agents have to complete the required tasks before handing off/i)
     }
 
-    // Step 4: critical decisions left to human approval, non-critical merges and deploys automatic
+    // Step 4: releases require approval; automatic merge/deploy claims are absent.
     const step4 = bodies[3]
     if (locale === 'tr') {
-      assert.match(step4, /kritik kararlar insan onayına bırakılmış durumda/i)
-      assert.match(step4, /merge ve deploy/i)
-      assert.match(step4, /kritik konular harici otomatik/i)
+      assert.equal(step4, 'Yayın için onay gerekir.')
     } else {
-      assert.match(step4, /critical decisions are left to human approval/i)
-      assert.match(step4, /merges and deploys/i)
-      assert.match(step4, /automatically except for critical issues/i)
+      assert.equal(step4, 'Releases require approval.')
     }
+    assert.doesNotMatch(step4, /merge|deploy|otomatik|automatic/i)
   }
 })
 
