@@ -14,12 +14,14 @@ import {
   careerBlurb,
   education,
   engineeringQuality,
-  jobs,
+  priorJobs,
   pdfFiles,
   person,
   summary,
   skills,
-  agentPractice,
+  aiProjects,
+  hirooRole,
+  labels,
   tx,
 } from '@/lib/career'
 import { appointmentUrl } from '@/lib/meeting'
@@ -90,7 +92,8 @@ export function Profile({ locale, mode }: { locale: Locale; mode: 'home' | 'cv' 
   )
 }
 
-export function CareerContact({ locale }: { locale: Locale }) {
+function CareerContact({ locale, mode }: { locale: Locale; mode: 'home' | 'cv' }) {
+  const links = mode === 'home' ? [...person.links, { name: 'X', href: 'https://twitter.com/aardaipek' }] : person.links
   const meeting = appointmentUrl(process.env.MEETING_URL)
   const subject = locale === 'tr' ? 'Görüşme talebi' : 'Meeting request'
   return (
@@ -99,7 +102,7 @@ export function CareerContact({ locale }: { locale: Locale }) {
         <strong>{locale === 'tr' ? 'İletişim' : 'Contact'}</strong>
         <div className={styles.links}>
           <a href={mail()}>{locale === 'tr' ? 'E-posta' : 'Email'}</a>
-          {person.links.map((link) => (
+          {links.map((link) => (
             <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer">
               {link.name} <span aria-hidden="true">↗</span>
             </a>
@@ -409,38 +412,61 @@ export function HomeCareer({
           ) : null,
         }}
       />
-      <CareerContact locale={locale} />
+      <CareerContact locale={locale} mode="home" />
     </div>
   )
 }
 
 export function CvDocument({ locale }: { locale: Locale }) {
+  const headings = labels[locale]
   return (
     <div className={styles.career}>
       <Profile locale={locale} mode="cv" />
       <div className={styles.cvgrid}>
         <article className={styles.cvMain}>
           <section className={`${styles.section} ${styles.summary}`}>
-            <h2>{locale === 'tr' ? 'Profil' : 'Profile'}</h2>
             <p>{tx(locale, summary)}</p>
-            <h3>{locale === 'tr' ? 'Kodlama ajanlarıyla nasıl çalışıyorum' : 'How I work with coding agents'}</h3>
-            <p>{tx(locale, agentPractice)}</p>
           </section>
-          <section className={`${styles.section} ${styles.experience}`}>
-            <h2>{locale === 'tr' ? 'Deneyim' : 'Experience'}</h2>
-            {jobs.map((job) => (
-              <div className={styles.job} key={job.org.en}>
+          <section className={`${styles.section} ${styles.aiWork}`}>
+            <h2>{headings.selectedAi} · {hirooRole.org}</h2>
+            <p className={styles.note}>{hirooRole.role} · {tx(locale, hirooRole.period)}</p>
+            {aiProjects.map((project) => (
+              <div key={project.name}>
+                <h3>{project.name} <span>· {tx(locale, project.scope)}</span></h3>
+                <p>{tx(locale, project.text)}</p>
+              </div>
+            ))}
+          </section>
+          <section className={styles.section}>
+            <h2>{headings.priorExperience}</h2>
+            {priorJobs.map((job) => (
+              <div className={styles.job} key={job.org}>
                 <small className={styles.note}>{tx(locale, job.period)}</small>
                 <div>
-                  <h3>{tx(locale, job.org)}</h3>
+                  <h3>{job.org}</h3>
                   <p className={styles.jobRole}>{job.role}</p>
-                  {job.body ? <p>{tx(locale, job.body)}</p> : null}
+                  {job.bullets && (
+                    <ul>
+                      {job.bullets[locale].map((bullet) => <li key={bullet}>{bullet}</li>)}
+                    </ul>
+                  )}
                 </div>
               </div>
             ))}
           </section>
-          <section className={`${styles.section} ${styles.education}`}>
-            <h2>{locale === 'tr' ? 'Eğitim' : 'Education'}</h2>
+          <section className={styles.section}>
+            <h2>{headings.skills}</h2>
+            <dl className={styles.skillList}>
+              {skills.map(({ label, items }) => (
+                <div key={label.en}>
+                  <dt>{tx(locale, label)}</dt>
+                  <dd>{items.join(' · ')}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+          <section className={styles.section}>
+            <h2>{headings.education}</h2>
             <div className={styles.job}>
               <small className={styles.note}>{education.period}</small>
               <div>
@@ -462,33 +488,22 @@ export function CvDocument({ locale }: { locale: Locale }) {
               </a>
             </div>
           </section>
-          <section className={`${styles.section} ${styles.tech}`}>
-            <h2 className={styles.asideTitle}>{locale === 'tr' ? 'Beceriler' : 'Skills'}</h2>
-            <dl className={styles.skillList}>
-              {skills.map(({ label, items }) => (
-                <div key={label.en}>
-                  <dt>{tx(locale, label)}</dt>
-                  <dd>{items.join(' · ')}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
           <section className={`${styles.section} ${styles.refs}`}>
             <h2 className={styles.asideTitle}>{locale === 'tr' ? 'Bağlantılar' : 'Links'}</h2>
-            <a className={styles.item} href="https://hiroostudio.app" target="_blank" rel="noopener noreferrer">
-              <span>Hiroo Studio</span>
-              <span aria-hidden="true">↗</span>
-            </a>
-            {person.links.map((link) => (
+            {[
+              { label: person.portfolio.label, href: person.portfolio.href[locale] },
+              { label: person.email, href: mail() },
+              ...person.links,
+            ].map((link) => (
               <a key={link.href} className={styles.item} href={link.href} target="_blank" rel="noopener noreferrer">
-                <span>{link.name}</span>
+                <span>{link.label}</span>
                 <span aria-hidden="true">↗</span>
               </a>
             ))}
           </section>
         </aside>
       </div>
-      <CareerContact locale={locale} />
+      <CareerContact locale={locale} mode="cv" />
     </div>
   )
 }

@@ -6,110 +6,188 @@ export function tx(locale: Lang, copy: Copy): string {
   return copy[locale]
 }
 
-export const person = {
-  name: 'Arda İpek',
-  title: 'Senior Software Engineer | Applied AI & Agentic Systems',
-  location: { tr: 'İstanbul, UTC+3', en: 'Istanbul, UTC+3' } satisfies Copy,
-  email: 'ardaipek66@gmail.com',
-  links: [
-    { name: 'LinkedIn', href: 'https://linkedin.com/in/ardaipek' },
-    { name: 'GitHub', href: 'https://github.com/aardaipek' },
-    { name: 'X', href: 'https://twitter.com/aardaipek' },
-  ],
-} as const
-
 export const availability: Copy = {
   tr: 'İş fırsatlarına açığım',
   en: 'Open to opportunities',
 }
 
-/** Confirmed CV text. De Marke has a title and dates only; no contribution is invented. */
-export const summary: Copy = {
-  tr: 'Backend ve full-stack alanında 7 yıllık deneyime sahip Senior Software Engineer olarak Hiroo Studio’da AI destekli ürünler geliştiriyorum. Çalışmalarım MCP entegrasyonları, multimodal içerik üretimi, LLM evaluation ve ajan iş akışlarını kapsıyor. Daha önce günde yaklaşık 10 milyon olay işleyen backend sistemleri geliştirdim ve AWS altyapı maliyetlerini yaklaşık %50 düşüren geçişe katkı sağladım.',
-  en: 'Senior Software Engineer with 7 years of backend and full-stack experience, building AI-powered products at Hiroo Studio. My work spans MCP integrations, multimodal content generation, LLM evaluation and agent workflows. Previously built backend systems processing approximately 10 million events per day and contributed to a migration that reduced AWS infrastructure costs by approximately 50%.',
+export const person = {
+  name: 'Arda İpek',
+  title: 'Senior Software Engineer | Applied AI & Agentic Systems',
+  location: {
+    tr: 'İstanbul, UTC+3',
+    en: 'Istanbul, UTC+3',
+  },
+  email: 'ardaipek66@gmail.com',
+  portfolio: {
+    label: 'ardaipek.net',
+    href: {
+      tr: 'https://ardaipek.net/tr',
+      en: 'https://ardaipek.net',
+    },
+  },
+  links: [
+    { name: 'LinkedIn', label: 'linkedin.com/in/ardaipek', href: 'https://linkedin.com/in/ardaipek' },
+    { name: 'GitHub', label: 'github.com/aardaipek', href: 'https://github.com/aardaipek' },
+  ],
 }
 
-export const agentPractice: Copy = {
-  tr: 'Kodu yazan ajandan ayrı bir ajana inceleme yaptırıyorum. Bu sitede ikinci ajan, bağlantı kesildikten sonra gelen bir yanıtın eski ajan sayısını yeniden ekrana getirebildiğini fark etti. Düzeltmeden sonra aynı durumu Playwright ile test ettik. Test sonuçlarına ve koda bakıp neyi yayınlayacağıma ben karar veriyorum.',
-  en: 'I have a second agent review the first agent’s code. On this site, the reviewer spotted a bug that could bring an old agent count back on screen after the connection dropped. We added a Playwright test for that scenario. I review the code and test results before deciding what to ship.',
+export const summary = {
+  tr: 'Yedi yıldır yazılım geliştiriyorum. Martı’da ödeme sistemleri, Prisync’te e-ticaret altyapısı üzerine çalıştım. Şimdi Hiroo Studio’da finans, sohbet analizi ve içerik üretimi için yapay zekâ uygulamaları geliştiriyorum.',
+  en: 'I spent seven years building backend and full-stack applications, including payment integrations at Martı and e-commerce infrastructure at Prisync. At Hiroo Studio, I build AI tools for personal finance, chat analysis and video production.',
 }
 
-export const jobs: {
-  period: Copy
-  org: Copy
-  role: string
-  body?: Copy
-}[] = [
+export const hirooRole = {
+  org: 'Hiroo Studio',
+  role: 'Founder & Engineer',
+  period: {
+    tr: 'Nis 2026 – Bugün',
+    en: 'Apr 2026 – Present',
+  },
+}
+
+export const aiProjects = [
   {
-    period: { tr: 'Nisan 2026 – Bugün', en: 'Apr 2026 – Present' },
-    org: { tr: 'Hiroo Studio', en: 'Hiroo Studio' },
-    role: 'Founder & Engineer',
-    body: {
-      tr: 'Galata Finance’te OAuth 2.1/PKCE, yetkiye göre sınırlandırılmış okuma ve yazma araçları, idempotency, işlem günlüğü ve geri alma özellikli bir MCP sunucusu ile günlük dille işlem taslakları geliştirdim. Receipts’te iPhone’da sohbet ayrıştırma, takma ad dönüşümü, açık onay, tek kullanımlık erişim bileti ve sunucu tarafı alıntı doğrulaması kurdum (3 sentetik sohbette 15 denemede 127 alıntının 125’i doğru konuşmacıyla eşleşti). Shiploud’da metin, görsel ve video girdileriyle çalışan multimodal bir içerik hattı geliştirdim. Çıktıları katı JSON şemasıyla doğruluyor, hata veya eksik alan çıkarsa yeniden deneyip onarıyor. Medya sağlayıcılarına da adaptörlerle bağlanıyor.',
-      en: 'In Galata Finance, I built an OAuth 2.1/PKCE MCP server with scoped read/write tools, idempotency, audit logs and undo, plus natural-language transaction drafts. In Receipts, I built on-device chat parsing with alias anonymization, explicit consent, single-use tickets and server-side quote verification (125/127 quotes matched the attributed speaker across 15 runs on 3 synthetic chats). In Shiploud, I built a multimodal content pipeline across text, image and video inputs with strict JSON schema validation, retry/repair handling and media provider adapters.',
+    name: 'Galata Finance',
+    scope: {
+      tr: 'MCP erişimi ve işlem güvenliği',
+      en: 'MCP permissions and transaction safety',
+    },
+    text: {
+      tr: 'AI asistanlarının finansal kayıtlara erişmesi için OAuth 2.1/PKCE kullanan bir MCP sunucusu geliştirdim. Okuma ve yazma izinlerini ayırdım. Aynı istek tekrarlandığında ikinci bir kayıt oluşmasını önledim ve işlemleri geri alma olanağı ekledim.',
+      en: 'Built an MCP server with OAuth 2.1/PKCE to let AI assistants access financial records. Separated read and write permissions, made writes idempotent and added an undo option.',
     },
   },
   {
-    period: { tr: 'Nis 2023 – Ağu 2026', en: 'Apr 2023 – Aug 2026' },
-    org: { tr: 'Prisync', en: 'Prisync' },
-    role: 'Senior Software Developer',
-    body: {
-      tr: 'PHP’den NestJS ve React’e geçişi yönettim. İşlem hacmi artarken AWS maliyetleri yaklaşık %50 düştü. Shopify uygulamasını ve günde yaklaşık 10 milyon olayı işleyen asenkron webhook altyapısını geliştirdim.',
-      en: 'I led the migration from PHP to NestJS and React. AWS costs fell by about 50% as transaction volume grew. I built the Shopify app and an asynchronous webhook pipeline that processed about 10 million events a day.',
+    name: 'Receipts',
+    scope: {
+      tr: 'Alıntı doğrulama',
+      en: 'Quote verification',
+    },
+    text: {
+      tr: 'Sohbetleri iPhone’da ayrıştırıp isimleri takma adlarla değiştirdim. Modelin aktardığı sözleri doğru kişinin mesajlarında arayan bir kontrol geliştirdim. 3 sentetik sohbette 15 denemede üretilen 127 alıntının 125’i kaynakla eşleşti.',
+      en: 'Replaced names with aliases on the iPhone before sending chat excerpts for analysis. Built a check that matched 125/127 quotes to messages from the attributed speaker across 15 runs on 3 synthetic chats.',
     },
   },
   {
-    period: { tr: 'Nis 2021 – Nis 2023', en: 'Apr 2021 – Apr 2023' },
-    org: { tr: 'Martı', en: 'Martı' },
-    role: 'Backend Developer',
-    body: {
-      tr: 'Günde yaklaşık 100 bin yolculuğun yapıldığı platform için ödeme entegrasyonları geliştirdim. Cüzdan entegrasyonunu iOS, Android ve ürün ekipleriyle birlikte yönettim.',
-      en: 'I built payment integrations for a platform handling about 100,000 rides a day. I led the wallet integration across the iOS, Android and product teams.',
+    name: 'Shiploud',
+    scope: {
+      tr: 'Video üretimi ve model seçimi',
+      en: 'Video production and model selection',
     },
-  },
-  {
-    period: { tr: 'Eyl 2019 – Nis 2021', en: 'Sep 2019 – Apr 2021' },
-    org: { tr: 'PrimeApps (Jitterbit)', en: 'PrimeApps (Jitterbit)' },
-    role: 'Software Developer',
-    body: {
-      tr: 'ERP ve İK low-code uygulamalarını C#/.NET ve AngularJS ile geliştirdim.',
-      en: 'I built ERP and HR low-code applications with C#/.NET and AngularJS.',
+    text: {
+      tr: 'Senaryo, seslendirme ve video kliplerini tek bir üretim akışında birleştirdim. Üç Türkçe kanal için 4 modeli karşılaştırıp senaryo uzunluğu hedefini karşılayan iki modelden daha hızlı olanı seçtim.',
+      en: 'Connected scriptwriting, speech synthesis and video generation in one workflow. In a 4-model comparison across three Turkish channels, two models met the script length target every time. The faster one averaged 55 seconds per script versus 218 seconds.',
     },
-  },
-  {
-    period: { tr: 'Nis 2019 – Eyl 2019', en: 'Apr 2019 – Sep 2019' },
-    org: { tr: 'De Marke Labs', en: 'De Marke Labs' },
-    role: 'Junior Software Developer',
   },
 ]
 
-export const education = {
-  period: '2014–2018',
-  org: { tr: 'Haliç Üniversitesi', en: 'Haliç University' },
-  program: {
-    tr: 'İşletme Enformatiği, Lisans',
-    en: 'Bachelor’s degree in Business Informatics',
+// Prior chronological roles (De Marke Labs intentionally has title and dates only).
+export const priorJobs = [
+  {
+    org: 'Prisync',
+    role: 'Senior Software Developer',
+    period: {
+      tr: 'Nis 2023 – Ağu 2026',
+      en: 'Apr 2023 – Aug 2026',
+    },
+    bullets: {
+      tr: [
+        'PHP’den NestJS ve React’e geçişi yönettim. İşlem hacmi artarken AWS maliyetleri yaklaşık %50 düştü.',
+        'Shopify uygulamasını ve günde yaklaşık 10 milyon olay işleyen asenkron webhook altyapısını geliştirdim.',
+      ],
+      en: [
+        'Led the migration from PHP to NestJS and React. AWS costs dropped by ~50% as transaction volume grew.',
+        'Built the Shopify app and an asynchronous webhook pipeline handling ~10M events/day.',
+      ],
+    },
   },
-}
+  {
+    org: 'Martı',
+    role: 'Backend Developer',
+    period: {
+      tr: 'Nis 2021 – Nis 2023',
+      en: 'Apr 2021 – Apr 2023',
+    },
+    bullets: {
+      tr: [
+        'Günde yaklaşık 100 bin yolculuğun yapıldığı platformda ödeme entegrasyonları geliştirdim.',
+        'Cüzdan entegrasyonunu iOS, Android ve ürün ekipleriyle birlikte yürüttüm.',
+      ],
+      en: [
+        'Built payment integrations for a platform handling ~100k rides/day.',
+        'Coordinated wallet integration across iOS, Android, and product teams.',
+      ],
+    },
+  },
+  {
+    org: 'PrimeApps (Jitterbit)',
+    role: 'Software Developer',
+    period: {
+      tr: 'Eyl 2019 – Nis 2021',
+      en: 'Sep 2019 – Apr 2021',
+    },
+    bullets: {
+      tr: ['C#/.NET ve AngularJS ile ERP ve İK low-code uygulamaları geliştirdim.'],
+      en: ['Built ERP and HR low-code applications in C#/.NET and AngularJS.'],
+    },
+  },
+  {
+    org: 'De Marke Labs',
+    role: 'Junior Software Developer',
+    period: {
+      tr: 'Nis 2019 – Eyl 2019',
+      en: 'Apr 2019 – Sep 2019',
+    },
+    bullets: null,
+  },
+]
 
 export const skills = [
   {
-    label: { tr: 'Applied AI & Ajanlar', en: 'Applied AI & Agents' },
-    items: ['MCP', 'Tool Calling', 'Structured Outputs', 'Output Validation', 'Multimodal AI', 'LLM evaluation', 'Claude Code', 'Codex'],
+    label: { tr: 'Applied AI', en: 'Applied AI' },
+    items: ['MCP', 'Tool Calling', 'Structured Outputs', 'Output Validation', 'Multimodal AI', 'LLM Evaluation'],
   },
   {
     label: { tr: 'Backend', en: 'Backend' },
     items: ['TypeScript', 'Node.js', 'NestJS', 'OAuth 2.1 / PKCE', 'Idempotency'],
   },
   {
-    label: { tr: 'Veri ve altyapı', en: 'Data & infrastructure' },
+    label: { tr: 'Veri & Altyapı', en: 'Data & Infra' },
     items: ['PostgreSQL', 'Redis', 'AWS'],
   },
   {
-    label: { tr: 'Web ve mobil', en: 'Web & mobile' },
+    label: { tr: 'Web & Mobil', en: 'Web & Mobile' },
     items: ['React', 'Next.js', 'SwiftUI'],
   },
 ]
+
+export const education = {
+  org: {
+    tr: 'Haliç Üniversitesi',
+    en: 'Haliç University',
+  },
+  program: {
+    tr: 'İşletme Enformatiği, Lisans',
+    en: 'Bachelor’s degree in Business Informatics',
+  },
+  period: '2014–2018',
+}
+
+export const labels = {
+  tr: {
+    priorExperience: 'ÖNCEKİ DENEYİM',
+    selectedAi: 'SEÇİLİ AI ÇALIŞMALARI',
+    skills: 'TEKNİK YETKİNLİKLER',
+    education: 'EĞİTİM',
+  },
+  en: {
+    priorExperience: 'PRIOR EXPERIENCE',
+    selectedAi: 'SELECTED AI WORK',
+    skills: 'TECHNICAL SKILLS',
+    education: 'EDUCATION',
+  },
+}
 
 /** Dated benchmark. Not a live counter. */
 export const quoteBenchmark = {

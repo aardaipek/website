@@ -264,14 +264,14 @@ test('public project list is only Galata Finance and Receipts with concise contr
   assert.deepEqual(projects.detailSlugs, ['galata-finance', 'receipts'])
 })
 
-test('CV html is single-column ATS from shared source, EN Istanbul, no REST API claim, no phone/projects', () => {
+test('CV html is single-column ATS from shared source, EN Istanbul, no REST API claim, no phone or separate projects section', () => {
   for (const locale of ['tr', 'en']) {
     const page = html(locale)
     assert.match(
       page,
       /Senior Software Engineer \| Applied AI &amp; Agentic Systems|Senior Software Engineer \| Applied AI & Agentic Systems/,
     )
-    assert.match(page, locale === 'tr' ? /Nisan 2026 – Bugün/ : /Apr 2026 – Present/)
+    assert.match(page, locale === 'tr' ? /Nis 2026 – Bugün/ : /Apr 2026 – Present/)
     assert.match(page, locale === 'tr' ? /Nis 2023 – Ağu 2026/ : /Apr 2023 – Aug 2026/)
     assert.match(page, locale === 'tr' ? /İstanbul, UTC\+3/ : /Istanbul, UTC\+3/)
     assert.match(page, /C#\/\.NET/)
@@ -282,21 +282,19 @@ test('CV html is single-column ATS from shared source, EN Istanbul, no REST API 
     assert.match(page, /125/)
     assert.match(page, /127/)
     assert.match(page, /Shiploud/)
-    assert.match(page, /LLM evaluation/)
+    assert.match(page, /LLM Evaluation/)
     assert.doesNotMatch(page, /REST API|Shopthread|Seçili projeler|Selected projects|tel:/)
     assert.equal(page.includes('display:grid') || page.includes('column-count'), false)
   }
   const en = html('en')
   assert.equal(en.includes('İstanbul, UTC+3'), false)
-  assert.equal(
-    en.includes(
-      'Senior Software Engineer with 7 years of backend and full-stack experience, building AI-powered products at Hiroo Studio. My work spans MCP integrations, multimodal content generation, LLM evaluation and agent workflows. Previously built backend systems processing approximately 10 million events per day and contributed to a migration that reduced AWS infrastructure costs by approximately 50%.',
-    ),
-    true,
-  )
+  assert.match(en, /I spent seven years building backend and full-stack applications/)
+  assert.match(en, /125\/127 quotes.*15 runs on 3 synthetic chats/)
+  assert.match(en, /55 seconds per script versus 218 seconds/)
   const tr = html('tr')
-  assert.match(tr, /7 yıllık deneyime sahip Senior Software Engineer/)
-  assert.match(tr, /De Marke Labs<\/h2><p>Junior Software Developer<\/p><p>Nis 2019 – Eyl 2019<\/p>/)
+  assert.match(tr, /Yedi yıldır yazılım geliştiriyorum/)
+  assert.match(tr, /3 sentetik sohbette 15 denemede üretilen 127 alıntının 125’i/)
+  assert.match(tr, /De Marke Labs<\/h3>\s*<span class="exp-role"> Junior Software Developer<\/span>\s*<\/div>\s*<span class="date"> Nis 2019 – Eyl 2019<\/span>\s*<\/div>\s*<\/article>/)
   assert.doesNotMatch(tr, /De Marke[\s\S]{0,180}katkı|De Marke[\s\S]{0,180}geliştirdim/)
 })
 

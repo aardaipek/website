@@ -1,3 +1,4 @@
+import { summary } from '../src/lib/career'
 import { expect, test } from '@playwright/test'
 import { darkShot, noOverflow, open, proof, settleImages, shot } from './proof'
 
@@ -59,6 +60,7 @@ for (const view of pages) {
     test(`${view.name} ${size.name}`, async ({ page }) => {
       await open(page, view.path, size.width)
       await expect(page.locator('h1')).toContainText('Arda')
+      await expect(page.getByText(view.path === '/' ? summary.en : summary.tr, { exact: true })).toBeVisible()
       await expect(page.getByText('125 / 127')).toHaveCount(0)
       await expect(
         page.getByText(
@@ -290,10 +292,22 @@ for (const view of [
       await expect(page.locator('a[href="/cv/arda-ipek-tr.pdf"]')).toBeVisible()
       await expect(page.locator('a[href^="tel:"]')).toHaveCount(0)
 
-      await expect(page.locator('aside dl dt')).toHaveCount(4)
-      await expect(page.getByText(/Playwright/)).toBeVisible()
+      await expect(page.locator('article dl dt')).toHaveCount(4)
+      const tr = view.path === '/tr/cv'
+      await expect(page.locator('a[href*="twitter.com"], a[href*="://x.com"]')).toHaveCount(0)
+      const cv = page.locator('article')
+      await expect(cv.getByText(tr ? summary.tr : summary.en, { exact: true })).toBeVisible()
+      await expect(cv.locator('h2')).toHaveText(tr
+        ? ['SEÇİLİ AI ÇALIŞMALARI · Hiroo Studio', 'ÖNCEKİ DENEYİM', 'TEKNİK YETKİNLİKLER', 'EĞİTİM']
+        : ['SELECTED AI WORK · Hiroo Studio', 'PRIOR EXPERIENCE', 'TECHNICAL SKILLS', 'EDUCATION'])
+      await expect(cv.locator('h3')).toContainText(['Galata Finance', 'Receipts', 'Shiploud', 'Prisync', 'Martı', 'PrimeApps', 'De Marke Labs', 'Haliç'])
+      await expect(cv).not.toContainText(/Playwright|coding agents|Kodlama ajanlarıyla/)
+      await expect(cv).toContainText(tr ? '3 sentetik sohbette' : '15 runs on 3 synthetic chats')
+      await expect(page.locator('aside a:not([download])')).toHaveText([
+        /ardaipek.net/, /ardaipek66@gmail.com/, /linkedin.com/, /github.com/,
+      ])
       const mainBox = await page.locator('article section').first().boundingBox()
-      const sideBox = await page.locator('aside dl').boundingBox()
+      const sideBox = await page.locator('aside a[href^="mailto:"]').boundingBox()
       expect(mainBox).not.toBeNull()
       expect(sideBox).not.toBeNull()
       if (size.width >= 728) {
@@ -721,11 +735,7 @@ test('about and metadata use Senior Software Engineer | Applied AI & Agentic Sys
 
   await page.goto('/cv')
   await expect(page.getByText(approvedTitle).first()).toBeVisible()
-  await expect(
-    page.getByText(
-      'Senior Software Engineer with 7 years of backend and full-stack experience, building AI-powered products at Hiroo Studio. My work spans MCP integrations, multimodal content generation, LLM evaluation and agent workflows. Previously built backend systems processing approximately 10 million events per day and contributed to a migration that reduced AWS infrastructure costs by approximately 50%.',
-    ),
-  ).toBeVisible()
+  await expect(page.getByText(summary.en, { exact: true })).toBeVisible()
 
   await page.goto('/about')
   await expect(page.getByText(approvedTitle)).toBeVisible()

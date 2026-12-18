@@ -7,9 +7,9 @@ const footerLinks = [
 ]
 
 /** Site pages kept out of the top menu (Bookshelf, Resources), already localized. */
-type Props = { pages: { href: string; label: string }[] }
+type Props = { pages: { href: string; label: string }[]; showSocialLinks: boolean }
 
-export function Footer({ pages }: Props) {
+export function Footer({ pages, showSocialLinks }: Props) {
   return (
     <footer className="w-full max-w-[1200px] mx-auto px-5 py-8 min-[700px]:px-6 min-[1120px]:px-8">
       <div className="border-t border-stone-200 dark:border-stone-800 pt-8">
@@ -25,7 +25,7 @@ export function Footer({ pages }: Props) {
                 {label}
               </Link>
             ))}
-            {footerLinks.map(({ name, href }) => (
+            {showSocialLinks && footerLinks.map(({ name, href }) => (
               <a
                 key={name}
                 href={href}

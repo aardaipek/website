@@ -485,7 +485,11 @@
   text-wrap: pretty;
 }
 
-.summary h3 {
+.aiWork h2 {
+  margin-bottom: 4px;
+}
+
+.aiWork h3 {
   margin: 22px 0 6px;
   font-size: 18px;
 }
@@ -523,6 +527,28 @@
   grid-template-columns: 144px minmax(0, 1fr);
   gap: 24px;
   padding: 20px 0;
+}
+
+.aiWork h3 span {
+  font-weight: 500;
+  color: var(--accent);
+  letter-spacing: normal;
+}
+
+.aiWork div p,
+.job ul {
+  color: var(--note);
+  max-width: 68ch;
+}
+
+.job ul {
+  margin-top: 8px;
+  list-style: disc;
+  padding-inline-start: 1.2em;
+}
+
+.job li + li {
+  margin-top: 6px;
 }
 
 .job + .job {
@@ -937,7 +963,6 @@
   .cvMain, .cvSide { display: contents; }
   .downloads { order: -3; }
   .summary { order: -2; }
-  .tech { order: -1; }
   .pdf { margin-bottom: 0; }
 }
 

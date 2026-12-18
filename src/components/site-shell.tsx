@@ -42,7 +42,7 @@ export function SiteShell({
       <main id="main-content" tabIndex={-1} className={`flex-1 min-w-0 ${shell} py-8`}>
         {children}
       </main>
-      <Footer pages={footerPages} />
+      <Footer pages={footerPages} showSocialLinks={path !== '/cv'} />
     </>
   )
 }

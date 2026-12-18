@@ -13,8 +13,8 @@ test('CV html keeps the address and does not show a mailto prefix', () => {
     const page = html(locale)
     assert.match(page, /<a href="mailto:ardaipek66@gmail.com">ardaipek66@gmail.com<\/a>/)
     assert.doesNotMatch(page, />mailto:/)
-    assert.match(page, /font-family:\s*Arial/)
-    assert.match(page, /font-kerning:\s*none/)
+    assert.match(page, /font-family:\s*'Avenir Next', 'Helvetica Neue', Arial/)
+    assert.match(page, /font-variant-ligatures:\s*none/)
   }
 })
 
@@ -22,7 +22,14 @@ test('generated CV PDFs are single-page, keep an openable mailto link and no oth
   for (const file of ['public/cv/arda-ipek-en.pdf', 'public/cv/arda-ipek-tr.pdf']) {
     const text = fs.readFileSync(path.join(root, file)).toString('latin1')
     assert.equal(text.match(/\/Type\s*\/Page\b/g)?.length, 1, `${file} must be single-page`)
-    assert.equal(text.includes(link), true)
+    const box = text.match(/\/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/)
+    assert.ok(box && Math.abs(Number(box[1]) - 595) < 1 && Math.abs(Number(box[2]) - 842) < 1)
+    assert.deepEqual(text.match(/\/URI \([^)]+\)/g), [
+      file.endsWith('-tr.pdf') ? '/URI (https://ardaipek.net/tr)' : '/URI (https://ardaipek.net/)',
+      link,
+      '/URI (https://linkedin.com/in/ardaipek)',
+      '/URI (https://github.com/aardaipek)',
+    ])
     assert.equal(text.replace(link, '').includes('mailto:'), false)
   }
 })
