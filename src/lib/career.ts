@@ -76,8 +76,8 @@ export const aiProjects = [
       en: 'Video production and model selection',
     },
     text: {
-      tr: 'Senaryo, seslendirme ve video kliplerini tek bir üretim akışında birleştirdim. Üç Türkçe kanal için 4 modeli karşılaştırıp senaryo uzunluğu hedefini karşılayan iki modelden daha hızlı olanı seçtim.',
-      en: 'Connected scriptwriting, speech synthesis and video generation in one workflow. In a 4-model comparison across three Turkish channels, two models met the script length target every time. The faster one averaged 55 seconds per script versus 218 seconds.',
+      tr: 'Senaryo, seslendirme ve video kliplerini tek bir üretim akışında birleştirdim. Üç Türkçe kanal için 4 modeli karşılaştırdım. İki model de üç kanalın tamamında senaryo uzunluğu hedefini karşıladı.',
+      en: 'Connected scriptwriting, speech synthesis and video generation in one workflow. In a 4-model comparison across three Turkish channels, two models met the script length target every time.',
     },
   },
 ]
