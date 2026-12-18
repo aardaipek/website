@@ -418,6 +418,27 @@ a.row:focus-visible {
   color: var(--ink);
 }
 
+.body :global(.prose p) {
+  margin-bottom: 20px;
+}
+
+.body :global(.prose h2) {
+  margin: 40px 0 16px;
+}
+
+.body :global(.prose h3) {
+  margin: 32px 0 12px;
+}
+
+.body :global(.prose > h2:first-child),
+.body :global(.prose > h3:first-child) {
+  margin-top: 0;
+}
+
+.body :global(.prose blockquote p:last-child) {
+  margin-bottom: 0;
+}
+
 .body :global(.prose img) {
   max-width: 100%;
   height: auto;
