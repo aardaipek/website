@@ -18,9 +18,10 @@ test('CV html keeps the address and does not show a mailto prefix', () => {
   }
 })
 
-test('generated CV PDFs keep an openable mailto link and no other mailto text', () => {
+test('generated CV PDFs are single-page, keep an openable mailto link and no other mailto text', () => {
   for (const file of ['public/cv/arda-ipek-en.pdf', 'public/cv/arda-ipek-tr.pdf']) {
     const text = fs.readFileSync(path.join(root, file)).toString('latin1')
+    assert.equal(text.match(/\/Type\s*\/Page\b/g)?.length, 1, `${file} must be single-page`)
     assert.equal(text.includes(link), true)
     assert.equal(text.replace(link, '').includes('mailto:'), false)
   }

@@ -8,7 +8,7 @@ export function tx(locale: Lang, copy: Copy): string {
 
 export const person = {
   name: 'Arda İpek',
-  title: 'Backend & Applied AI Engineer',
+  title: 'Senior Software Engineer | Applied AI & Agentic Systems',
   location: { tr: 'İstanbul, UTC+3', en: 'Istanbul, UTC+3' } satisfies Copy,
   email: 'ardaipek66@gmail.com',
   links: [
@@ -25,8 +25,8 @@ export const availability: Copy = {
 
 /** Confirmed CV text. De Marke has a title and dates only; no contribution is invented. */
 export const summary: Copy = {
-  tr: '7 yıl backend ve full-stack geliştirme yaptım. Hiroo Studio’da mimariyi ben belirliyorum. Kodlama ajanlarına işi bölüp veriyorum ve son kod incelemesini kendim yapıyorum.',
-  en: 'I spent 7 years in backend and full-stack roles. At Hiroo Studio, I design the architecture, split the work among coding agents and review the code before release.',
+  tr: 'Backend ve full-stack alanında 7 yıllık deneyime sahip Senior Software Engineer olarak Hiroo Studio’da AI destekli ürünler geliştiriyorum. Çalışmalarım MCP entegrasyonları, multimodal içerik üretimi, LLM evaluation ve ajan iş akışlarını kapsıyor. Daha önce günde yaklaşık 10 milyon olay işleyen backend sistemleri geliştirdim ve AWS altyapı maliyetlerini yaklaşık %50 düşüren geçişe katkı sağladım.',
+  en: 'Senior Software Engineer with 7 years of backend and full-stack experience, building AI-powered products at Hiroo Studio. My work spans MCP integrations, multimodal content generation, LLM evaluation and agent workflows. Previously built backend systems processing approximately 10 million events per day and contributed to a migration that reduced AWS infrastructure costs by approximately 50%.',
 }
 
 export const agentPractice: Copy = {
@@ -45,8 +45,8 @@ export const jobs: {
     org: { tr: 'Hiroo Studio', en: 'Hiroo Studio' },
     role: 'Founder & Engineer',
     body: {
-      tr: 'Receipts’te sohbetleri iPhone’da ayrıştırıp isimleri takma adlarla değiştirdim. AI analizi için açık onay ve tek kullanımlık erişim şartı koydum. 3 sentetik sohbette 15 deneme yaptım. 127 alıntının 125’i doğru kişinin mesajıyla eşleşti. Galata Finance’te kullanıcıların günlük dille yazdığı işlemleri kaydetmek için bir dil modeli kullandım.',
-      en: 'In Receipts, I built on-device chat parsing, replaced names with aliases and required explicit consent and a single-use ticket for AI analysis. Across 15 runs on 3 synthetic chats, 125 of 127 quotes matched a message from the attributed speaker. In Galata Finance, I used an LLM to let people log transactions in everyday language.',
+      tr: 'Galata Finance’te OAuth 2.1/PKCE, yetkiye göre sınırlandırılmış okuma ve yazma araçları, idempotency, işlem günlüğü ve geri alma özellikli bir MCP sunucusu ile günlük dille işlem taslakları geliştirdim. Receipts’te iPhone’da sohbet ayrıştırma, takma ad dönüşümü, açık onay, tek kullanımlık erişim bileti ve sunucu tarafı alıntı doğrulaması kurdum (3 sentetik sohbette 15 denemede 127 alıntının 125’i doğru konuşmacıyla eşleşti). Shiploud’da metin, görsel ve video girdileriyle çalışan multimodal bir içerik hattı geliştirdim. Çıktıları katı JSON şemasıyla doğruluyor, hata veya eksik alan çıkarsa yeniden deneyip onarıyor. Medya sağlayıcılarına da adaptörlerle bağlanıyor.',
+      en: 'In Galata Finance, I built an OAuth 2.1/PKCE MCP server with scoped read/write tools, idempotency, audit logs and undo, plus natural-language transaction drafts. In Receipts, I built on-device chat parsing with alias anonymization, explicit consent, single-use tickets and server-side quote verification (125/127 quotes matched the attributed speaker across 15 runs on 3 synthetic chats). In Shiploud, I built a multimodal content pipeline across text, image and video inputs with strict JSON schema validation, retry/repair handling and media provider adapters.',
     },
   },
   {
@@ -93,10 +93,22 @@ export const education = {
 }
 
 export const skills = [
-  { label: { tr: 'Backend', en: 'Backend' }, items: ['TypeScript', 'Node.js', 'NestJS'] },
-  { label: { tr: 'Veri ve altyapı', en: 'Data & infrastructure' }, items: ['PostgreSQL', 'Redis', 'AWS'] },
-  { label: { tr: 'Web ve mobil', en: 'Web & mobile' }, items: ['React', 'SwiftUI'] },
-  { label: { tr: 'Yapay zekâ', en: 'Applied AI' }, items: ['Claude Code', 'Codex', 'LLM evaluation'] },
+  {
+    label: { tr: 'Applied AI & Ajanlar', en: 'Applied AI & Agents' },
+    items: ['MCP', 'Tool Calling', 'Structured Outputs', 'Output Validation', 'Multimodal AI', 'LLM evaluation', 'Claude Code', 'Codex'],
+  },
+  {
+    label: { tr: 'Backend', en: 'Backend' },
+    items: ['TypeScript', 'Node.js', 'NestJS', 'OAuth 2.1 / PKCE', 'Idempotency'],
+  },
+  {
+    label: { tr: 'Veri ve altyapı', en: 'Data & infrastructure' },
+    items: ['PostgreSQL', 'Redis', 'AWS'],
+  },
+  {
+    label: { tr: 'Web ve mobil', en: 'Web & mobile' },
+    items: ['React', 'Next.js', 'SwiftUI'],
+  },
 ]
 
 /** Dated benchmark. Not a live counter. */

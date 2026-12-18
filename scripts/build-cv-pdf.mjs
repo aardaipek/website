@@ -25,12 +25,12 @@ export function html(locale) {
 <meta charset="utf-8">
 <title>${person.name} — CV</title>
 <style>
-  @page { size: A4; margin: 15mm; }
+  @page { size: A4; margin: 13mm 14mm; }
   html, body { margin: 0; }
   body {
     font-family: Arial, Helvetica, sans-serif;
-    font-size: 11pt;
-    line-height: 1.42;
+    font-size: 10.3pt;
+    line-height: 1.38;
     color: #232932;
     hyphens: none;
     font-kerning: none;
@@ -39,22 +39,22 @@ export function html(locale) {
     -webkit-print-color-adjust: exact;
   }
   h1, h2, p, ul { margin: 0; }
-  h1 { font-size: 25pt; line-height: 1.1; letter-spacing: -.65pt; }
-  header { border-bottom: 1.5pt solid #965012; padding-bottom: 9pt; }
-  header p { font-size: 12pt; font-weight: bold; margin: 3pt 0; }
-  header span, section p:nth-child(3) { color: #485461; font-weight: normal; font-size: 9.5pt; display: inline; }
+  h1 { font-size: 23pt; line-height: 1.1; letter-spacing: -.6pt; }
+  header { border-bottom: 1.5pt solid #965012; padding-bottom: 7pt; }
+  header p { font-size: 11pt; font-weight: bold; margin: 3pt 0; }
+  header span, section p:nth-child(3) { color: #485461; font-weight: normal; font-size: 9.2pt; display: inline; }
   header span::before, section p:nth-child(3)::before { content: '  ·  '; white-space: pre; }
-  .practice { margin-top: 5pt; }
+  .practice { margin-top: 4.5pt; }
   ul { display: flex; justify-content: space-between; padding: 0; list-style: none; font-size: 9pt; }
   a { color: #354551; text-decoration: none; white-space: nowrap; }
-  body > h2 { color: #83400c; font-size: 11pt; letter-spacing: .5pt; margin: 12pt 0 4pt; }
-  body > h2:not(:first-of-type) { border-top: .6pt solid #d2d6d9; padding-top: 8pt; }
+  body > h2 { color: #83400c; font-size: 10.5pt; letter-spacing: .5pt; margin: 10pt 0 3.5pt; }
+  body > h2:not(:first-of-type) { border-top: .6pt solid #d2d6d9; padding-top: 6.5pt; }
   section { break-inside: avoid; }
-  section + section { margin-top: 9pt; }
-  section h2, section p:nth-child(2) { display: inline; font-size: 11pt; }
+  section + section { margin-top: 7.5pt; }
+  section h2, section p:nth-child(2) { display: inline; font-size: 10.5pt; }
   section p:nth-child(2)::before { content: '  /  '; white-space: pre; color: #687580; }
   section p:nth-child(4) { margin-top: 2pt; }
-  .skills { line-height: 1.48; }
+  .skills { line-height: 1.42; }
 </style>
 <header>
 <h1>${person.name}</h1>

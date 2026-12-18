@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { CvDocument } from '@/components/career-home'
 import { isLocale } from '@/i18n/config'
 import { pageMetadata } from '@/i18n/metadata'
+import { person } from '@/lib/career'
 
 type Props = { params: Promise<{ locale: string }> }
 
@@ -13,8 +14,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: 'CV',
     description:
       locale === 'tr'
-        ? 'Arda İpek’in deneyimi: Hiroo Studio, Prisync, Martı, PrimeApps ve De Marke Labs.'
-        : 'Arda İpek’s experience: Hiroo Studio, Prisync, Martı, PrimeApps and De Marke Labs.',
+        ? `${person.name} — ${person.title}. Hiroo Studio, Prisync, Martı, PrimeApps ve De Marke Labs deneyimi.`
+        : `${person.name} — ${person.title}. Experience across Hiroo Studio, Prisync, Martı, PrimeApps and De Marke Labs.`,
   })
 }
 

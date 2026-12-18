@@ -6,6 +6,7 @@ import { isLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { pageMetadata } from '@/i18n/metadata'
 import { getActiveAgents, getAgentStats } from '@/lib/agent-metrics'
+import { person } from '@/lib/career'
 import { getProjects } from '@/lib/projects'
 import { getAllPosts, isInvestmentCategory } from '@/lib/writing'
 
@@ -16,7 +17,7 @@ type Props = { params: Promise<{ locale: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
   if (!isLocale(locale)) return {}
-  const title = 'Arda İpek · Backend & Applied AI Engineer'
+  const title = `${person.name} · ${person.title}`
   const meta = pageMetadata(locale, '/', {
     title,
     description: getDictionary(locale).meta.description,

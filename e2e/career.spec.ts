@@ -704,22 +704,38 @@ test('mobile menu closes with Escape', async ({ page }) => {
   await expect(toggle).toBeFocused()
 })
 
-test('about and metadata use Backend & Applied AI Engineer and omit unfinished products', async ({ page }) => {
-  for (const path of ['/', '/tr', '/about', '/tr/about', '/projects', '/tr/projects']) {
+test('about and metadata use Senior Software Engineer | Applied AI & Agentic Systems and omit unfinished products', async ({ page }) => {
+  const approvedTitle = 'Senior Software Engineer | Applied AI & Agentic Systems'
+  for (const path of ['/', '/tr', '/cv', '/tr/cv', '/about', '/tr/about', '/projects', '/tr/projects']) {
     await page.goto(path)
     const desc = await page.locator('meta[name="description"]').getAttribute('content')
     expect(desc || '').not.toMatch(/agentic engineer/i)
+    if (path === '/' || path === '/tr' || path === '/cv' || path === '/tr/cv') {
+      expect(desc || '').toContain(approvedTitle)
+    }
   }
 
+  await page.goto('/')
+  await expect(page).toHaveTitle(`Arda İpek · ${approvedTitle}`)
+  await expect(page.getByText(approvedTitle).first()).toBeVisible()
+
+  await page.goto('/cv')
+  await expect(page.getByText(approvedTitle).first()).toBeVisible()
+  await expect(
+    page.getByText(
+      'Senior Software Engineer with 7 years of backend and full-stack experience, building AI-powered products at Hiroo Studio. My work spans MCP integrations, multimodal content generation, LLM evaluation and agent workflows. Previously built backend systems processing approximately 10 million events per day and contributed to a migration that reduced AWS infrastructure costs by approximately 50%.',
+    ),
+  ).toBeVisible()
+
   await page.goto('/about')
-  await expect(page.getByText('Backend & Applied AI Engineer')).toBeVisible()
+  await expect(page.getByText(approvedTitle)).toBeVisible()
   await expect(page.getByText(/agentic engineer/i)).toHaveCount(0)
   await expect(page.getByText(/Senior Software Developer at Prisync from April 2023 to August 2026/)).toBeVisible()
   await expect(page.getByText(/Shopthread|Place Timer|Shiploud/)).toHaveCount(0)
   await expect(page.getByText(/Outside of work/)).toHaveCount(0)
 
   await page.goto('/tr/about')
-  await expect(page.getByText('Backend & Applied AI Engineer')).toBeVisible()
+  await expect(page.getByText(approvedTitle)).toBeVisible()
   await expect(page.getByText(/agentic engineer/i)).toHaveCount(0)
   await expect(page.getByText(/Nis 2023 – Ağu 2026/).first()).toBeVisible()
   await expect(page.getByText('geliştiriyorum')).toHaveCount(0)
