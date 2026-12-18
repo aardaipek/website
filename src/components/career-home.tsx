@@ -4,7 +4,7 @@ import type { Locale } from '@/i18n/config'
 import { localizePath } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import type { AgentStats } from '@/lib/agent-metrics'
-import { FRESH_FOR, type ActiveAgentsSample } from '@/lib/agent-activity'
+import type { ActiveAgentsSample } from '@/lib/agent-activity'
 import { formatCount } from '@/lib/format-count'
 import { formatDate } from '@/lib/format'
 import { getCategoryLabel, getLanguageLabel, type Post } from '@/lib/writing'
@@ -130,28 +130,6 @@ export function CareerContact({ locale }: { locale: Locale }) {
   )
 }
 
-function usageUpdated(locale: Locale, sampledAt: number | null): string | null {
-  if (sampledAt === null || !Number.isFinite(sampledAt)) return null
-  if (sampledAt > Date.now() || Date.now() - sampledAt > FRESH_FOR) {
-    const when =
-      sampledAt > Date.now()
-        ? null
-        : new Intl.DateTimeFormat(locale === 'tr' ? 'tr-TR' : 'en-GB', {
-            timeZone: 'Europe/Istanbul',
-            day: 'numeric',
-            month: 'short',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-            hourCycle: 'h23',
-            timeZoneName: 'short',
-          }).format(sampledAt)
-    if (!when) return locale === 'tr' ? 'Son güncelleme bilinmiyor.' : 'Last update unknown.'
-    return locale === 'tr' ? `Son güncelleme ${when}. Bu kayıt güncel değil.` : `Last update ${when}. This record is not current.`
-  }
-  return null
-}
-
 function Usage({
   locale,
   stats,
@@ -164,14 +142,12 @@ function Usage({
   retryHref: string
 }) {
   const t = getDictionary(locale).stats
-  const stale = usageUpdated(locale, stats?.sampledAt ?? null)
   return (
     <section className={`${styles.section} ${styles.usage}`} aria-labelledby="usage-title">
       <h2 id="usage-title" className={styles.asideTitle}>
         {t.title}
       </h2>
       <p className={styles.note}>{t.period}</p>
-      {stale ? <p className={styles.note}>{stale}</p> : null}
       <ul className={styles.metricList}>
         {stats?.tokens ? (
           <li className={styles.metricRow} data-metric="tokens">

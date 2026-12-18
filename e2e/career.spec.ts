@@ -66,12 +66,15 @@ for (const view of pages) {
         ),
       ).toHaveCount(0)
 
-      // A1: Single compact AI usage block, no separate orchestration heading or Sources line
+      // A1: Single compact AI usage block, no separate orchestration heading, Sources line, or stale/last-update note
       const usageSection = page.locator('section[aria-labelledby="usage-title"]')
       await expect(usageSection).toBeVisible()
       await expect(usageSection.locator('#usage-title')).toHaveText(view.usageTitle)
       await expect(usageSection.getByText(view.usagePeriod)).toBeVisible()
       await expect(usageSection.getByText(/Kaynaklar|Sources|Claude Code/)).toHaveCount(0)
+      await expect(
+        usageSection.getByText(/Son güncelleme|Bu kayıt güncel değil|Last update|This record is not current/),
+      ).toHaveCount(0)
       await expect(page.locator('#orchestration-title')).toHaveCount(0)
 
       // Verify metric order inside the single compact AI usage list when metrics are loaded

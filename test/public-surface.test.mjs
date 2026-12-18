@@ -372,3 +372,14 @@ test('engineering quality uses 4-step vertical gate chain in TR and EN with no R
     }
   }
 })
+
+test('AI usage block does not render stale or last-update notice in TR or EN', () => {
+  const careerHomeSource = fs.readFileSync(
+    new URL('../src/components/career-home.tsx', import.meta.url),
+    'utf8',
+  )
+  assert.doesNotMatch(
+    careerHomeSource,
+    /usageUpdated|Son güncelleme|Bu kayıt güncel değil|Last update|This record is not current/,
+  )
+})
