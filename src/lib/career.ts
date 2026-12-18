@@ -276,8 +276,8 @@ export const engineeringQuality: {
     {
       title: { tr: 'Merge ve yayın', en: 'Merge and release' },
       body: {
-        tr: 'Kritik kararlar insan onayına bırakılmış durumda, merge ve deploy kritik konular harici otomatik çıkıyor.',
-        en: 'Critical decisions are left to human approval, and merges and deploys go out automatically except for critical issues.',
+        tr: 'Yayın için onay gerekir.',
+        en: 'Releases require approval.',
       },
     },
   ],

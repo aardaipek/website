@@ -370,17 +370,14 @@ test('engineering quality uses 4-step vertical gate chain in TR and EN with no R
       assert.match(step3, /agents have to complete the required tasks before handing off/i)
     }
 
-    // Step 4: critical decisions left to human approval, non-critical merges and deploys automatic
+    // Step 4: releases require approval; automatic merge/deploy claims are absent.
     const step4 = bodies[3]
     if (locale === 'tr') {
-      assert.match(step4, /kritik kararlar insan onayına bırakılmış durumda/i)
-      assert.match(step4, /merge ve deploy/i)
-      assert.match(step4, /kritik konular harici otomatik/i)
+      assert.equal(step4, 'Yayın için onay gerekir.')
     } else {
-      assert.match(step4, /critical decisions are left to human approval/i)
-      assert.match(step4, /merges and deploys/i)
-      assert.match(step4, /automatically except for critical issues/i)
+      assert.equal(step4, 'Releases require approval.')
     }
+    assert.doesNotMatch(step4, /merge|deploy|otomatik|automatic/i)
   }
 })
 
