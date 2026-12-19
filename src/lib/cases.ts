@@ -89,21 +89,6 @@ export const cases: Record<CaseSlug, Record<Locale, CaseContent>> = {
             },
           ],
         },
-        {
-          heading: 'Sınırlar',
-          blocks: [
-            {
-              kind: 'ul',
-              items: [
-                'Sistemi yalnız ben kullandım.',
-                'Ajansız ya da inceleyicisiz bir karşılaştırma yapmadım. Hız, maliyet ve kalite etkisini bilmiyorum.',
-                'İnceleyici de bir model, yanılabilir. Yanlış alarmları ve gözden kaçan hataları ölçmedim.',
-                'Rapor denetleyen araç henüz akışa otomatik bağlı değil. Komutları yeniden çalıştırmıyor, kaydın gerçek olduğunu da bilemiyor.',
-                'Kurallar her seferinde uygulanmadı. Bir değişiklik inceleme bitmeden ana dala gitti, inceleme sonra önemli bir hata buldu. Bir belge incelemesinin kayıtları altı tura kadar çıktı.',
-              ],
-            },
-          ],
-        },
       ],
     },
     en: {
@@ -169,21 +154,6 @@ export const cases: Record<CaseSlug, Record<Locale, CaseContent>> = {
             {
               kind: 'p',
               text: 'A small tool also checks agent reports against fixed rules. I have results from 31 hand-picked synthetic cases. The side that wrote the rules also chose the cases and wrote the "done" claims into them, so the numbers show what the rules catch and aren\'t a success rate. Taking "done" at face value accepts 25 of 26 faulty reports; the tool accepts 1, where the evidence and review were made up consistently. Both reject 1 of the 5 correct reports.',
-            },
-          ],
-        },
-        {
-          heading: 'Limits',
-          blocks: [
-            {
-              kind: 'ul',
-              items: [
-                'I\'m the only person who has used this system.',
-                'I haven\'t compared it with working without agents or without a reviewer. I don\'t know its effect on speed, cost or quality.',
-                'The reviewer is a model too and can be wrong. I haven\'t measured false alarms or missed bugs.',
-                'The report checker isn\'t wired into the workflow yet. It doesn\'t rerun commands, and it can\'t tell whether a record is genuine.',
-                'The rules weren\'t followed every time. One change reached the main branch before its review finished, and that review then found a significant bug. The records for one document review run to six rounds.',
-              ],
             },
           ],
         },
