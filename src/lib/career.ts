@@ -55,7 +55,7 @@ export const aiProjects = [
       en: 'Agent orchestration',
     },
     text: {
-      tr: 'Kodun çoğunu AI ajanlarının yazdığı tek kişilik stüdyomda rolleri, yetkileri ve inceleme kurallarını tasarladım. Her işi, yapandan ayrı bir inceleyici ajanın kontrol etmesi gerekiyor. 6–19 Aralık 2026 arasında kararı net okunan 114 incelemenin 42\'si işi geri çevirdi.',
+      tr: 'Kodun çoğunu AI ajanlarının yazdığı tek kişilik stüdyomda rolleri, yetkileri ve inceleme kurallarını tasarladım. Her işi, yapandan ayrı bir inceleyici ajanın kontrol etmesi gerekiyor. 6–19 Aralık 2026 arasında kararı net okunan 114 incelemenin 42’si işi geri çevirdi.',
       en: 'Designed the roles, permissions and review rules for a one-person studio where AI agents write most of the code. Work has to be checked by a separate reviewer agent, never by the one that did it. Of 114 reviews with a clear verdict between December 6 and 19, 2026, 42 sent the work back.',
     },
   },
