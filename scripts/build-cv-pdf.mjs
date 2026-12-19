@@ -79,7 +79,7 @@ export function html(locale) {
 <style>
   @page {
     size: A4;
-    margin: 14.5mm 16mm 14.5mm 16mm;
+    margin: 12mm 16mm 12mm 16mm;
   }
   * {
     box-sizing: border-box;

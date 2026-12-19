@@ -48,6 +48,18 @@ export const hirooRole = {
 
 export const aiProjects = [
   {
+    name: 'Hiroo Studio',
+    caseSlug: 'agent-orchestration',
+    scope: {
+      tr: 'Ajan orkestrasyonu',
+      en: 'Agent orchestration',
+    },
+    text: {
+      tr: 'Kodun çoğunu AI ajanlarının yazdığı tek kişilik stüdyomda rolleri, yetkileri ve inceleme kurallarını tasarladım. Her işi, yapandan ayrı bir inceleyici ajanın kontrol etmesi gerekiyor. 6–19 Aralık 2026 arasında kararı net okunan 114 incelemenin 42\'si işi geri çevirdi.',
+      en: 'Designed the roles, permissions and review rules for a one-person studio where AI agents write most of the code. Work has to be checked by a separate reviewer agent, never by the one that did it. Of 114 reviews with a clear verdict between December 6 and 19, 2026, 42 sent the work back.',
+    },
+  },
+  {
     name: 'Galata Finance',
     caseSlug: 'galata-finance',
     scope: {
@@ -149,7 +161,7 @@ export const priorJobs = [
 export const skills = [
   {
     label: { tr: 'Applied AI', en: 'Applied AI' },
-    items: ['MCP', 'Tool Calling', 'Structured Outputs', 'Output Validation', 'Multimodal AI', 'LLM Evaluation'],
+    items: ['MCP', 'Multi-Agent Orchestration', 'Tool Calling', 'Structured Outputs', 'Agent Evaluation', 'Output Validation', 'Multimodal AI', 'LLM Evaluation'],
   },
   {
     label: { tr: 'Backend', en: 'Backend' },
