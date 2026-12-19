@@ -434,6 +434,13 @@ export function CvDocument({ locale }: { locale: Locale }) {
               <div key={project.name}>
                 <h3>{project.name} <span>· {tx(locale, project.scope)}</span></h3>
                 <p>{tx(locale, project.text)}</p>
+                <p>
+                  <Link className={styles.textlink} href={localizePath(locale, `/cases/${project.caseSlug}`)}>
+                    {locale === 'tr'
+                      ? `${project.name} vaka çalışmasını oku`
+                      : `Read the ${project.name} case study`}
+                  </Link>
+                </p>
               </div>
             ))}
           </section>
