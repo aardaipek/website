@@ -7,7 +7,7 @@ const career = await import(new URL('../src/lib/career.ts', import.meta.url).hre
 const locales = ['tr', 'en']
 
 test('each approved case exists in Turkish and English with the same section structure', () => {
-  assert.deepEqual([...caseSlugs], ['galata-finance', 'receipts', 'shiploud'])
+  assert.deepEqual([...caseSlugs], ['agent-orchestration', 'galata-finance', 'receipts', 'shiploud'])
   for (const slug of caseSlugs) {
     const tr = cases[slug].tr
     const en = cases[slug].en
@@ -82,7 +82,7 @@ test('the Shiploud comparison table keeps the approved four-model rows in both l
 
 test('every CV AI work item points to a case study that exists', () => {
   const slugs = career.aiProjects.map((p) => p.caseSlug)
-  assert.deepEqual(slugs, ['galata-finance', 'receipts', 'shiploud'])
+  assert.deepEqual(slugs, ['agent-orchestration', 'galata-finance', 'receipts', 'shiploud'])
   for (const slug of slugs) {
     assert.ok(caseSlugs.includes(slug), `${slug} is not a known case`)
   }

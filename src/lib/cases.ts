@@ -17,11 +17,179 @@ export type CaseContent = {
   sections: CaseSection[]
 }
 
-export const caseSlugs = ['galata-finance', 'receipts', 'shiploud'] as const
+export const caseSlugs = ['agent-orchestration', 'galata-finance', 'receipts', 'shiploud'] as const
 
 export type CaseSlug = (typeof caseSlugs)[number]
 
 export const cases: Record<CaseSlug, Record<Locale, CaseContent>> = {
+  'agent-orchestration': {
+    tr: {
+      title: 'Hiroo Studio: ajan "bitti" dediğinde ona nasıl güveniyorum?',
+      description:
+        'Hiroo Studio benim tek kişilik stüdyom. Kodun ve metnin çoğunu ajanlar yazıyor; Claude Code, Codex ve Antigravity kullanıyorum.',
+      lead: 'Hiroo Studio benim tek kişilik stüdyom. Kodun ve metnin çoğunu ajanlar yazıyor; Claude Code, Codex ve Antigravity kullanıyorum. Kuralları, rolleri ve mimari kararları ben belirliyorum, son onayı da ben veriyorum.',
+      sections: [
+        {
+          heading: 'Problem',
+          blocks: [
+            {
+              kind: 'p',
+              text: 'Bir ajanın "bitti" demesi işin bittiğini göstermiyor. Testlerin geçmesi de her zaman yetmiyor, çünkü testin kendisi yanlış bir varsayıma dayanabiliyor. Kontrolü işi yapandan ayırmam gerekiyordu.',
+            },
+          ],
+        },
+        {
+          heading: 'Karar',
+          blocks: [
+            {
+              kind: 'p',
+              text: 'Üç katmanlı bir yapı kurdum. Koordinatör ajan işi ilgili projenin yönetici ajanına veriyor, o da uzman bir ajana.',
+            },
+            {
+              kind: 'p',
+              text: 'Uzman yalnız yazılı görev tanımını görüyor. Orada amaç, kapsam dışı kalanlar, yetkiler, kabul ölçütü ve istenen kanıt yazıyor.',
+            },
+            {
+              kind: 'p',
+              text: 'Hiçbir ajan kendi işini onaylayamıyor. İşi temiz bağlamla açılan ayrı bir inceleyici alıyor, testleri kendisi çalıştırıyor ve PASS ya da FAIL veriyor. Dosya düzenleme aracı yok ama terminali var. Kurala göre bir iş en fazla iki kez revizyona dönüyor, sonra karar bana geliyor. Push, deploy, canlı veri ve harcama için de benim onayım gerekiyor.',
+            },
+          ],
+        },
+        {
+          heading: 'Örnek: 201 test',
+          blocks: [
+            {
+              kind: 'p',
+              text: 'Galata Finance\'te kullanıcı, bir AI asistanına verdiği erişimi iptal edebiliyor. 12 Aralık 2026\'da bu işin web tarafında 201 testin 201\'i geçti.',
+            },
+            {
+              kind: 'p',
+              text: 'İnceleyici yine de FAIL verdi. Web, iptal yanıtında `{ id, revokedAt, active }` bekliyordu, API ise `{ ok: true }` döndürüyordu. Erişim iptal edilecek ama ekranda hâlâ "Aktif" yazacaktı. Testler bunu yakalamadı, çünkü testteki sahte yanıt gerçek yanıta uymuyordu.',
+            },
+            {
+              kind: 'p',
+              text: 'API düzeltildi, iki taraf da ikinci incelemeden PASS aldı. Commit ondan sonra atıldı.',
+            },
+          ],
+        },
+        {
+          heading: 'Ölçüm',
+          blocks: [
+            {
+              kind: 'p',
+              text: '6–19 Aralık 2026 arasında kararı net okunan 114 inceleme var: 72 PASS, 42 FAIL. FAIL\'lerin 13\'ü kod, betik ya da site değişikliğinde, 29\'u belge, kural, metin ve veri işlerinde. Aynı iş birkaç kez FAIL alabildiği için bu sayı hata sayısı olarak okunmamalı.',
+            },
+            {
+              kind: 'p',
+              text: 'İlk sayımım yanlıştı. Sayaç metindeki son PASS ya da FAIL kelimesini karar sanıyordu ve 22 FAIL\'i PASS yazmıştı.',
+            },
+            {
+              kind: 'p',
+              text: 'Ajan raporlarını sabit kurallarla denetleyen küçük bir araç da var. Elimde elle seçilmiş 31 sentetik vakanın sonucu var. Kuralları yazan taraf vakaları da seçti, "bitti" işaretlerini de vakalara baştan yazdı. Bu yüzden sayılar kuralların neyi yakaladığını gösteriyor, başarı oranı olarak okunmamalı. "Bitti" sözüne inanınca 26 hatalı raporun 25\'i kabul ediliyor, araçla 1\'i. O vakada kanıt ve inceleme tutarlı biçimde uydurulmuştu. İkisi de 5 doğru raporun 1\'ini reddediyor.',
+            },
+          ],
+        },
+        {
+          heading: 'Sınırlar',
+          blocks: [
+            {
+              kind: 'ul',
+              items: [
+                'Sistemi yalnız ben kullandım.',
+                'Ajansız ya da inceleyicisiz bir karşılaştırma yapmadım. Hız, maliyet ve kalite etkisini bilmiyorum.',
+                'İnceleyici de bir model, yanılabilir. Yanlış alarmları ve gözden kaçan hataları ölçmedim.',
+                'Rapor denetleyen araç henüz akışa otomatik bağlı değil. Komutları yeniden çalıştırmıyor, kaydın gerçek olduğunu da bilemiyor.',
+                'Kurallar her seferinde uygulanmadı. Bir değişiklik inceleme bitmeden ana dala gitti, inceleme sonra önemli bir hata buldu. Bir belge incelemesinin kayıtları altı tura kadar çıktı.',
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    en: {
+      title: 'Hiroo Studio: how do I trust an agent that says "done"?',
+      description:
+        'Hiroo Studio is my one-person studio. Agents write most of the code and copy, using Claude Code, Codex and Antigravity.',
+      lead: 'Hiroo Studio is my one-person studio. Agents write most of the code and copy, using Claude Code, Codex and Antigravity. I set the rules, roles and architecture, and I give final approval.',
+      sections: [
+        {
+          heading: 'Problem',
+          blocks: [
+            {
+              kind: 'p',
+              text: 'An agent saying "done" doesn\'t show that the work is done. Passing tests don\'t always settle it either, because a test can rest on a wrong assumption. I needed to separate the checking from the doing.',
+            },
+          ],
+        },
+        {
+          heading: 'Decision',
+          blocks: [
+            {
+              kind: 'p',
+              text: 'I set up three layers. A coordinator agent hands work to a project\'s manager agent, which hands it to a specialist.',
+            },
+            {
+              kind: 'p',
+              text: 'The specialist sees only a written brief: the goal, what is out of scope, permissions, acceptance criteria and the evidence I expect.',
+            },
+            {
+              kind: 'p',
+              text: 'No agent can approve its own work. A separate reviewer starts with a clean context, runs the tests itself and returns PASS or FAIL. It has a terminal but no file editing tool. By the rule, work can go back for revision twice at most, then the decision comes to me. Pushes, deploys, live data and spending also need my approval.',
+            },
+          ],
+        },
+        {
+          heading: 'Example: 201 tests',
+          blocks: [
+            {
+              kind: 'p',
+              text: 'In Galata Finance, users can revoke access they gave an AI assistant. On December 12, 2026, the web side of this work passed 201 of 201 tests.',
+            },
+            {
+              kind: 'p',
+              text: 'The reviewer still returned FAIL. The web app expected `{ id, revokedAt, active }` in the revoke response, but the API returned `{ ok: true }`. Access would have been revoked while the screen still said "Active". The tests missed it because their mock response didn\'t match the real one.',
+            },
+            {
+              kind: 'p',
+              text: 'The API was fixed, and both sides passed a second review before the commit.',
+            },
+          ],
+        },
+        {
+          heading: 'Measurement',
+          blocks: [
+            {
+              kind: 'p',
+              text: 'Between December 6 and 19, 2026, 114 reviews had a clear verdict: 72 PASS and 42 FAIL. Of the FAILs, 13 were on code, script or site changes and 29 on documents, rules, copy and data. The same work can fail more than once, so this shouldn\'t be read as a bug count.',
+            },
+            {
+              kind: 'p',
+              text: 'My first count was wrong. The counter took the last PASS or FAIL in the text as the verdict and recorded 22 FAILs as PASS.',
+            },
+            {
+              kind: 'p',
+              text: 'A small tool also checks agent reports against fixed rules. I have results from 31 hand-picked synthetic cases. The side that wrote the rules also chose the cases and wrote the "done" claims into them, so the numbers show what the rules catch and aren\'t a success rate. Taking "done" at face value accepts 25 of 26 faulty reports; the tool accepts 1, where the evidence and review were made up consistently. Both reject 1 of the 5 correct reports.',
+            },
+          ],
+        },
+        {
+          heading: 'Limits',
+          blocks: [
+            {
+              kind: 'ul',
+              items: [
+                'I\'m the only person who has used this system.',
+                'I haven\'t compared it with working without agents or without a reviewer. I don\'t know its effect on speed, cost or quality.',
+                'The reviewer is a model too and can be wrong. I haven\'t measured false alarms or missed bugs.',
+                'The report checker isn\'t wired into the workflow yet. It doesn\'t rerun commands, and it can\'t tell whether a record is genuine.',
+                'The rules weren\'t followed every time. One change reached the main branch before its review finished, and that review then found a significant bug. The records for one document review run to six rounds.',
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  },
   'galata-finance': {
     tr: {
       title: 'Galata Finance: MCP sunucusunda yazma yetkisi ve geri alma',
