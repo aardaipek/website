@@ -49,6 +49,7 @@ export const hirooRole = {
 export const aiProjects = [
   {
     name: 'Galata Finance',
+    caseSlug: 'galata-finance',
     scope: {
       tr: 'MCP erişimi ve işlem güvenliği',
       en: 'MCP permissions and transaction safety',
@@ -60,6 +61,7 @@ export const aiProjects = [
   },
   {
     name: 'Receipts',
+    caseSlug: 'receipts',
     scope: {
       tr: 'Alıntı doğrulama',
       en: 'Quote verification',
@@ -71,6 +73,7 @@ export const aiProjects = [
   },
   {
     name: 'Shiploud',
+    caseSlug: 'shiploud',
     scope: {
       tr: 'Video üretimi ve model seçimi',
       en: 'Video production and model selection',
