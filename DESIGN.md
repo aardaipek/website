@@ -171,7 +171,7 @@ PM’in 27 Ekim tarihli CV’den doğruladığı sıralama. Tarih çözünürlü
 | Dönem | Kurum | Rol veya program |
 |---|---|---|
 | 2026–devam | Hiroo Studio | Founder & Engineer |
-| 2023–Ağustos 2026 | Prisync | Senior Software Developer |
+| 2023–Eylül 2026 | Prisync | Senior Software Developer |
 | 2021–2023 | Martı | Backend Developer |
 | 2019–2021 | PrimeApps (Jitterbit) | Software Developer |
 | Nisan–Eylül 2019 | De Marke Labs | Junior Software Developer |
@@ -190,7 +190,7 @@ Belge dayanakları §3 ve §5. §7 kâğıt denemesinde 10 karşılık, 0 açık
 
 ## 11. Açık sorular ve ders adayı
 
-- Açık girdiler: rezervasyon URL’si, onaylı PDF’ler ve ölçülmeyen maliyetler. Arda’nın teyit ettiği Prisync kaydı tüm görünümlerde **Senior Software Developer · 2023–Ağustos 2026** olarak kullanılır. Prisync geçmiş işverendir. Özel belge bağlantısı ve kişisel iletişim bilgileri aktarılmayacak. İletişim için yalnızca mevcut sitedeki açık bağlantıları kullan.
+- Açık girdiler: rezervasyon URL’si, onaylı PDF’ler ve ölçülmeyen maliyetler. Arda’nın teyit ettiği Prisync kaydı tüm görünümlerde **Senior Software Developer · 2023–Eylül 2026** olarak kullanılır. Prisync geçmiş işverendir. Özel belge bağlantısı ve kişisel iletişim bilgileri aktarılmayacak. İletişim için yalnızca mevcut sitedeki açık bağlantıları kullan.
 - Projeye özgü ders: örneklem bilgisi detay açılmadan okunabilmeli.
 - Hipotez adayı: küçük örneklemde birim başına işaret, yuvarlanmış yüzdenin gizlediği istisnaları görünür tutabilir.
 

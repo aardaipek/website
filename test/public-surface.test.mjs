@@ -272,7 +272,7 @@ test('CV html is single-column ATS from shared source, EN Istanbul, no REST API 
       /Senior Software Engineer \| Applied AI &amp; Agentic Systems|Senior Software Engineer \| Applied AI & Agentic Systems/,
     )
     assert.match(page, locale === 'tr' ? /Nis 2026 – Bugün/ : /Apr 2026 – Present/)
-    assert.match(page, locale === 'tr' ? /Nis 2023 – Ağu 2026/ : /Apr 2023 – Aug 2026/)
+    assert.match(page, locale === 'tr' ? /Haz 2023 – Eyl 2026/ : /Jun 2023 – Sep 2026/)
     assert.match(page, locale === 'tr' ? /İstanbul, UTC\+3/ : /Istanbul, UTC\+3/)
     assert.match(page, /C#\/\.NET/)
     assert.match(page, /AngularJS/)

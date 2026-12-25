@@ -81,7 +81,7 @@ function story(locale: Locale) {
           de bana bir şey öğretti. <Strong>PrimeApps</Strong>’te hızlı teslim
           etmeyi öğrendim. <Strong>Martı</Strong>’da milyonlar için ürün
           geliştirmenin ne demek olduğunu gördüm. <Strong>Prisync</Strong>’te
-          Senior Software Developer olarak, 2023–Ağustos 2026 arasında,
+          Senior Software Developer olarak, 2023–Eylül 2026 arasında,
           rekabetçi fiyat analitiğini besleyen hem backend’i ({stack}) hem de
           frontend’i (React, Vite, Redux) geliştirdim.
         </p>
@@ -145,7 +145,7 @@ function story(locale: Locale) {
         product. Both taught me something. At <Strong>PrimeApps</Strong>, I
         learned to ship fast. At <Strong>Marti</Strong>, I saw what it takes to
         build for millions. At <Strong>Prisync</Strong>, I was a Senior
-        Software Developer from 2023 to August 2026. I built both the backend
+        Software Developer from 2023 to September 2026. I built both the backend
         ({stack}) and the frontend (React, Vite, Redux) that powers
         competitive pricing intelligence.
       </p>
@@ -203,7 +203,7 @@ function now(locale: Locale) {
     return (
       <>
         <p>
-          Prisync’te Senior Software Developer olarak çalıştım (Nis 2023 – Ağu 2026).
+          Prisync’te Senior Software Developer olarak çalıştım (Haz 2023 – Eyl 2026).
         </p>
         <p>
           Hiroo Studio’da kodlama ajanlarının işlerini planlıyor, mimari
@@ -219,7 +219,7 @@ function now(locale: Locale) {
 
   return (
     <>
-      <p>I was a Senior Software Developer at Prisync from April 2023 to August 2026.</p>
+      <p>I was a Senior Software Developer at Prisync from June 2023 to September 2026.</p>
       <p>
         At Hiroo Studio I coordinate coding agents, make architecture decisions
         and review the code before release.
