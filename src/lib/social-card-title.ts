@@ -15,7 +15,8 @@ export function staticCardTitle(locale: Locale, segments: readonly string[]): st
   const t = getDictionary(locale)
   const [first, second, third] = segments
 
-  if (segments.length === 0) return `${person.name} · ${person.title}`
+  // The home card carries the job title only: the name is already in the footer.
+  if (segments.length === 0) return person.title
   if (segments.length === 1) {
     switch (first) {
       case 'about':

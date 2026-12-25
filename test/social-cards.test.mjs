@@ -8,6 +8,7 @@ const metadata = await import(new URL('../src/i18n/metadata.ts', import.meta.url
 const titles = await import(new URL('../src/lib/social-card-title.ts', import.meta.url).href)
 const card = await import(new URL('../src/lib/social-card.ts', import.meta.url).href)
 const { locales } = await import(new URL('../src/i18n/config.ts', import.meta.url).href)
+const { person } = await import(new URL('../src/lib/career.ts', import.meta.url).href)
 const { caseSlugs } = await import(new URL('../src/lib/cases.ts', import.meta.url).href)
 const { detailSlugs } = await import(new URL('../src/lib/projects.ts', import.meta.url).href)
 
@@ -136,4 +137,12 @@ test('font metrics read from the headline TTF match the font advance widths', ()
   assert.ok(Math.abs(measure.emWidth('gerçekleştirilmesi') - 8.556) < 0.001)
   assert.ok(Math.abs(measure.emWidth('W') - 1.003) < 0.001)
   assert.ok(Math.abs(measure.emWidth('MMMM') - 3.58) < 0.001)
+})
+
+test('home card shows the job title only; the name is not repeated on the card', () => {
+  for (const locale of locales) {
+    const title = titles.staticCardTitle(locale, [])
+    assert.equal(title, person.title)
+    assert.ok(!title.includes(person.name))
+  }
 })
