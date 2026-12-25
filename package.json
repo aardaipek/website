@@ -9,6 +9,8 @@
     "start": "next start",
     "lint": "next lint",
     "test:activity": "node --experimental-strip-types --experimental-sqlite --test test/agent-activity.test.mjs test/metrics-preview.test.mjs test/cv-pdf.test.mjs test/public-surface.test.mjs test/case-studies.test.mjs",
+    "test:social-cards": "node --experimental-strip-types --test test/social-cards.test.mjs",
+    "check:social-cards": "node scripts/check-social-cards.mjs",
     "cv:pdf": "node --experimental-strip-types scripts/build-cv-pdf.mjs"
   },
   "dependencies": {

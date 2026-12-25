@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict'
+import { register } from 'node:module'
+import { test } from 'node:test'
+
+register(new URL('./ts-extension-loader.mjs', import.meta.url))
+
+const metadata = await import(new URL('../src/i18n/metadata.ts', import.meta.url).href)
+const titles = await import(new URL('../src/lib/social-card-title.ts', import.meta.url).href)
+const card = await import(new URL('../src/lib/social-card.ts', import.meta.url).href)
+const { locales } = await import(new URL('../src/i18n/config.ts', import.meta.url).href)
+const { caseSlugs } = await import(new URL('../src/lib/cases.ts', import.meta.url).href)
+const { detailSlugs } = await import(new URL('../src/lib/projects.ts', import.meta.url).href)
+
+// Longest title in the public RSS feed (ardaipek.net/rss.xml).
+const LONGEST_POST_TITLE = 'İki Kuyruk: BullMQ ve RabbitMQ Aynı Projede Ne İşe Yarıyor'
+
+/** Every public page that has a share image, as path segments. */
+const staticPaths = [
+  [],
+  ['about'],
+  ['cv'],
+  ['projects'],
+  ['projects', 'peron'],
+  ...detailSlugs.map((slug) => ['projects', slug]),
+  ...caseSlugs.map((slug) => ['cases', slug]),
+  ['writing'],
+  ['investing'],
+  ['bookshelf'],
+  ['resources'],
+  ['photos'],
+]
+
+function pngSize(buffer) {
+  assert.deepEqual([...buffer.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10], 'PNG signature')
+  return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) }
+}
+
+test('pageMetadata gives each page its own share image, alt text and large Twitter card', () => {
+  const en = metadata.pageMetadata('en', '/projects/peron', { title: 'Peron', description: 'd' })
+  assert.equal(en.openGraph.images[0].url, '/og/projects/peron')
+  assert.equal(en.openGraph.images[0].width, 1200)
+  assert.equal(en.openGraph.images[0].height, 630)
+  assert.equal(en.openGraph.images[0].alt, 'Peron')
+  assert.equal(en.openGraph.siteName, 'Arda Ipek')
+  assert.equal(en.twitter.card, 'summary_large_image')
+  assert.equal(en.twitter.title, 'Peron')
+  assert.deepEqual(en.twitter.images, [{ url: '/og/projects/peron', alt: 'Peron' }])
+
+  const tr = metadata.pageMetadata('tr', '/', { title: 'Hakkımda', description: 'd' })
+  assert.equal(tr.openGraph.images[0].url, '/tr/og')
+  assert.equal(tr.twitter.title, 'Hakkımda')
+})
+
+test('every public page has a card title in every locale, and unknown paths have none', () => {
+  for (const locale of locales) {
+    for (const segments of staticPaths) {
+      const title = titles.staticCardTitle(locale, segments)
+      assert.ok(title && title.trim().length > 0, `${locale} /${segments.join('/')} has a title`)
+    }
+  }
+  assert.equal(titles.staticCardTitle('en', ['nope']), null)
+  assert.equal(titles.staticCardTitle('en', ['projects', 'nope']), null)
+  assert.equal(titles.staticCardTitle('en', ['cases', 'nope']), null)
+})
+
+test('card titles follow the page title of each language', () => {
+  assert.equal(titles.staticCardTitle('en', ['about']), 'About')
+  assert.equal(titles.staticCardTitle('tr', ['about']), 'Hakkımda')
+  assert.equal(titles.staticCardTitle('en', ['writing']), 'Writing')
+  assert.equal(titles.staticCardTitle('tr', ['writing']), 'Yazılar')
+  assert.equal(titles.staticCardTitle('en', ['projects', 'peron']), 'Peron')
+})
+
+test('card text is shortened only past 100 characters, at a word boundary', () => {
+  assert.equal(card.cardTitle(LONGEST_POST_TITLE), LONGEST_POST_TITLE)
+  const long = card.cardTitle('Kelime '.repeat(60))
+  assert.ok(long.length <= 100 && long.endsWith('…'), long)
+  assert.ok(!long.includes('  '))
+})
+
+test('unbroken words are cut and the headline shrinks so they stay on one line, never below 60px', () => {
+  const word = card.cardTitle('x'.repeat(200))
+  assert.equal(word.length, 16)
+  assert.equal(word.endsWith('…'), true)
+  assert.equal(card.cardTitleSize(word), 72)
+  assert.ok(card.cardTitleSize('W'.repeat(40)) >= 60)
+  assert.ok(card.cardTitleSize(LONGEST_POST_TITLE) >= 60)
+  assert.equal(card.cardTitleSize(LONGEST_POST_TITLE), 68)
+})
+
+test('share image renders as a 1200x630 PNG, including Turkish glyphs and very long titles', async () => {
+  for (const title of [LONGEST_POST_TITLE, 'Galata Finance', 'ığüşöç İĞÜŞÖÇ', 'I'.repeat(300), 'W'.repeat(60)]) {
+    const response = card.renderSocialCard(title)
+    assert.equal(response.status, 200)
+    assert.equal(response.headers.get('content-type'), 'image/png')
+    const buffer = Buffer.from(await response.arrayBuffer())
+    assert.deepEqual(pngSize(buffer), { width: 1200, height: 630 })
+  }
+})
