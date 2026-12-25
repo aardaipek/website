@@ -704,3 +704,13 @@ Başlık sırası `h1` → `h2`, atlama yok. Her ekran `figure` + `figcaption`. 
 | U7 | 360, 390, 728, 1280 px'te yatay taşma yok; klavye turu ve T1–T8 tamam |
 
 **İstenen kanıt:** `scripts/verify.sh` ham çıktısı; TR ve EN ana sayfa ile detayın 390, 728, 1280 px, açık ve koyu görüntüleri; `stats=null` görüntüsü; T7 denemesi. Belge ve kod `reviewer`, metin, altyazı, alt metin ve ekran görüntüleri `icerik-reviewer` tarafından incelenir.
+
+## 17. Paylaşım görseli · 25 Aralık 2026
+
+Sayfa başına 1200×630 PNG (`/og`), LinkedIn ve X’te küçük önizlemede de okunur kalacak kadar sade:
+
+- Renk: kâğıt `#fafaf9`, mürekkep `#1c1917`, not `#57534e`, vurgu `#b45309` (yalnız 56×4 px üst çizgi), alt çizgi `#e7e5e4`. Başka renk yok.
+- Başlık sola yaslı, 1040 px genişlikte; uzunluğa göre 96, 80 veya 68 px, en uzun kelime sığmıyorsa en az 60 px. 100 karakteri aşan metin kelime sınırında kesilir ve `…` alır.
+- Alt satır: "Arda İpek" ve "ardaipek.net", üstte ince `#e7e5e4` çizgi. Ana sayfa kartında yalnız unvan (`person.title`) vardır; ad tekrarlanmaz.
+- Yazı kartında başlık yazının başlığıdır; sabit sayfalarda sayfa başlığıdır (TR ve EN, metin `src/lib/social-card-title.ts` ve sözlükten gelir).
+- Font: "Ardaipek Card" (Aspekta OFL türevi; kendi adıyla dağıtılır). Yalnız kart metni için kullanılır; sitenin gövde tipografisi bu değildir.

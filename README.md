@@ -9,6 +9,14 @@ Next.js + Tailwind + Notion API, Vercel'de yayında. Komutlar: `npm run dev`, `n
 3. İleri adımında görüşme yöntemini, formu ve herkese açık bilgileri kontrol et. Kaydettikten sonra Rezervasyon sayfaları menüsünden [bağlantıyı kopyala](https://support.google.com/calendar/answer/10733297?hl=en). Gizli pencerede açıp saat dilimini ve her iki takvimde dolu zamanların gizlendiğini doğrula.
 4. Yalnızca herkese açık `https://calendar.app.google/…` veya `https://calendar.google.com/calendar/appointments/schedules/…` bağlantısını `MEETING_URL` olarak derleme ve çalışma ortamına ekle. CV statik üretildiği için her değişiklikte yeniden derle. Ana sayfa ve CV’de iki dilde bağlantının doğru sayfayı yeni sekmede açtığını kontrol et. Takvim kimliği, OAuth veya API anahtarı gerekmez.
 
+## Paylaşım görseli ve sosyal etiketler
+
+- `/og` (ana sayfa), `/og/<yol>` (sabit sayfalar, ör. `/og/cv`) ve `/tr/og/...` (Türkçe) 1200×630 PNG üretir; etiketler her sayfanın `og:image` ve `twitter:image` alanına yazılır. Sabit sayfa görselleri derleme anında üretilir.
+- `/og/writing/<slug>` yazı görselini istek anında üretir; slug yazı listesinde yoksa 404, liste okunamazsa 503 döner (ikisi de önbelleğe alınmaz). Yazı listesi 60 saniye önbelleklidir.
+- Görsel fontu `src/app/fonts/og/ArdaipekCard-450.ttf` ve `ArdaipekCard-650.ttf` dosyalarıdır (Aspekta OFL türevi; kendi adıyla, OFL’nin ayrılmış adı kullanılmadan). Sunucusuz pakete girmesi için `next.config.ts` içinde izlenir.
+- `npm run test:social-cards`: görsel, etiket ve yazı görseli testleri (Node 24).
+- `npm run check:social-cards`: çalışan bir sunucuya karşı her sayfanın etiketlerini ve görselini kontrol eder. Önce `npm run start`, sonra `node scripts/check-social-cards.mjs http://localhost:3000` (ek yollar sonradan verilebilir).
+
 ## Yerel ajan ölçümü
 
 Node 24 ile `projects/website` dizininde, yalnızca yerel veriyi okumak için `HIROO_METRICS_PREVIEW=1 node scripts/metrics-preview.mjs` çalıştır. Yazdırılan yerel URL’yi ikinci terminalde `HIROO_METRICS_READ_URL` olarak ayarlayıp `npm run dev` çalıştır. Bu adaptörün erişebildiği yerel metrik SQLite dosyası gerekir. Üretimde okuma hesabı Neon `snapshots` tablosundan son `running_agents` (Claude, Codex, Antigravity süreçleri) ve `collected_at` kesitini okur (3 saat tazelik eşiği). Erişim veya taze ölçüm yoksa sayı yerine eksik veri durumu (`Ölçüm yok` / `Unavailable`) görünür.

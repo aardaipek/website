@@ -33,3 +33,8 @@ test('generated CV PDFs are single-page, keep an openable mailto link and no oth
     assert.equal(text.replace(link, '').includes('mailto:'), false)
   }
 })
+
+test('PrimeApps bullet names both AngularJS and Angular, as confirmed by Arda', () => {
+  assert.match(html('tr'), /C#\/\.NET Core, AngularJS ve Angular ile ERP ve İK low-code uygulamaları geliştirdim\./)
+  assert.match(html('en'), /Built ERP and HR low-code applications in C#\/\.NET Core, AngularJS and Angular\./)
+})

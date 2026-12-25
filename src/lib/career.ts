@@ -143,8 +143,8 @@ export const priorJobs = [
       en: 'Oct 2019 – Oct 2021',
     },
     bullets: {
-      tr: ['C#/.NET Core ve AngularJS ile ERP ve İK low-code uygulamaları geliştirdim.'],
-      en: ['Built ERP and HR low-code applications in C#/.NET Core and AngularJS.'],
+      tr: ['C#/.NET Core, AngularJS ve Angular ile ERP ve İK low-code uygulamaları geliştirdim.'],
+      en: ['Built ERP and HR low-code applications in C#/.NET Core, AngularJS and Angular.'],
     },
   },
   {
