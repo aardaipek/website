@@ -24,10 +24,10 @@ const colors = {
   line: '#e7e5e4',
 }
 
-/** Family name is "Aspekta OG": a modified (static) Aspekta under OFL, so the Reserved Font Name is not used. */
-const FONT_FAMILY = 'Aspekta OG'
+/** Family name of the card font: a modified static instance of the OFL face, so it carries its own name, not the reserved one. */
+const FONT_FAMILY = 'Ardaipek Card'
 
-const HEADLINE_FILE = 'AspektaOG-650.ttf'
+const HEADLINE_FILE = 'ArdaipekCard-650.ttf'
 
 let headlineMeasurer: TextMeasurer | undefined
 
@@ -141,8 +141,8 @@ const TEXT_WEIGHT = 400 as const
 type FontFile = { file: string; weight: typeof HEADLINE_WEIGHT | typeof TEXT_WEIGHT }
 
 const FONT_FILES: FontFile[] = [
-  { file: 'AspektaOG-450.ttf', weight: TEXT_WEIGHT },
-  { file: 'AspektaOG-650.ttf', weight: HEADLINE_WEIGHT },
+  { file: 'ArdaipekCard-450.ttf', weight: TEXT_WEIGHT },
+  { file: 'ArdaipekCard-650.ttf', weight: HEADLINE_WEIGHT },
 ]
 
 const fontCache = new Map<string, ArrayBuffer>()

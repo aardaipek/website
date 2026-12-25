@@ -107,7 +107,7 @@ test('share image renders as a 1200x630 PNG, including Turkish glyphs and very l
 })
 
 const { createTextMeasurer } = await import(new URL('../src/lib/social-card-metrics.ts', import.meta.url).href)
-const { readFileSync } = await import('node:fs')
+const { readFileSync, readdirSync } = await import('node:fs')
 const { postCardResponse } = await import(new URL('../src/lib/social-card-response.ts', import.meta.url).href)
 
 test('post share image: a post in the list renders a cacheable PNG, with one list read and no per-slug lookup', async () => {
@@ -156,8 +156,58 @@ test('post share image route reads the cached writing list, not a per-slug looku
   assert.doesNotMatch(route, /getPostBySlug/)
 })
 
+/** Reads the name table of a TrueType file: nameID -> string, one entry per platform. */
+function readNameTable(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  const tables = view.getUint16(4)
+  let nameOffset = -1
+  for (let i = 0; i < tables; i += 1) {
+    const record = 12 + i * 16
+    const tag = String.fromCharCode(...bytes.subarray(record, record + 4))
+    if (tag === 'name') nameOffset = view.getUint32(record + 8)
+  }
+  assert.notEqual(nameOffset, -1, 'font has a name table')
+  const count = view.getUint16(nameOffset + 2)
+  const storage = nameOffset + view.getUint16(nameOffset + 4)
+  const names = []
+  for (let i = 0; i < count; i += 1) {
+    const r = nameOffset + 6 + i * 12
+    const platform = view.getUint16(r)
+    const length = view.getUint16(r + 8)
+    const start = storage + view.getUint16(r + 10)
+    const raw = bytes.subarray(start, start + length)
+    const text = platform === 3
+      ? Buffer.from(raw).swap16().toString('utf16le')
+      : Buffer.from(raw).toString('latin1')
+    names.push({ id: view.getUint16(r + 6), text })
+  }
+  return names
+}
+
+test('card font files carry no OFL Reserved Font Name, except in copyright and license records', () => {
+  const dir = new URL('../src/app/fonts/og/', import.meta.url)
+  const files = readdirSync(dir).filter((file) => file.endsWith('.ttf')).sort()
+  assert.deepEqual(files, ['ArdaipekCard-450.ttf', 'ArdaipekCard-650.ttf'])
+  for (const file of files) {
+    const names = readNameTable(readFileSync(new URL(file, dir)))
+    const family = names.filter((entry) => entry.id === 1 && entry.text === 'Ardaipek Card')
+    assert.ok(family.length > 0, `${file} is named Ardaipek Card`)
+    for (const entry of names) {
+      if ([0, 13, 14].includes(entry.id)) continue
+      assert.doesNotMatch(entry.text, /aspekta/i, `${file} name ${entry.id}`)
+    }
+  }
+})
+
+test('card code and config do not use the reserved font name', () => {
+  for (const file of ['../src/lib/social-card.ts', '../src/lib/social-card-metrics.ts', '../next.config.ts']) {
+    const source = readFileSync(new URL(file, import.meta.url), 'utf8')
+    assert.doesNotMatch(source, /aspekta/i, file)
+  }
+})
+
 test('font metrics read from the headline TTF match the font advance widths', () => {
-  const bytes = readFileSync(new URL('../src/app/fonts/og/AspektaOG-650.ttf', import.meta.url))
+  const bytes = readFileSync(new URL('../src/app/fonts/og/ArdaipekCard-650.ttf', import.meta.url))
   const font = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)
   const measure = createTextMeasurer(font)
   // Values from fontTools: hmtx advance sums / unitsPerEm.
