@@ -293,6 +293,7 @@ for (const view of [
       await expect(backendDd).toContainText('.NET Core')
       await expect(backendDd).not.toContainText(/C#|ASP\.NET Core|EF Core/)
       const martiJob = page.getByRole('heading', { name: 'Martı' }).locator('..')
+      await expect(martiJob).toContainText('Node.js')
       await expect(martiJob).toContainText('.NET Core')
       await expect(page.locator('a[href="/cv/arda-ipek-en.pdf"]')).toBeVisible()
       await expect(page.locator('a[href="/cv/arda-ipek-tr.pdf"]')).toBeVisible()
