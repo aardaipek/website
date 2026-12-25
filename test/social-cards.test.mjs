@@ -97,3 +97,24 @@ test('share image renders as a 1200x630 PNG, including Turkish glyphs and very l
     assert.deepEqual(pngSize(buffer), { width: 1200, height: 630 })
   }
 })
+
+const { postCardResponse } = await import(new URL('../src/lib/social-card-response.ts', import.meta.url).href)
+
+test('post share image: found post renders a cacheable PNG, unknown slug is a 404 that is not cached', async () => {
+  const found = await postCardResponse('note-01', async () => ({ title: LONGEST_POST_TITLE }))
+  assert.equal(found.status, 200)
+  assert.equal(found.headers.get('content-type'), 'image/png')
+  assert.match(found.headers.get('cache-control'), /s-maxage=\d+/)
+
+  const missing = await postCardResponse('nope', async () => null)
+  assert.equal(missing.status, 404)
+  assert.match(missing.headers.get('cache-control'), /no-store/)
+})
+
+test('post share image: a transient Notion error is 503 with no-store, never a cached 404', async () => {
+  const failed = await postCardResponse('note-01', async () => {
+    throw new Error('notion 503')
+  })
+  assert.equal(failed.status, 503)
+  assert.match(failed.headers.get('cache-control'), /no-store/)
+})
