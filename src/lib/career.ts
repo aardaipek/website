@@ -126,11 +126,11 @@ export const priorJobs = [
     },
     bullets: {
       tr: [
-        'Günde yaklaşık 100 bin yolculuğun yapıldığı platformda ödeme entegrasyonları ve .NET Core servisleri geliştirdim.',
+        'Günde ~100 bin yolculuğun olduğu platformda ödeme entegrasyonları, Node.js ve .NET Core servisleri geliştirdim.',
         'Cüzdan entegrasyonunu iOS, Android ve ürün ekipleriyle birlikte yürüttüm.',
       ],
       en: [
-        'Built payment integrations and .NET Core services for a platform handling ~100k rides/day.',
+        'Built payment integrations and Node.js / .NET Core services for a platform handling ~100k rides/day.',
         'Coordinated wallet integration across iOS, Android, and product teams.',
       ],
     },
