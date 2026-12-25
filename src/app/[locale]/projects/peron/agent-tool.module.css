@@ -1,0 +1,135 @@
+/* Agent tool page and its screenshot frame (also used by the home block). Colour tokens come from the host page. */
+
+.tool {
+  min-width: 0;
+}
+
+.header {
+  max-width: 65ch;
+}
+
+.header .titleRow {
+  justify-content: flex-start;
+}
+
+.header .titleRow + p {
+  margin-top: 20px;
+}
+
+.header .interfaceNote {
+  margin-top: 8px;
+  color: var(--note);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.section {
+  margin-top: 64px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.text {
+  max-width: 65ch;
+  color: var(--note);
+  font-size: 16px;
+  line-height: 25px;
+}
+
+.figure {
+  min-width: 0;
+  margin-top: 20px;
+}
+
+.frame {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-subtle, #f5f5f4);
+}
+
+:global(.dark) .frame {
+  background: var(--surface-subtle, #292524);
+}
+
+.frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.frame .dark,
+:global(.dark) .frame .light {
+  display: none;
+}
+
+:global(.dark) .frame .dark {
+  display: block;
+}
+
+.caption {
+  margin-top: 8px;
+  color: var(--note);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.prose {
+  max-width: 65ch;
+}
+
+.points {
+  margin-top: 16px;
+}
+
+.next {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.next:hover {
+  text-decoration-thickness: 2px;
+}
+
+@media (min-width: 700px) {
+  .phone {
+    display: none;
+  }
+}
+
+@media (max-width: 699.98px) {
+  .wide {
+    display: none;
+  }
+
+  .header .interfaceNote {
+    margin-top: 16px;
+  }
+
+  .section {
+    margin-top: 48px;
+  }
+}
+
+@media (min-width: 1120px) {
+  .section {
+    display: grid;
+    grid-template-columns: minmax(0, 336fr) minmax(0, 760fr);
+    column-gap: 40px;
+    align-items: start;
+  }
+
+  .figure {
+    margin-top: 0;
+  }
+
+  .next {
+    grid-column: 2;
+    justify-self: start;
+  }
+}

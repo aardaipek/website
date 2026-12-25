@@ -466,6 +466,35 @@
   color: var(--note);
 }
 
+.toolHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+
+.career .toolHead h2 {
+  margin: 0;
+}
+
+.toolLink {
+  display: block;
+  min-height: 44px;
+  margin-top: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.toolLinkText {
+  min-height: 0;
+  margin-top: 8px;
+}
+
+.toolLink:hover .toolLinkText {
+  text-decoration-thickness: 2px;
+}
+
 .skillList {
   display: grid;
   gap: 16px;
@@ -897,17 +926,18 @@
 @media (max-width: 1119px) {
   .grid {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    grid-template-rows: max-content max-content max-content max-content 1fr;
+    grid-template-rows: repeat(5, max-content) 1fr;
     column-gap: 24px;
   }
 
-  .center { grid-column: 1; grid-row: 1 / 6; }
+  .center { grid-column: 1; grid-row: 1 / 7; }
   .left, .right { display: contents; }
   .newsletter { grid-column: 2; grid-row: 1; }
   .apps { grid-column: 2; grid-row: 2; }
   .usage { grid-column: 2; grid-row: 3; }
-  .quality { grid-column: 2; grid-row: 4; }
-  .photos { grid-column: 2; grid-row: 5; }
+  .tool { grid-column: 2; grid-row: 4; }
+  .quality { grid-column: 2; grid-row: 5; }
+  .photos { grid-column: 2; grid-row: 6; }
 
   .cvgrid {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
@@ -936,8 +966,9 @@
   .apps { order: 5; }
   .shortCareer { order: 6; }
   .usage { order: 7; }
-  .quality { order: 8; }
-  .photos { order: 9; }
+  .tool { order: 8; }
+  .quality { order: 9; }
+  .photos { order: 10; }
   .launch { aspect-ratio: 16 / 7; min-height: 92px; }
 
   .profile {

@@ -30,6 +30,8 @@ export async function settleImages(page: Page) {
   const count = await images.count()
   for (let i = 0; i < count; i++) {
     const img = images.nth(i)
+    // Hidden images (the other theme) are never loaded and cannot be scrolled to.
+    if (!(await img.isVisible())) continue
     await img.scrollIntoViewIfNeeded()
     await img.evaluate(async (node) => {
       const image = node as HTMLImageElement
