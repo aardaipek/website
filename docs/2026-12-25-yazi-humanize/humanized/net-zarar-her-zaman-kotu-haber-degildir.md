@@ -41,3 +41,5 @@ KAREL'de pozisyonum yok, izleme listemde duruyor. Almadan önce beklediğim şey
 Ama asıl anlatmak istediğim KAREL'den çok şu. Net zarar satırına bakıp hüküm vermek kolay, zor olan o satırın altına inmek. Parasal kazanç mı şişirmiş, tek seferlik bir kalem mi var, yoksa faiz mi yemiş? Her biri bambaşka bir şirket anlatıyor. Manşetteki rakam bence bilançonun en az güvenilir satırı.
 
 Ben önce FAVÖK'e ve esas faaliyet kârına bakıyorum. Gerisi çoğu zaman gürültü.
+
+Yatırım tavsiyesi değildir.

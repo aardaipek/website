@@ -1,8 +1,8 @@
 ---
 slug: sbux-q326-inceleme
-title: Starbuck Q326 Rapor ve İnceleme
+title: Starbucks Q326 Rapor ve İnceleme
 date: 2026-08-10
-summary: Starbucks 31 Temmuz 26’ açıklanan finansal durumunun incelemesi ve yatırım durumu
+summary: Starbucks'ın 31 Temmuz 2026'da açıklanan finansal durumunun incelemesi ve yatırım durumu
 source: https://www.ardaipek.net/tr/writing/sbux-q326-inceleme
 ---
 
@@ -27,7 +27,7 @@ Abartılı olan taraf: non-GAAP hisse başı kâr 0,85 dolar ve "+%70 büyüme" 
 
 Bilançoda çeyreğin asıl olayı Çin perakende operasyonunun Boyu Capital ile kurulan ortak girişime devri. Toplam aktifler bununla **3,7 milyar dolar küçüldü**, işlemden 2,54 milyar dolar nakit geldi. O nakit hisse geri alımına gitmedi, **2,82 milyar dolarlık borç itfasına** gitti. Şirket gelen parayı savunmaya harcadı.
 
-**Sonuç: Baz senaryo.** Hikaye çalışıyor ama 105,85 dolarda FY26 non-GAAP kazancının ~41 katı fiyatlanıyor. Temettü de serbest nakit akışının ~%85-90'ını yiyor. Bana göre bu "doğrulandı, bekle" çeyreği. "Ekleme" için erken.
+**Sonuç: Baz senaryo.** Hikâye çalışıyor ama 105,85 dolarda FY26 non-GAAP kazancının ~41 katı fiyatlanıyor. Temettü de serbest nakit akışının ~%85-90'ını yiyor. Bana göre bu "doğrulandı, bekle" çeyreği. "Ekleme" için erken.
 
 ---
 
@@ -51,7 +51,7 @@ Dört çeyrektir ivme hiç kesilmedi. Ama asıl bakılması gereken yer kırıl�
 
 - **Uluslararası:** ticket +%3,1, işlem +%2,6
 
-Uluslararası tarafta büyüme ticket ağırlıklı, bu dikkatimi çekti. Japonya (artık en büyük uluslararası şirket-işletmeli pazar, 30. yıl inovasyonu) ve İngiltere sürüklüyor. ABD'de ise motor trafik. Yönetimin dediğine göre kazanım en çok sabah gününde. Öğleden sonra da büyüyor ama henüz aynı seviyede değil.
+Uluslararası tarafta büyüme ticket ağırlıklı, bu dikkatimi çekti. Japonya (artık en büyük uluslararası şirket-işletmeli pazar, 30. yıl inovasyonu) ve İngiltere sürüklüyor. ABD'de ise motor trafik. Yönetimin dediğine göre kazanım en çok sabah saatlerinde. Öğleden sonra da büyüyor ama henüz aynı seviyede değil.
 
 ### 1.2 Mağaza tabanı: comp'ın gizli tarafı
 
@@ -352,7 +352,7 @@ Dokuz ayda hisse geri alımı **sıfır**. Seyreltilmiş hisse sayısı 1.139,8'
 
 Karşılaştırma için: analist konsensüsünün medyan hedef fiyatı son altı ayda **110 dolar** civarında (aralık: BNP Paribas 92$ "underperform"dan TD Cowen 120$'a).
 
-**Yorum:** 40 katın üstündeki bir kazanç çarpanı, FY27-28'de non-GAAP marjın gerçekten %15 bandına çıkmasını ve EPS'in 3,50 doları geçmesini şimdiden fiyatlıyor. Bu fiyatta turnaround'un başarılı olması yetmiyor, **beklenenden hızlı** olması gerekiyor. Hikaye çalışsa bile çarpan sıkışması riski gerçek.
+**Yorum:** 40 katın üstündeki bir kazanç çarpanı, FY27-28'de non-GAAP marjın gerçekten %15 bandına çıkmasını ve EPS'in 3,50 doları geçmesini şimdiden fiyatlıyor. Bu fiyatta turnaround'un başarılı olması yetmiyor, **beklenenden hızlı** olması gerekiyor. Hikâye çalışsa bile çarpan sıkışması riski gerçek.
 
 Fiyat da bunu gösteriyor: 29 Temmuz kapanış 104,14$ → mesai sonrası ~110$ → **30 Temmuz kapanış 105,85$ (+%1,64)**. Manşette %30'luk EPS sürprizi vardı ama piyasa primin çoğunu bir gün içinde geri verdi. Bence kurumsal yatırımcı tarife ve vergi kalemlerini ayıkladı.
 
@@ -421,7 +421,7 @@ Fiyat da bunu gösteriyor: 29 Temmuz kapanış 104,14$ → mesai sonrası ~110$ 
 | 27 Eyl 2026 | FY26 mali yıl sonu | — |
 | ~28 Ekim 2026 | Q4 FY26 + FY26 10-K + ilk FY27 guidance | Asıl test |
 
-Ekim'deki açıklama Çin'siz, tarife iadesiz ve vergi oranı normalleşmiş ilk tam görünümü verecek. Tez devam edecek mi, bunu tek başına FY27 guidance'ındaki marj ve EPS bandı belirleyecek.
+Ekimdeki açıklama Çin'siz, tarife iadesiz ve vergi oranı normalleşmiş ilk tam görünümü verecek. Tez devam edecek mi, bunu tek başına FY27 guidance'ındaki marj ve EPS bandı belirleyecek.
 
 ---
 
@@ -454,3 +454,5 @@ Ama üç somut çekincem var:
 - Piyasa fiyatı ve piyasa değeri verileri: 30 Temmuz 2026 kapanışı
 
 ---
+
+Yatırım tavsiyesi değildir.

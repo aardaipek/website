@@ -203,3 +203,5 @@ Ana faaliyetler ve bilanço şu an dayanıklı, bu güzel. Ama ikinci çeyrektek
 - Yıllıklandırılmış çarpanlar ilk altı ayın sonuçlarını ikiyle çarparak bulunmuş yaklaşık rakamlar. Mevsimsellik ve dönemsel muhasebe etkileri yüzünden tahmin olarak okunmamalı.
 
 ---
+
+Yatırım tavsiyesi değildir.

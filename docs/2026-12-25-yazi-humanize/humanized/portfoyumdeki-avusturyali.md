@@ -37,3 +37,5 @@ Fiyat ucuz değil. Hisse haziran başında 187 euro civarındaydı, 11 Haziran'd
 DOCO'yu seviyorum çünkü tahmin etmesi kolay bir iş. Her yıl biraz daha büyüyor, kârını euro yazıyor, en büyük müşterisi de zaten her gün gökyüzünde. Ben sürpriz arayan biri değilim, istikrar arıyorum ve DOCO bunu veriyor.
 
 Pahalı olduğunun farkındayım ama ne yapacağını bildiğim için tutuyorum.
+
+Yatırım tavsiyesi değildir.
