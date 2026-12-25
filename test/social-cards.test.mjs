@@ -79,6 +79,14 @@ test('card text is shortened only past 100 characters, at a word boundary', () =
   assert.ok(!long.includes('  '))
 })
 
+test('card text is cut by characters, so an emoji is never split into a lone surrogate', () => {
+  // Past 100 characters, with a cut that would land on the high half of an emoji if counted in UTF-16 units.
+  const out = card.cardTitle('a'.repeat(49) + ' ' + '😀'.repeat(30) + ' tail and more words to pass the limit')
+  assert.doesNotMatch(out, /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/, out)
+  assert.ok(Array.from(out).length <= 100, out)
+  assert.ok(out.endsWith('…'), out)
+})
+
 test('a real long Turkish word is kept whole and the headline shrinks to fit it', () => {
   const word = 'gerçekleştirilmesi'
   assert.equal(card.cardTitle(word), word)

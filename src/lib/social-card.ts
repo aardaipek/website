@@ -54,11 +54,13 @@ function fitWord(word: string): string {
 
 export function cardTitle(title: string): string {
   let text = title.replace(/\s+/g, ' ').trim()
-  if (text.length > MAX_TITLE_LENGTH) {
-    const cut = text.slice(0, MAX_TITLE_LENGTH - 1)
+  // Cut by code points, not UTF-16 units, so an emoji is never split into a lone surrogate.
+  const chars = Array.from(text)
+  if (chars.length > MAX_TITLE_LENGTH) {
+    const cut = chars.slice(0, MAX_TITLE_LENGTH - 1)
     const lastSpace = cut.lastIndexOf(' ')
     const kept = lastSpace > MAX_TITLE_LENGTH / 2 ? cut.slice(0, lastSpace) : cut
-    text = `${kept.replace(/[\s:,;–—-]+$/, '')}…`
+    text = `${kept.join('').replace(/[\s:,;–—-]+$/, '')}…`
   }
   return text.split(' ').map(fitWord).join(' ')
 }
