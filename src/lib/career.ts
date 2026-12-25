@@ -126,11 +126,11 @@ export const priorJobs = [
     },
     bullets: {
       tr: [
-        'Günde yaklaşık 100 bin yolculuğun yapıldığı platformda ödeme entegrasyonları geliştirdim.',
+        'Günde yaklaşık 100 bin yolculuğun yapıldığı platformda ödeme entegrasyonları ve .NET Core servisleri geliştirdim.',
         'Cüzdan entegrasyonunu iOS, Android ve ürün ekipleriyle birlikte yürüttüm.',
       ],
       en: [
-        'Built payment integrations for a platform handling ~100k rides/day.',
+        'Built payment integrations and .NET Core services for a platform handling ~100k rides/day.',
         'Coordinated wallet integration across iOS, Android, and product teams.',
       ],
     },
@@ -143,8 +143,8 @@ export const priorJobs = [
       en: 'Sep 2019 – Apr 2021',
     },
     bullets: {
-      tr: ['C#/.NET ve AngularJS ile ERP ve İK low-code uygulamaları geliştirdim.'],
-      en: ['Built ERP and HR low-code applications in C#/.NET and AngularJS.'],
+      tr: ['C#/.NET Core ve AngularJS ile ERP ve İK low-code uygulamaları geliştirdim.'],
+      en: ['Built ERP and HR low-code applications in C#/.NET Core and AngularJS.'],
     },
   },
   {
@@ -165,7 +165,7 @@ export const skills = [
   },
   {
     label: { tr: 'Backend', en: 'Backend' },
-    items: ['TypeScript', 'Node.js', 'NestJS', 'OAuth 2.1 / PKCE', 'Idempotency'],
+    items: ['TypeScript', 'Node.js', 'NestJS', '.NET Core', 'OAuth 2.1 / PKCE', 'Idempotency'],
   },
   {
     label: { tr: 'Veri & Altyapı', en: 'Data & Infra' },
