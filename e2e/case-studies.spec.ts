@@ -191,7 +191,7 @@ test('the sitemap lists public pages and case studies in both languages', async 
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1])
   const paths = [
     '/', '/about', '/bookshelf', '/cv', '/investing', '/projects', '/resources', '/writing',
-    '/projects/galata-finance', '/projects/receipts',
+    '/projects/galata-finance', '/projects/receipts', '/projects/peron',
     '/cases/galata-finance', '/cases/receipts', '/cases/shiploud',
   ]
   const expected = paths.flatMap((path) => [

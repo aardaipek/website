@@ -3,6 +3,7 @@ import Link from 'next/link'
 import type { Locale } from '@/i18n/config'
 import { localizePath } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
+import { agentTool } from '@/lib/agent-tool'
 import type { AgentStats } from '@/lib/agent-metrics'
 import type { ActiveAgentsSample } from '@/lib/agent-activity'
 import { formatCount } from '@/lib/format-count'
@@ -30,6 +31,8 @@ import { ActivityChart } from './activity-chart'
 import { AppLaunchCard } from './app-launch-card'
 import { CareerFrame } from './career-frame'
 import { NewsletterClipping } from './newsletter-clipping'
+import { StatusBadge } from './status-badge'
+import { ToolScreen } from './tool-screen'
 import { TokenBreakdown } from './token-breakdown'
 import styles from '@/app/[locale]/career.module.css'
 import galataShot from '../../public/projects/galata-finance-dashboard.webp'
@@ -205,6 +208,27 @@ function Usage({
   )
 }
 
+function Tool({ locale }: { locale: Locale }) {
+  const copy = agentTool.copy[locale]
+  return (
+    <section className={`${styles.section} ${styles.tool}`} aria-labelledby="tool-title">
+      <div className={styles.toolHead}>
+        <h2 id="tool-title" className={styles.asideTitle}>
+          {agentTool.name}
+        </h2>
+        <StatusBadge status="building" label={agentTool.betaLabel} />
+      </div>
+      <p className={styles.note}>{copy.homeSentence}</p>
+      <Link className={styles.toolLink} href={localizePath(locale, agentTool.path)}>
+        <ToolScreen screen="lessons" variant="crop" alt="" sizes="(max-width: 699px) 100vw, 240px" />
+        <span className={`${styles.textlink} ${styles.toolLinkText}`}>
+          {copy.homeLink} <span aria-hidden="true">→</span>
+        </span>
+      </Link>
+    </section>
+  )
+}
+
 function Quality({ locale }: { locale: Locale }) {
   return (
     <section className={`${styles.section} ${styles.quality}`} aria-labelledby="quality-title">
@@ -374,6 +398,7 @@ export function HomeCareer({
             </section>
           ),
           usage: <Usage locale={locale} stats={stats} activeAgents={activeAgents} retryHref={retry} />,
+          tool: <Tool locale={locale} />,
           quality: <Quality locale={locale} />,
           newsletter: (
             <section className={`${styles.section} ${styles.newsletter}`}>

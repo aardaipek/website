@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { localeTags, localizePath, locales } from '@/i18n/config'
+import { agentTool } from '@/lib/agent-tool'
 import { caseSlugs } from '@/lib/cases'
 import { detailSlugs } from '@/lib/projects'
 
@@ -9,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     '/', '/about', '/bookshelf', '/cv', '/investing', '/projects', '/resources', '/writing',
     ...detailSlugs.map((slug) => `/projects/${slug}`),
+    agentTool.path,
     ...caseSlugs.map((slug) => `/cases/${slug}`),
   ]
 

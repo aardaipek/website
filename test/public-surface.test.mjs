@@ -394,3 +394,25 @@ test('AI usage block does not render stale or last-update notice in TR or EN', (
     /usageUpdated|Son güncelleme|Bu kayıt güncel değil|Last update|This record is not current/,
   )
 })
+
+test('agent tool copy exists in both languages with screenshots described and no download or signup wording', async () => {
+  const { agentTool } = await import('../src/lib/agent-tool.ts')
+  assert.equal(agentTool.betaLabel, 'Beta')
+  assert.equal(agentTool.path, `/projects/${agentTool.slug}`)
+  for (const locale of ['tr', 'en']) {
+    const copy = agentTool.copy[locale]
+    assert.deepEqual(copy.sections.map((section) => section.screen), ['overview', 'lessons', 'rules'])
+    assert.ok(copy.intro.startsWith(copy.description))
+    assert.equal(copy.limits.items.length, 4)
+    for (const section of copy.sections) {
+      assert.ok(section.alt.length > 0 && section.alt.length <= 140)
+      assert.ok(section.altPhone.length > 0 && section.altPhone.length <= 140)
+      for (const caption of [section.caption, section.captionCrop ?? section.caption]) {
+        assert.equal((caption.match(/`/g) ?? []).length % 2, 0, caption)
+      }
+    }
+    assert.doesNotMatch(JSON.stringify(copy), /waitlist|bekleme listesi|coming soon|yakında|TestFlight/i)
+  }
+  assert.equal(agentTool.copy.tr.interfaceNote, undefined)
+  assert.ok(agentTool.copy.en.interfaceNote)
+})
