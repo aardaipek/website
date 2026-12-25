@@ -12,7 +12,11 @@
   justify-content: flex-start;
 }
 
-.interfaceNote {
+.header .titleRow + p {
+  margin-top: 20px;
+}
+
+.header .interfaceNote {
   margin-top: 8px;
   color: var(--note);
   font-size: 14px;
@@ -101,6 +105,10 @@
 @media (max-width: 699.98px) {
   .wide {
     display: none;
+  }
+
+  .header .interfaceNote {
+    margin-top: 16px;
   }
 
   .section {

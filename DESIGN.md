@@ -554,3 +554,153 @@ Bu bölüm ve §14’teki sayaç ile kalite davranışı, §13’teki eski tarif
 - CV’de profil ve ajan incelemesi örneği, ters kronolojik deneyim ve eğitim yer alır. Dört beceri grubu 15 px metinle sağ sütunda gösterilir. Mobilde indirme kimliğin, beceriler profilin altına geçer.
 - PDF’nin kaynak metni web ile ortak. 15 mm kenarlı tek A4, 11 pt gövde, şirket, rol ve tarih aynı okuma sırasındadır. Bağlantılar tıklanabilir. Üretim için Node 24 ve Chrome ile `npm run cv:pdf`.
 - Randevu için [Google Takvim kurulumu](README.md#google-takvim) geçerlidir. Bağlantı eksik veya geçersizse görüşme konulu e-posta bağlantısı kullanılır.
+
+## 16. Ajan sistemi uygulaması: ana sayfa bloğu ve detay sayfası · 25 Aralık 2026
+
+Ad **Peron**, slug `peron`; "Beta" etiketiyle çıkar (Arda, 25.12.2026). §13.1 düzeni korunur, bu bölüm ona bir blok ve bir sayfa ekler.
+
+### 16.1 Sorun, iki yön, seçim
+
+Ziyaretçi AI usage sayılarını görür ve sorar: **Arda bu ajanları nereden takip ediyor, bu uygulama ne yapıyor, ne yapmıyor?** Başarı hedefi (ölçülmedi): okur bunun Arda'nın kendi kullandığı bir Mac uygulaması olduğunu, ajan başlatmadığını ve indirilemediğini söyleyebilir.
+
+| Kaynak (25.12.2026) | Alınan yöntem | Alınmayan |
+|---|---|---|
+| `src/components/career-home.tsx:136–227`, `career.module.css:160–186` | Şeritte üst çizgiyle ayrılan bağımsız bloklar | Metrik satırı biçimi |
+| `src/app/[locale]/interior.module.css:94–99` | Solda başlık, sağda içerik ritmi | Liste satırı |
+| Uygulamanın gerçek ekranları (1280×820 ve 760×600 pt; Kurallar ayrıca 900×700) | Gerçek arayüz, oranı ve rengi değişmeden | İçlerindeki deneme verisi |
+
+**Tasarım hafızası:** sade, kartsız dil (kullanıcı tercihi, website). Dikey zaman çizelgesi tercihi (Hiroo geneli) süreç ekranları içindir, bu sayfa süreç göstermediği için kullanılmaz.
+
+**Yön A — Şeritte blok, ayrı sayfada üç ekran (seçilen)**
+
+    SOL 240          ORTA            SAĞ        DETAY 1280
+    AI usage                                    ← Ana sayfa
+     5 canlı satır   Yazılar ...     Bülten     Peron / ne olduğu
+    ───────────                                 ─────────────────────────────
+    Peron • Beta                                Soru + metin 336 │ ekran 760
+     tek cümle                                  Soru + metin     │ ekran
+     [ekran kesiti]                             Soru + metin     │ ekran
+     bağlantı →                                 Kaynak ve sınırlar
+    ───────────
+    Mühendislik kalitesi
+
+Güçlü yanı: istenen yerde durur, yazıları aşağı itmez, ekranlar okunacak genişliği kendi sayfasında bulur. Bedeli: ana sayfadaki kesit küçük, içerik bir tıklama uzakta.
+
+**Yön B — Ana sayfada gezilebilir pencere (elenen)**
+
+    ORTA 576
+    Peron   [Genel] [Eğitimler] [Kurallar]   sekmeler
+    [seçilen ekran 576]
+    seçilen ekranın açıklaması · detay sayfası
+
+Güçlü yanı: üç ekran sayfadan çıkmadan görülür. Bedeli: AI usage'ın altında değildir, yazıları iter, iki ekranı sekme arkasına saklar ve 576 px'te 1280 pt'lik pencerenin yazısı yaklaşık 6 px'e iner. **Seçim A.** Yer isteğine uyar, arayüzü okunur ölçüde gösterir. Uygulama herkese açılırsa B yeniden değerlendirilir. Bu seçim tasarımcı önerisidir.
+
+### 16.2 Ana sayfa bloğu
+
+- **Yer:** `Usage` ile `Quality` arasında yeni `tool` yuvası. `<section aria-labelledby="tool-title">`, sınıflar `styles.section` + yeni `styles.tool`. `Usage` bölümünün içine konmaz.
+- **DOM sırası:** başlık satırı `.toolHead` (`h2#tool-title.asideTitle` Peron + Beta etiketi) → bir cümle (`.note`) → tek `Link` (kesit, altında `.textlink` görünümünde bağlantı metni). Kesit `alt=""`; bağlantının erişilebilir adı görünen metindir. Tek Tab durağı, en az 44 px.
+- **Beta etiketi (blok ve detay):** mevcut bileşen, değişmeden: `<StatusBadge status="building" label="Beta" />` (`status-badge.tsx:19–32`). `building` "geliştiriliyor" demektir; `earlyAccess` ve `live` erişim varmış izlenimi verdiği için kullanılmaz. Metin iki dilde "Beta", `agent-tool.ts` içinde durur, durum sözlüğüne eklenmez. Etiket `h2`/`h1`'in kardeşidir, içinde değil: başlığın adı "Peron" kalır, "Beta" hemen ardından okunur. Bağlantı, düğme veya ipucu değildir.
+- **`.toolHead`:** `flex`, `wrap`, `align-items: baseline`, ara 8 px, alt boşluk 9 px, içindeki `h2` boşluğu 0. "Peron" ile "Beta" yaklaşık 100 px tutar, 240 ve 219 px'e tek satırda sığar.
+- **Görsel:** `lessons-crop`: onay bekleyen bir ders, altında Onayla ve Reddet. 240 px'te yaklaşık 240×153; ders cümlesi yaklaşık 10 px, başlıklar ve cümleler tam. Çerçeve `1px solid var(--line)`, köşe 8 px, gölge ve cihaz çerçevesi yok. Cümle ile kesit arası 12 px, kesit ile bağlantı metni arası 8 px. Hover'da yalnız bağlantı metninin alt çizgisi 2 px'e kalınlaşır; odak halkası `globals.css:10–14`, yeni hareket yok.
+- **Metin görevi (editor yazar):** cümle, bunun Arda'nın kendisi için yaptığı bir Mac uygulaması olduğunu söyler, en çok 90 karakter. Bağlantı metni en çok 28 karakter ve "Peron" içerir; "dene", "katıl", "indir" yok. Sayı, "canlı", "şu an" ve "yukarıdaki veriler" yok.
+- **Durumlar:** `stats` null, kısmi veya bayatken blok aynen kalır. Görsel yüklenirken `width`/`height` yeri tutar, zemin `--surface-subtle`. Yüklenemezse başlık, cümle ve bağlantı yeterlidir.
+
+**Canlı sayılarla karışmaması için dört kural**
+1. Blok kendi başlığı ve üst çizgisiyle AI usage'dan ayrılır; `t.period` etiketi onu kapsamaz.
+2. Kesitte Token, çalışan ajan, inceleme, PR veya dağıtım sayısı bulunmaz; yalnız onay bekleyen ders sayısı görünür. Pencerenin "çalışıyor" sayacı ve "ders, ajanda" satırı kesit dışındadır.
+3. Uygulamanın bu beş canlı ölçümün kaynağı olduğu söylenmez; görüntüyle ölçüm arasında ilişki kurulmaz.
+4. Hiçbir başlık, altyazı veya alt metin görüntüdeki bir sayıyı, adı ya da tarihi tekrarlamaz.
+
+| Genişlik (`career-frame.tsx:19–69`, `career.module.css:897–941`) | Yer | Kesit |
+|---|---|---|
+| 1280 | Sol şerit: usage → **tool** → quality | 240×153 |
+| 728 | Sağ sütun satırları: newsletter 1, apps 2, usage 3, **tool 4**, quality 5, photos 6. `grid-template-rows` beş `max-content` + `1fr`, `.center` `1 / 7` | yaklaşık 219×139 |
+| 390 | `phoneOrder` ve CSS `order`: … career 6, usage 7, **tool 8**, quality 9, photos 10 | 350×223 |
+
+### 16.3 Detay sayfası
+
+**Rota: `/projects/peron`, kendi statik klasöründe** (`src/app/[locale]/projects/peron/page.tsx`; Next.js'te statik klasör `[slug]`'dan önce eşleşir).
+- Ortak `projects/[slug]` şablonu kullanılmaz: ürün bağlantıları, tarih ve "launch" içeren rol bilgisi yayımlanmış ürün içindir (`projects/[slug]/page.tsx:60–112`). `cases/[slug]` de kullanılmaz: yalnız metin ve tablo bloğu taşır, dönüşü CV'yedir (`cases.ts:4–7`, `cases/[slug]/page.tsx:135`).
+- `/projects` dizini ve ana sayfanın Projeler listesi iki üründe kalır (§13.1). `publicProjectSlugs` ve `detailSlugs` değişmez; adres `sitemap.ts`'e ayrıca eklenir.
+- Dönüş: `Link.back`, `← Ana sayfa` / `← Home`, hedef `${localizePath(locale, '/')}#tool-title`.
+- Üst bilgi en çok 65ch: `.titleRow` içinde `PageTitle` Peron ve yanında Beta etiketi (telefonda altında, `interior.module.css:643–647`), sonra `.purpose`. Kişisel kullanım cümlesi etiketin hemen altında olduğu için "Beta" bir davet gibi okunmaz.
+
+| Sıra | Bölüm | Cevapladığı soru | Görsel | Metin bütçesi (dil başına) |
+|---|---|---|---|---|
+| 0 | Peron, Beta, `.purpose` | Bu nedir, kim kullanıyor? | yok | En çok 2 cümle, 220 karakter. macOS uygulaması ve yalnız Arda'nın kullandığı burada |
+| 1 | Genel | Hangi ajan çalışıyor, sırada ne var? | `overview` | 45 kelime + altyazı |
+| 2 | Eğitimler | Bir ajanın hatası nasıl kalıcı derse dönüyor, kim onaylıyor? | `lessons` | 45 kelime + altyazı |
+| 3 | Kurallar | Ajanlar hangi kurallarla çalışıyor, kural nasıl yürürlüğe giriyor? | `rules` | 45 kelime + altyazı |
+| 4 | Kaynak ve sınırlar | Bilgi nereden geliyor, uygulama ne yapmıyor? | yok | 1 cümle + 4 madde, madde başına 15 kelime |
+| 5 | Son bağlantı | Ajanların işini nasıl denetliyor? | yok | `/cases/agent-orchestration` bağlantısı, 60 karakter |
+
+- **4. bölümün zorunlu maddeleri** (`hiroo-mac/CLAUDE.md:11–18`): ajan veya oturum başlatmaz; commit, push ve deploy yapmaz; Finder, GitHub, Linear, T3 Code ve Claude Code'un yerine geçmez, oraya götürür; kişiseldir, indirilemez ve satılmaz. Kaynak cümlesi: Mac'teki stüdyo dosyaları ve yerel kayıtlar, Linear'dan yalnız okuma. "Ağa çıkmaz" yazılmaz.
+- İndirme düğmesi, fiyat, bekleme listesi, beta kaydı, "yakında" ve kullanıcı yorumu yok. Bölüm başlıkları düz addır. Metin ekranın işini anlatır, görüntüdeki değerleri yorumlamaz.
+
+**Yerleşim** (tokenlar `interior.module.css:3–20`; yeni kurallar sayfanın yanında `agent-tool.module.css`)
+
+| Genişlik | Bölüm 1–3 | Bölüm 4–5 |
+|---|---|---|
+| 1280 (`≥1120`) | Grid `minmax(0, 336fr) minmax(0, 760fr)`, ara 40, üste hizalı: solda `h2` ve metin, sağda `figure`. 1136 px'i tam doldurur | Aynı grid: solda `h2`, sağda metin ve `.points`, en çok 65ch |
+| 728 (`700–1119`) | Tek sütun: `h2` → metin → `figure` 680 px | Tek sütun, en çok 65ch |
+| 390 (`<700`) | Tek sütun: `h2` → metin → telefon kesiti 350 px | Tek sütun |
+
+Bölümler arası 64 px (telefonda 48), her bölümün üstünde `1px solid var(--line)` ve 24 px iç boşluk. Metin 16/25, `h1`–`h2` mevcut `.page` ölçüleri. Metin ile görsel arası tek sütunda 20 px, altyazı görselden 8 px aşağıda 14/20 `--note`. Görsel çerçevesi §16.2 ile aynı.
+
+### 16.4 Çekim listesi
+
+Üç ekran, iki tema: **6 çekim, 12 dosya**. Hepsi 2x, WebP, `public/agent-tool/` altında. `{t}` = `light` veya `dark`. Pencere eni 900 pt (760'ta kenar çubuğu kapanır); boy, alt kenar satır arasına gelsin diye ekrana göre değişir. Kırpma `x, y, en×boy`, çekimin sol üstünden pt.
+
+| Kimlik | Ekran ve kaydırma | Pencere (pt) | Kırpma | En büyük sayfa genişliği | Dosya |
+|---|---|---|---|---|---|
+| `overview` | Genel, yaklaşık 80 pt kaydırılmış: araç çubuğunun hemen altında çalışan iş kutusu ve "Şu an çalışan", altta ikinci karar satırı | 900×680 | yok | 760 px | `overview-{t}.webp` |
+| `overview-crop` | aynı çekim: "Şu an çalışan" başlığından üçüncü işin alt satırına, süreler dahil | — | 434, 60, 438×222 | 658 px | `overview-crop-{t}.webp` |
+| `lessons` | Eğitimler, Dersler, kaydırmasız: başlıktan ilk ajanın dersine | 900×640 | yok | 760 px | `lessons-{t}.webp` |
+| `lessons-crop` | aynı çekim: "Onay bekleyen" başlığından ilk dersin düğmelerine; **ana sayfa ve telefon** | — | 250, 172, 410×261 | 658 px | `lessons-crop-{t}.webp` |
+| `rules` | Kurallar, en alta kaydırılmış: araç çubuğunun hemen altında "Yürürlükte … kural var" cümlesi | 900×650 | yok | 760 px | `rules-{t}.webp` |
+| `rules-crop` | aynı çekim: "Kural" sütun başlığından beşinci kuralın altına, yalnız ad ve metin sütunu | — | 254, 200, 396×330 | 658 px | `rules-crop-{t}.webp` |
+
+- **Bağlayıcı olan içerik, sayı değil:** Kaydırma ve kırpma değerleri 1280×820 ve 900×700 karelerinden hesaplandı, bu pencerelerde denenmedi. Metin değişip satır kayarsa tarif edilen sınırlar korunur, değerler ayarlanır.
+- **Görünmeyecekler:** "Hiroo" (Kurallar'daki sabit `HIROO.md` satırı dahil), Genel'deki "… PASS" cümlesi ve "Haftanın ölçümleri". Araç çubuğunun alt kenarı bu satır ile sonraki içerik arasındaki boşluğa gelir; hiçbir başlık veya satır yarım kesilmez. Kurallar yeterince kaymazsa pencere boyu 600 pt'ye kadar kısaltılır, yetmezse listeye bir kural eklenir. Görüntü üstünde silme ve boyama yok. Kesitte sağ kenar bir sözcüğü ortadan kesmez. Pencere köşesinin dışı pencere zemin rengiyle doldurulur, dosya opak dikdörtgendir. Açık ve koyu dosya aynı veri, kaydırma ve kırpmayla alınır.
+- **Veri kuralı:** Ad ve cümleler doğal ve kısa. Gerçek kişi, müşteri, stüdyo projesi, gizli yol ve anahtar yok. Token toplamı, başarı yüzdesi, haftalık çalışma ve verimlilik sayısı görüntüye girmez. Ajanlar ekranı bu sayıları taşıdığı için listede yok. Ekrandaki sayaçlar görünen satırlarla tutarlıdır.
+- **Tema:** Açık sitede `light`, koyu sitede `dark`. İki `Image` basılır, görünürlük `:global(.dark)` ile CSS'ten verilir (`career.module.css:18`); istemci tema durumu okunmaz. Renk filtresiyle tema üretilmez.
+- **Okunurluk:** 14 pt arayüz yazısı 1280'de yaklaşık 11,8, 728'de 10,6 px. 700 px altında pencere küçültülmez, `-crop` gösterilir: en geniş kesit (438 pt) 350 px'te yaklaşık 11,2 px verir. Yatay kaydırma ve büyütme penceresi yok.
+- **Yükleme:** Hepsi `next/image`, varsayılan `lazy`; `priority` verilmez, böylece gizli olanlar indirilmez. `sizes`: ana sayfa `(max-width: 699px) 100vw, 240px`; geniş `(max-width: 1119px) 100vw, 760px`; telefon `100vw`.
+
+### 16.5 İngilizce sayfada Türkçe arayüz
+
+- Görüntüler iki dilde aynıdır, arayüz çevrilmez. EN sayfanın giriş metninde tek kısa cümle arayüzün Türkçe olduğunu söyler. Ana sayfa bloğuna bu not konmaz.
+- EN bölüm başlıkları İngilizcedir. EN altyazı, görüntüdeki en önemli 2–3 etiketi karşılığıyla verir, örnek biçim: `<span lang="tr">Onay bekleyen</span>: awaiting approval`. En çok 160 karakter. TR altyazı en çok 90 karakter, çeviri taşımaz.
+- Alt metin sayfa dilindedir, en çok 140 karakter: hangi ekran ve hangi tür bilgi. Değer, ad veya tarih saymaz, "ekran görüntüsü" diye başlamaz. Altyazıyı tekrarlamaz. Telefon kesitinin alt metni yalnız kesitte görüneni anlatır.
+
+### 16.6 Erişilebilirlik ve zor durumlar
+
+Başlık sırası `h1` → `h2`, atlama yok. Her ekran `figure` + `figcaption`. Gizli tema ve kesit `display: none` ile erişilebilirlik ağacından da çıkar, aynı anda tek `img` okunur. Klavye sırası: dönüş → son bağlantı. Görseller odak almaz. Metin en az 4,5:1. Görüntüdeki bilginin özü bölüm metninde de vardır.
+
+| # | Girdi | Beklenen | Kâğıt denemesi |
+|---|---|---|---|
+| T1 | `stats=null`, `activeAgents=null` | Usage hata satırını gösterir, tool bloğu değişmez | karşılığı var |
+| T2 | "Peron" + "Beta", 219 px sütun; 360 px ve %200 yakınlaştırma | 219 px'te tek satır; sığmazsa etiket alta sarılır, yatay taşma yok; başlığın adı "Peron" | karşılığı var |
+| T3 | `public/agent-tool/` dosyaları 404 | Başlık, metin, alt metin ve bağlantılar kalır | karşılığı var |
+| T4 | Sayfa açıkken tema değişir | Aynı kesit diğer temaya geçer, yükseklik değişmez | karşılığı var |
+| T5 | 699 ↔ 700 px, 1119 ↔ 1120 px | Her genişlikte tek kesit; DOM ve görünür sıra aynı | karşılığı var |
+| T6 | EN sayfa, ekran okuyucu | Türkçe etiketler `lang="tr"`, kalan metin İngilizce | karşılığı var |
+| T7 | Telefonda dönüş bağlantısı, `CareerFrame` düzeni değiştirirken | Sayfa `#tool-title` bölümünde kalır | açık, tarayıcıda denenir |
+| T8 | Görüntüde "3 çalışıyor", canlı satırda başka sayı | Sayaç ana sayfa kesitinde yok; detayda canlı ölçüm yok | karşılığı var |
+
+### 16.7 Yazılımcıya devir ve ölçütler
+
+- **Yeni:** `src/lib/agent-tool.ts` (ad, slug, yol, Beta, TR/EN metin), `src/components/tool-screen.tsx` (tema × kesit görselleri), `projects/peron/page.tsx` ve `agent-tool.module.css`, `public/agent-tool/` 12 dosya.
+- **Değişen:** `career-home.tsx` (`tool` yuvası), `career-frame.tsx` (`CareerSlots`, `phoneOrder`, sol sütun), `career.module.css` (`.tool`, `.toolHead`, 728 satırları, telefon `order`), `sitemap.ts`. **Sayfa:** `Interior template="tool"`, `PageTitle`, `pageMetadata(locale, '/projects/peron', …)`. Açıklama giriş metninin ilk cümlesidir. Bilinmeyen dil `notFound()`.
+
+| Ölçüt | PASS koşulu |
+|---|---|
+| U1 | Blok üç kırılımda §16.2 tablosundaki yerde; `stats=null` iken de görünür |
+| U2 | `/tr/projects/peron` ve `/en/projects/peron` 200 döner, sitemap'te vardır; `/projects` iki ürün listeler, mevcut testler geçer |
+| U3 | Detay §16.3 sırasında; dört sınır maddesi iki dilde var; "Beta" blokta ve detayda görünür, bağlantı değildir; indirme, kayıt, fiyat ve bekleme listesi yok |
+| U4 | Her tema ve genişlikte doğru tek kesit görünür; gizli olanlar ağda istenmez; 390'da arayüzün ana yazısı en az 11 px |
+| U5 | Ana sayfa kesitinde beş canlı ölçümden hiçbirinin karşılığı yok; hiçbir dosyada "Hiroo", PASS yüzdesi veya yarım satır yok; altyazı ve alt metinlerde görüntüden alınmış değer yok |
+| U6 | EN sayfada Türkçe arayüz cümlesi, çevrilmiş altyazı ve `lang="tr"` var |
+| U7 | 360, 390, 728, 1280 px'te yatay taşma yok; klavye turu ve T1–T8 tamam |
+
+**İstenen kanıt:** `scripts/verify.sh` ham çıktısı; TR ve EN ana sayfa ile detayın 390, 728, 1280 px, açık ve koyu görüntüleri; `stats=null` görüntüsü; T7 denemesi. Belge ve kod `reviewer`, metin, altyazı, alt metin ve ekran görüntüleri `icerik-reviewer` tarafından incelenir.

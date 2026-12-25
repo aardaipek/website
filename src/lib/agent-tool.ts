@@ -55,7 +55,7 @@ const copy: Record<Locale, Copy> = {
       {
         screen: 'rules',
         title: 'Kurallar',
-        text: 'Ajanlara koyduğum kurallar burada. İhlalin nasıl yakalandığı yanında yazıyor, denetlenmeyen kural da öyle işaretli. Bir kuralı değiştirince önce taslak oluyor. O metin incelemeden PASS almadan yürürlüğe alamıyorum. Onaylayınca kural belgelere yazılıyor.',
+        text: 'Ajanlara koyduğum kurallar burada. İhlalin nasıl yakalandığı yanında yazıyor, denetlenmeyen kural da öyle işaretli. Bir kuralı değiştirince önce taslak oluyor. O metin incelemede onaylanmadan yürürlüğe alamıyorum. Onaylayınca kural belgelere yazılıyor.',
         caption: 'Kurallar ekranı. Kuralın metni başlığın hemen altında okunuyor.',
         alt: "Peron'un Kurallar ekranı: arama kutusu, süzgeçler ve kural listesi.",
         altPhone: 'Kural listesinden satırlar; her birinde kuralın adı ve kısa metni.',
@@ -63,7 +63,7 @@ const copy: Record<Locale, Copy> = {
     ],
     limits: {
       title: 'Kaynak ve sınırlar',
-      source: "Peron, Mac'imdeki stüdyo dosyalarını ve yerel kayıtları okuyor, Linear'dan da yalnız okuma yapıyor.",
+      source: "Peron, Mac'imdeki stüdyo dosyalarını ve yerel kayıtları okuyor, Linear'ı da yalnız okuyor.",
       items: [
         'Ajan çalıştırmıyor, oturum başlatmıyor.',
         'Commit, push ve deploy yapmıyor.',
