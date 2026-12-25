@@ -275,8 +275,8 @@ for (const locale of [
 }
 
 for (const view of [
-  { path: '/cv', name: 'cv-en', role: 'Senior Software Developer', when: 'Apr 2023 – Aug 2026', city: 'Istanbul, UTC+3' },
-  { path: '/tr/cv', name: 'cv-tr', role: 'Senior Software Developer', when: 'Nis 2023 – Ağu 2026', city: 'İstanbul, UTC+3' },
+  { path: '/cv', name: 'cv-en', role: 'Senior Software Developer', when: 'Jun 2023 – Sep 2026', city: 'Istanbul, UTC+3' },
+  { path: '/tr/cv', name: 'cv-tr', role: 'Senior Software Developer', when: 'Haz 2023 – Eyl 2026', city: 'İstanbul, UTC+3' },
 ]) {
   for (const size of widths) {
     test(`${view.name} ${size.name}`, async ({ page }) => {
@@ -747,14 +747,14 @@ test('about and metadata use Senior Software Engineer | Applied AI & Agentic Sys
   await page.goto('/about')
   await expect(page.getByText(approvedTitle)).toBeVisible()
   await expect(page.getByText(/agentic engineer/i)).toHaveCount(0)
-  await expect(page.getByText(/Senior Software Developer at Prisync from April 2023 to August 2026/)).toBeVisible()
+  await expect(page.getByText(/Senior Software Developer at Prisync from June 2023 to September 2026/)).toBeVisible()
   await expect(page.getByText(/Shopthread|Place Timer|Shiploud/)).toHaveCount(0)
   await expect(page.getByText(/Outside of work/)).toHaveCount(0)
 
   await page.goto('/tr/about')
   await expect(page.getByText(approvedTitle)).toBeVisible()
   await expect(page.getByText(/agentic engineer/i)).toHaveCount(0)
-  await expect(page.getByText(/Nis 2023 – Ağu 2026/).first()).toBeVisible()
+  await expect(page.getByText(/Haz 2023 – Eyl 2026/).first()).toBeVisible()
   await expect(page.getByText('geliştiriyorum')).toHaveCount(0)
   await expect(page.getByText(/Shopthread|Place Timer|Shiploud/)).toHaveCount(0)
   await expect(page.getByText(/Mesaimin dışında/)).toHaveCount(0)

@@ -97,12 +97,12 @@ test('project details, plain rows and evidence stay intact', async ({ page }) =>
 
 test('about keeps the past Prisync line, CV and email', async ({ page }) => {
   await open(page, '/about', 1280)
-  await expect(page.getByText(/April 2023 to August 2026/)).toBeVisible()
+  await expect(page.getByText(/June 2023 to September 2026/)).toBeVisible()
   await expect(page.locator('#main-content').getByRole('link', { name: 'CV' })).toBeVisible()
   await expect(page.locator('a[href="mailto:ardaipek66@gmail.com"]')).toBeVisible()
   await expect(page.locator('img[alt="Arda Ipek"]')).toBeVisible()
   await page.goto('/tr/about')
-  await expect(page.getByText(/Nis 2023 – Ağu 2026/).first()).toBeVisible()
+  await expect(page.getByText(/Haz 2023 – Eyl 2026/).first()).toBeVisible()
   await expect(page.getByText('geliştiriyorum')).toHaveCount(0)
 })
 
@@ -271,6 +271,6 @@ test('home and cv regression samples', async ({ page }) => {
   await expect(page.locator('a[href="/cv/arda-ipek-en.pdf"]')).toBeVisible()
   await shot(page, 'cv-en-1280')
   await page.goto('/tr/cv')
-  await expect(page.getByText('Nis 2023 – Ağu 2026')).toBeVisible()
+  await expect(page.getByText('Haz 2023 – Eyl 2026')).toBeVisible()
   await shot(page, 'cv-tr-1280')
 })

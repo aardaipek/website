@@ -103,8 +103,8 @@ export const priorJobs = [
     org: 'Prisync',
     role: 'Senior Software Developer',
     period: {
-      tr: 'Nis 2023 – Ağu 2026',
-      en: 'Apr 2023 – Aug 2026',
+      tr: 'Haz 2023 – Eyl 2026',
+      en: 'Jun 2023 – Sep 2026',
     },
     bullets: {
       tr: [
@@ -121,8 +121,8 @@ export const priorJobs = [
     org: 'Martı',
     role: 'Backend Developer',
     period: {
-      tr: 'Nis 2021 – Nis 2023',
-      en: 'Apr 2021 – Apr 2023',
+      tr: 'Eki 2021 – May 2023',
+      en: 'Oct 2021 – May 2023',
     },
     bullets: {
       tr: [
@@ -139,8 +139,8 @@ export const priorJobs = [
     org: 'PrimeApps (Jitterbit)',
     role: 'Software Developer',
     period: {
-      tr: 'Eyl 2019 – Nis 2021',
-      en: 'Sep 2019 – Apr 2021',
+      tr: 'Eki 2019 – Eki 2021',
+      en: 'Oct 2019 – Oct 2021',
     },
     bullets: {
       tr: ['C#/.NET Core ve AngularJS ile ERP ve İK low-code uygulamaları geliştirdim.'],
