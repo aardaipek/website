@@ -1,22 +1,29 @@
 import { renderSocialCard } from './social-card'
 
-/** Loads a post's title by slug. Returns null when no such post exists; throws when the source is unavailable. */
-export type PostTitleLoader = (slug: string) => Promise<{ title: string } | null>
+/**
+ * Reads the writing list (cached for 60 seconds upstream). Throws when the source is unavailable.
+ * Both the list and its entries are read-only; the route passes `getAllPosts`.
+ */
+export type PostListLoader = () => Promise<ReadonlyArray<{ slug: string; title: string }>>
 
 const NO_STORE = { 'cache-control': 'no-store' }
 
 /**
- * Share image for one writing post. Posts are read at request time, so a post published after the last
- * build still gets its image. A failed lookup is 503 and an unknown slug is 404; neither may be cached,
- * or a Notion hiccup would stay in the CDN as a missing image.
+ * Share image for one writing post, looked up in the same cached list the writing pages use.
+ * Unknown slugs are 404 and a failed or empty list is 503; neither is cached, so a Notion hiccup
+ * or a missing configuration never leaves a missing image in the CDN.
+ * An empty list is not "no post": with no source readable it is treated as unavailable.
  */
-export async function postCardResponse(slug: string, load: PostTitleLoader): Promise<Response> {
-  let post: { title: string } | null
+export async function postCardResponse(slug: string, loadPosts: PostListLoader): Promise<Response> {
+  let posts: ReadonlyArray<{ slug: string; title: string }>
   try {
-    post = await load(slug)
+    posts = await loadPosts()
   } catch {
     return new Response('Temporarily unavailable', { status: 503, headers: NO_STORE })
   }
+  if (posts.length === 0) return new Response('Temporarily unavailable', { status: 503, headers: NO_STORE })
+
+  const post = posts.find((entry) => entry.slug === slug)
   if (!post?.title) return new Response('Not found', { status: 404, headers: NO_STORE })
 
   const response = renderSocialCard(post.title)

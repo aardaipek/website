@@ -110,23 +110,50 @@ const { createTextMeasurer } = await import(new URL('../src/lib/social-card-metr
 const { readFileSync } = await import('node:fs')
 const { postCardResponse } = await import(new URL('../src/lib/social-card-response.ts', import.meta.url).href)
 
-test('post share image: found post renders a cacheable PNG, unknown slug is a 404 that is not cached', async () => {
-  const found = await postCardResponse('note-01', async () => ({ title: LONGEST_POST_TITLE }))
+test('post share image: a post in the list renders a cacheable PNG, with one list read and no per-slug lookup', async () => {
+  const calls = []
+  const listed = async (...args) => {
+    calls.push(args)
+    return [{ slug: 'note-01', title: LONGEST_POST_TITLE }]
+  }
+  const found = await postCardResponse('note-01', listed)
   assert.equal(found.status, 200)
   assert.equal(found.headers.get('content-type'), 'image/png')
   assert.match(found.headers.get('cache-control'), /s-maxage=\d+/)
-
-  const missing = await postCardResponse('nope', async () => null)
-  assert.equal(missing.status, 404)
-  assert.match(missing.headers.get('cache-control'), /no-store/)
+  assert.equal(calls.length, 1)
+  assert.deepEqual(calls[0], [], 'the list is loaded without a slug, so no per-slug source is queried')
 })
 
-test('post share image: a transient Notion error is 503 with no-store, never a cached 404', async () => {
+test('post share image: an unknown slug is 404 no-store, found from the list without a second source query', async () => {
+  const calls = []
+  const listed = async () => {
+    calls.push(1)
+    return [{ slug: 'note-01', title: LONGEST_POST_TITLE }]
+  }
+  const missing = await postCardResponse('made-up-slug', listed)
+  assert.equal(missing.status, 404)
+  assert.match(missing.headers.get('cache-control'), /no-store/)
+  assert.equal(calls.length, 1)
+})
+
+test('post share image: an empty list is 503 no-store, never a 404, because no source was readable', async () => {
+  const empty = await postCardResponse('note-01', async () => [])
+  assert.equal(empty.status, 503)
+  assert.match(empty.headers.get('cache-control'), /no-store/)
+})
+
+test('post share image: a failed list read is 503 with no-store, never a cached 404', async () => {
   const failed = await postCardResponse('note-01', async () => {
     throw new Error('notion 503')
   })
   assert.equal(failed.status, 503)
   assert.match(failed.headers.get('cache-control'), /no-store/)
+})
+
+test('post share image route reads the cached writing list, not a per-slug lookup', () => {
+  const route = readFileSync(new URL('../src/app/[locale]/og/writing/[slug]/route.ts', import.meta.url), 'utf8')
+  assert.match(route, /postCardResponse\(slug,\s*getAllPosts\)/)
+  assert.doesNotMatch(route, /getPostBySlug/)
 })
 
 test('font metrics read from the headline TTF match the font advance widths', () => {
