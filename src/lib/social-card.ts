@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { createElement as h, type ReactElement } from 'react'
 import { ImageResponse } from 'next/og'
+import { createTextMeasurer, type TextMeasurer } from './social-card-metrics'
 
 /** Open Graph and Twitter card size: 1200 x 630. */
 export const CARD_WIDTH = 1200
@@ -9,10 +10,10 @@ export const CARD_HEIGHT = 630
 
 /** Longer titles are cut at a word boundary so the headline stays inside the card. */
 const MAX_TITLE_LENGTH = 100
-/** An unbroken run longer than this (a URL, say) is cut, because satori does not wrap inside a word. */
-const MAX_WORD_LENGTH = 16
 const MIN_TITLE_SIZE = 60
 const TITLE_WIDTH = CARD_WIDTH - 160
+/** DESIGN.md headline tracking (-0.035em), applied by satori after every character. */
+const LETTER_SPACING_EM = -0.035
 
 // DESIGN.md tokens for ardaipek.net: paper, ink, note and accent.
 const colors = {
@@ -26,6 +27,31 @@ const colors = {
 /** Family name is "Aspekta OG": a modified (static) Aspekta under OFL, so the Reserved Font Name is not used. */
 const FONT_FAMILY = 'Aspekta OG'
 
+const HEADLINE_FILE = 'AspektaOG-650.ttf'
+
+let headlineMeasurer: TextMeasurer | undefined
+
+function headline(): TextMeasurer {
+  headlineMeasurer ??= createTextMeasurer(loadFont(HEADLINE_FILE))
+  return headlineMeasurer
+}
+
+/** Width in px of a headline run at a size, with the letter spacing satori applies. */
+function headlineWidth(text: string, size: number): number {
+  const characters = Array.from(text).length
+  return (headline().emWidth(text) + LETTER_SPACING_EM * characters) * size
+}
+
+/** Shortens a word that is too wide even at the minimum size, adding an ellipsis. Other words are kept whole. */
+function fitWord(word: string): string {
+  if (headlineWidth(word, MIN_TITLE_SIZE) <= TITLE_WIDTH) return word
+  let kept = Array.from(word)
+  do {
+    kept = kept.slice(0, -1)
+  } while (kept.length > 1 && headlineWidth(`${kept.join('')}…`, MIN_TITLE_SIZE) > TITLE_WIDTH)
+  return `${kept.join('')}…`
+}
+
 export function cardTitle(title: string): string {
   let text = title.replace(/\s+/g, ' ').trim()
   if (text.length > MAX_TITLE_LENGTH) {
@@ -34,22 +60,20 @@ export function cardTitle(title: string): string {
     const kept = lastSpace > MAX_TITLE_LENGTH / 2 ? cut.slice(0, lastSpace) : cut
     text = `${kept.replace(/[\s:,;–—-]+$/, '')}…`
   }
-  return text
-    .split(' ')
-    .map((word) => (word.length > MAX_WORD_LENGTH ? `${word.slice(0, MAX_WORD_LENGTH - 1)}…` : word))
-    .join(' ')
+  return text.split(' ').map(fitWord).join(' ')
 }
 
 /**
- * Headline size in px. It falls with text length, and with the longest word so that word fits on one line.
- * It never goes below 60px, which keeps the title readable in LinkedIn's small preview.
+ * Headline size in px: 96 for short titles, 80 and 68 for longer ones, and smaller only when the widest
+ * word would not fit on one line. It never goes below 60px, which keeps the title readable in LinkedIn's small preview.
  */
 export function cardTitleSize(text: string): number {
-  const byLength = text.length <= 28 ? 96 : text.length <= 56 ? 80 : 68
-  const longestWord = Math.max(1, ...text.split(' ').map((word) => word.length))
-  // Wide capitals (M, W) are about 0.9em in Aspekta at this weight, so the estimate is conservative.
-  const byWord = Math.floor(TITLE_WIDTH / (longestWord * 0.9))
-  return Math.max(MIN_TITLE_SIZE, Math.min(byLength, byWord))
+  let size = text.length <= 28 ? 96 : text.length <= 56 ? 80 : 68
+  for (const word of text.split(' ')) {
+    const widthEm = headline().emWidth(word) + LETTER_SPACING_EM * Array.from(word).length
+    if (widthEm > 0) size = Math.min(size, Math.floor(TITLE_WIDTH / widthEm))
+  }
+  return Math.max(MIN_TITLE_SIZE, size)
 }
 
 export function socialCardElement(title: string): ReactElement {

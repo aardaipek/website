@@ -78,11 +78,18 @@ test('card text is shortened only past 100 characters, at a word boundary', () =
   assert.ok(!long.includes('  '))
 })
 
-test('unbroken words are cut and the headline shrinks so they stay on one line, never below 60px', () => {
+test('a real long Turkish word is kept whole and the headline shrinks to fit it', () => {
+  const word = 'gerçekleştirilmesi'
+  assert.equal(card.cardTitle(word), word)
+  assert.ok(card.cardTitleSize(word) >= 60)
+  assert.ok(card.cardTitleSize(word) <= 96)
+})
+
+test('a word too wide even at 60px is cut with an ellipsis, and the headline stays at 60px or more', () => {
   const word = card.cardTitle('x'.repeat(200))
-  assert.equal(word.length, 16)
   assert.equal(word.endsWith('…'), true)
-  assert.equal(card.cardTitleSize(word), 72)
+  assert.ok(word.length < 60, word)
+  assert.ok(card.cardTitleSize(word) >= 60)
   assert.ok(card.cardTitleSize('W'.repeat(40)) >= 60)
   assert.ok(card.cardTitleSize(LONGEST_POST_TITLE) >= 60)
   assert.equal(card.cardTitleSize(LONGEST_POST_TITLE), 68)
@@ -98,6 +105,8 @@ test('share image renders as a 1200x630 PNG, including Turkish glyphs and very l
   }
 })
 
+const { createTextMeasurer } = await import(new URL('../src/lib/social-card-metrics.ts', import.meta.url).href)
+const { readFileSync } = await import('node:fs')
 const { postCardResponse } = await import(new URL('../src/lib/social-card-response.ts', import.meta.url).href)
 
 test('post share image: found post renders a cacheable PNG, unknown slug is a 404 that is not cached', async () => {
@@ -117,4 +126,14 @@ test('post share image: a transient Notion error is 503 with no-store, never a c
   })
   assert.equal(failed.status, 503)
   assert.match(failed.headers.get('cache-control'), /no-store/)
+})
+
+test('font metrics read from the headline TTF match the font advance widths', () => {
+  const bytes = readFileSync(new URL('../src/app/fonts/og/AspektaOG-650.ttf', import.meta.url))
+  const font = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)
+  const measure = createTextMeasurer(font)
+  // Values from fontTools: hmtx advance sums / unitsPerEm.
+  assert.ok(Math.abs(measure.emWidth('gerçekleştirilmesi') - 8.556) < 0.001)
+  assert.ok(Math.abs(measure.emWidth('W') - 1.003) < 0.001)
+  assert.ok(Math.abs(measure.emWidth('MMMM') - 3.58) < 0.001)
 })
