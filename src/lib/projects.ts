@@ -535,48 +535,6 @@ const sources: ProjectSource[] = [
     },
   },
   {
-    slug: 'sinyal-lab',
-    name: 'Sinyal Lab',
-    status: 'paused',
-    platforms: [],
-    startedAt: '2026-09',
-    tagline: {
-      en: 'A personal technical analysis tool that has to prove its signals before it sends one.',
-      tr: 'Sinyal göndermeden önce sinyallerini kanıtlamak zorunda olan kişisel teknik analiz aracı.',
-    },
-    stack: ['Python', 'pandas', 'NumPy', 'pytest'],
-    detail: {
-      intro: [
-        {
-          en: 'Sinyal Lab is a technical analysis tool I am building for my own trading. It scans hourly charts for buy setups based on trend structure and support/resistance, and sends a short note with a target, a stop and the risk/reward.',
-          tr: 'Sinyal Lab, kendi işlemlerim için geliştirdiğim bir teknik analiz aracı. Saatlik grafiklerde trend yapısına ve destek/dirence dayalı alım kurulumlarını tarıyor; hedef, stop ve risk/getiri oranıyla kısa bir not gönderiyor.',
-        },
-        {
-          en: 'The rule is simple: no live signals until the backtest shows a real edge after costs. It is a personal tool — not a product and not financial advice.',
-          tr: 'Kural basit: maliyetler düşüldükten sonra backtest gerçek bir avantaj göstermeden canlı sinyal yok. Kişisel bir araç — ürün değil, yatırım tavsiyesi de değil.',
-        },
-      ],
-      highlights: [
-        {
-          en: 'Research first: walk-forward periods, locked parameters, bootstrap statistics',
-          tr: 'Önce araştırma: ileriye dönük dönemler, kilitlenmiş parametreler, bootstrap istatistikleri',
-        },
-        {
-          en: 'Triple-barrier outcomes with a realistic cost model',
-          tr: 'Gerçekçi maliyet modeliyle üçlü bariyer sonuçları',
-        },
-        {
-          en: 'Crypto first, US equities later',
-          tr: 'Önce kripto, sonra ABD hisseleri',
-        },
-      ],
-      now: {
-        en: 'On hold in the research and backtesting phase; the next step is the first research report and a go/no-go decision.',
-        tr: 'Araştırma ve backtest aşamasında beklemede; sıradaki adım ilk araştırma raporu ve devam/durdur kararı.',
-      },
-    },
-  },
-  {
     slug: 'shiploud',
     name: 'Shiploud',
     status: 'paused',

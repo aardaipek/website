@@ -335,7 +335,7 @@ Görsel dil **"Basılı kâğıt + hassas ölçüm aleti"** ilkesiyle çalışı
 #### 1. Kamu kapsamı ve temizlik
 
 - **Kamu odağı yalnız dört eksendir:** Ajan orkestrasyonu, Galata Finance, Receipts ve Yazılar (yatırım yazıları dahil).
-- **Kamu listelerinden çıkanlar:** `shopthread` (`earlyAccess`) ve bitmemiş/bekleyen tüm projeler (`mulk`, `find-best-scooter`, `sinyal-lab`, `shiploud`) ile odaksız satırlar (`place-timer`, `hiroo-studio`, `ardaipek-net`) kamu proje listelerinden çıkarılır:
+- **Kamu listelerinden çıkanlar:** `shopthread` (`earlyAccess`) ve bitmemiş/bekleyen tüm projeler (`mulk`, `find-best-scooter`, `shiploud`) ile odaksız satırlar (`place-timer`, `hiroo-studio`, `ardaipek-net`) kamu proje listelerinden çıkarılır:
   - Ana sayfa orta vitrini, sağ şerit uygulama kartları ve `/projects` dizini **yalnız `Galata Finance` ve `Receipts`** içerir.
   - **`/projects` sade metin listesi (16 Aralık kararı):** Kart, arka plan dolgusu veya fotoğraf/küçük resim olmadan yalnız iki satırlık sade metin dizinidir; her satırda ürün adı, platform/durum metni, kısa olgusal katkı özeti, ince satır ayrımı ve klavyeyle erişilen `/projects/[slug]` detay bağlantısı yer alır. Ana sayfadaki 2'li kreatif hover vitrini ayrı olarak korunur.
   - Kaldırılan slug'lar `detailSlugs` / `generateStaticParams` listesinden çıkarılır; `/projects/shopthread` vb. adresler gerçek `404` (`not-found.tsx`) döndürür.
