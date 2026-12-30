@@ -104,7 +104,7 @@ export function html(locale) {
   header {
     border-top: 2.8pt solid #1b435d;
     padding-top: 9.5pt;
-    margin-bottom: 12.5pt;
+    margin-bottom: 11pt;
   }
   .name-row {
     display: flex;
@@ -159,7 +159,7 @@ export function html(locale) {
 
   /* Summary */
   .summary {
-    margin: 0 0 13.5pt 0;
+    margin: 0 0 11.5pt 0;
     font-size: 9.5pt;
     line-height: 1.49;
     color: #283342;
@@ -167,7 +167,7 @@ export function html(locale) {
 
   /* Sections */
   .section {
-    margin-bottom: 13.5pt;
+    margin-bottom: 11.5pt;
   }
   .section:last-child {
     margin-bottom: 0;
@@ -176,7 +176,7 @@ export function html(locale) {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    margin-bottom: 8.5pt;
+    margin-bottom: 7.5pt;
     padding-bottom: 3.5pt;
     border-bottom: 1.1pt solid #1b435d;
   }
@@ -201,7 +201,7 @@ export function html(locale) {
   .ai-list {
     display: flex;
     flex-direction: column;
-    gap: 9pt;
+    gap: 7.5pt;
   }
   .ai-item {
     border-left: 2.1pt solid #2a5d7c;
@@ -238,14 +238,14 @@ export function html(locale) {
 
   /* Prior Experience */
   .exp-item {
-    margin-bottom: 10pt;
+    margin-bottom: 8.5pt;
     break-inside: avoid;
   }
   .exp-item:last-child {
     margin-bottom: 0;
   }
   .exp-compact {
-    margin-top: 8pt;
+    margin-top: 7pt;
   }
   .row-head {
     display: flex;
