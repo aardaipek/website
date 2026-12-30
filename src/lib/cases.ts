@@ -256,7 +256,7 @@ export const cases: Record<CaseSlug, Record<Locale, CaseContent>> = {
             {
               kind: 'ul',
               items: [
-                'Sentetik inceleme hesabını (`review@galatafinance.com`) sıfırlayan seed akışı Prisma’nın varsayılan 5 saniyelik etkileşimli transaction sınırına takılıyordu. `prisma.$transaction` için `{ maxWait: 15000, timeout: 60000 }` tanımlandı ve GoTrue `listUsers` sorgusu sayfalı hale getirildi.',
+                'Sentetik inceleme hesabını sıfırlayan seed akışı Prisma’nın varsayılan 5 saniyelik etkileşimli transaction sınırına takılıp geri alınıyordu. 5 saniyelik zaman aşımı geri almasını önleyecek şekilde `prisma.$transaction` zaman aşımı 60 saniyeye çıkarıldı (`{ maxWait: 15000, timeout: 60000 }`) ve GoTrue `listUsers` sorgusu sayfalı hale getirildi.',
                 'Dizinde sunucu ikonunun uyarı vermeden görünmesi için API kökünde `/favicon.ico` ve `/icon.png` dosyaları `Cross-Origin-Resource-Policy: cross-origin` başlığıyla sunuldu, `/.well-known/oauth-authorization-server` çıktısına `logo_uri` eklendi ve MCP `initialize` içindeki `serverInfo` alanına ikon bilgileri konuldu.',
                 'Eklenti metinlerinde geçen betik adları, CLI komutları ve ayar dosyası isimleri dizinin politika tarayıcısına takıldı. Metinler `v0.3.0` sürümünden `v0.3.2` sürümüne güncellenerek `claude plugin validate --profile directory --strict` kontrolünden geçirildi.',
               ],
@@ -389,7 +389,7 @@ export const cases: Record<CaseSlug, Record<Locale, CaseContent>> = {
             {
               kind: 'ul',
               items: [
-                'Resetting the synthetic review account (`review@galatafinance.com`) hit Prisma’s default 5-second interactive transaction timeout. Passing `{ maxWait: 15000, timeout: 60000 }` to `prisma.$transaction` and paginating GoTrue `listUsers` stopped the rollbacks.',
+                'Resetting the synthetic review account hit Prisma’s default 5-second interactive transaction timeout and rolled back. The `prisma.$transaction` timeout was raised to 60 seconds (`{ maxWait: 15000, timeout: 60000 }`) to prevent the 5-second timeout rollback, and GoTrue `listUsers` was paginated.',
                 'To display the connector icon in the directory without warnings, the API root now serves `/favicon.ico` and `/icon.png` with `Cross-Origin-Resource-Policy: cross-origin`, `/.well-known/oauth-authorization-server` advertises `logo_uri`, and MCP `initialize` includes icons in `serverInfo`.',
                 'The Claude Directory policy scanner rejected references to scripts, CLI commands, and settings filenames inside the plugin text. Cleaning those up from `v0.3.0` to `v0.3.2` got the bundle through `claude plugin validate --profile directory --strict`.',
               ],

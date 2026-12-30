@@ -67,8 +67,8 @@ export const aiProjects = [
       en: 'MCP permissions and transaction safety',
     },
     text: {
-      tr: 'AI asistanlarının finansal kayıtlara erişmesi için OAuth 2.1/PKCE kullanan bir MCP sunucusu geliştirdim. Okuma ve yazma izinlerini ayırdım. Aynı istek tekrarlandığında ikinci bir kayıt oluşmasını önledim ve işlemleri geri alma olanağı ekledim.',
-      en: 'Built an MCP server with OAuth 2.1/PKCE to let AI assistants access financial records. Separated read and write permissions, made writes idempotent and added an undo option.',
+      tr: 'AI asistanlarının finansal kayıtlara erişmesi için OAuth 2.1/PKCE kullanan bir MCP sunucusu geliştirdim. Okuma ve yazma izinlerini ayırdım. Aynı istek tekrarlandığında ikinci bir kayıt oluşmasını önledim ve işlemleri geri alma olanağı ekledim. 30 Aralık 2026’da Claude Directory’de yayımlandı.',
+      en: 'Built an MCP server with OAuth 2.1/PKCE to let AI assistants access financial records. Separated read and write permissions, made writes idempotent and added an undo option. Published to the Claude Directory on December 30, 2026.',
     },
   },
   {

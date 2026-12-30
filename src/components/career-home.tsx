@@ -48,7 +48,10 @@ const homeProjects: {
 }[] = [
   {
     slug: 'galata-finance',
-    blurb: { tr: 'Portföy ve kişisel finans takibi', en: 'Portfolio and personal finance tracking' },
+    blurb: {
+      tr: 'Portföy ve bütçe takibi · Claude Directory eklentisi yayında',
+      en: 'Portfolio and budget tracking · Live on Claude Directory',
+    },
     icon: galataIcon,
   },
   {
