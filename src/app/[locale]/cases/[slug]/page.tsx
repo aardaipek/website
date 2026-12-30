@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Interior, PageTitle } from '@/components/interior-frame'
-import { isLocale, localizePath } from '@/i18n/config'
+import { isLocale, localizePath, type Locale } from '@/i18n/config'
 import { pageMetadata } from '@/i18n/metadata'
 import { caseSlugs, getCase, type CaseBlock } from '@/lib/cases'
 import page from '../../interior.module.css'
@@ -80,7 +80,7 @@ function Table({ block }: { block: Extract<CaseBlock, { kind: 'table' }> }) {
 }
 
 /** Consecutive paragraphs share one `copy` wrapper so the paragraph rhythm matches the project pages. */
-function Blocks({ blocks }: { blocks: CaseBlock[] }) {
+function Blocks({ blocks, locale }: { blocks: CaseBlock[]; locale: Locale }) {
   const groups: React.ReactNode[] = []
   let paragraphs: string[] = []
 
@@ -115,6 +115,22 @@ function Blocks({ blocks }: { blocks: CaseBlock[] }) {
           ))}
         </ul>,
       )
+    } else if (block.kind === 'links') {
+      groups.push(
+        <ul className={page.links} key={`links-${groups.length}`}>
+          {block.items.map((item) => (
+            <li key={item.href}>
+              <a href={item.href} target="_blank" rel="noopener noreferrer">
+                <Inline text={item.label} />
+                <span aria-hidden className={page.external}>↗</span>
+                <span className="sr-only">
+                  {locale === 'tr' ? '(yeni sekmede açılır)' : '(opens in a new tab)'}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>,
+      )
     } else {
       groups.push(<Table key={`table-${groups.length}`} block={block} />)
     }
@@ -145,7 +161,7 @@ export default async function CasePage({ params }: Props) {
           {content.sections.map((section) => (
             <section className={page.block} key={section.heading}>
               <h2>{section.heading}</h2>
-              <Blocks blocks={section.blocks} />
+              <Blocks blocks={section.blocks} locale={locale} />
             </section>
           ))}
         </div>

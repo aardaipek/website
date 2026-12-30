@@ -4,7 +4,13 @@ type Localized = Record<Locale, string>
 
 export type ProjectStatus = 'live' | 'earlyAccess' | 'soon' | 'building' | 'paused'
 export type Platform = 'Web' | 'iOS' | 'macOS'
-export type ProjectLinkKind = 'website' | 'webApp' | 'appStore' | 'macAppStore'
+export type ProjectLinkKind =
+  | 'website'
+  | 'webApp'
+  | 'appStore'
+  | 'macAppStore'
+  | 'claudePlugin'
+  | 'support'
 
 type EvidenceSource = {
   title: Localized
@@ -355,8 +361,8 @@ const sources: ProjectSource[] = [
       tr: 'Türk yatırımcılar için portföy takibi ve kişisel finans — web’de ve iPhone’da.',
     },
     contribution: {
-      en: 'Portfolio tracking across BIST, US equities, TEFAS funds and gold on web and iOS, with everyday-language transaction entry.',
-      tr: 'Web ve iOS’ta BIST, ABD hisseleri, TEFAS fonları ve altın için portföy takibi; günlük dille işlem kaydı.',
+      en: 'Portfolio and personal ledger tracking across BIST, US equities, TEFAS funds and gold on web and iOS, with a live OAuth 2.1 remote MCP connector and Claude Directory plugin (v0.3.2).',
+      tr: 'Web ve iOS’ta BIST, ABD hisseleri, TEFAS fonları ve altın için portföy ve bütçe takibi; OAuth 2.1 uzaktan MCP sunucusu ve Claude Directory eklentisi (v0.3.2) yayında.',
     },
     links: [
       { kind: 'website', href: 'https://galatafinance.com' },
@@ -365,8 +371,15 @@ const sources: ProjectSource[] = [
         kind: 'appStore',
         href: 'https://apps.apple.com/tr/app/galata-finance/id6795117154',
       },
+      {
+        kind: 'claudePlugin',
+        href: 'https://github.com/aardaipek/galata-finance-plugin',
+      },
+      { kind: 'support', href: 'https://galatafinance.com/support.html' },
     ],
     stack: [
+      'MCP',
+      'OAuth 2.1',
       'NestJS',
       'Prisma',
       'PostgreSQL',
@@ -376,17 +389,16 @@ const sources: ProjectSource[] = [
       'Vite',
       'TanStack Query',
       'SwiftUI',
-      'StoreKit 2',
     ],
     detail: {
       intro: [
         {
-          en: 'Galata Finance started as a replacement for the spreadsheet I used to track my own portfolio. It is built for individual investors in Turkey who hold positions across BIST, US markets, funds and gold, and who want one Turkish-first tool instead of juggling bank apps and spreadsheets.',
-          tr: 'Galata Finance, kendi portföyümü takip ettiğim tablonun yerine geçsin diye başladı. BIST’te, ABD piyasalarında, fonlarda ve altında pozisyon tutan, banka uygulamaları ile tablolar arasında gidip gelmek yerine Türkçe öncelikli tek bir araç isteyen bireysel yatırımcılar için geliştirildi.',
+          en: 'Galata Finance started as a replacement for the spreadsheet I used to track my own portfolio. I built it for individual investors in Turkey who hold positions across BIST, US equities, TEFAS funds and gold, and want to see everything in one Turkish-first ledger instead of jumping between bank apps and spreadsheets.',
+          tr: 'Galata Finance kendi portföyümü tuttuğum tablonun yerine geçsin diye başladı. BIST, ABD hisseleri, TEFAS fonları ve altın tutup banka uygulamalarıyla tablolar arasında gidip gelmek yerine hepsini tek bir kayıtta görmek isteyen yatırımcılar için geliştirdim.',
         },
         {
-          en: 'The same account works in the web app and the native iOS app. Premium adds a weekly personal report that is recalculated from your own holdings every week.',
-          tr: 'Aynı hesap hem web uygulamasında hem de native iOS uygulamasında çalışıyor. Premium, her hafta kendi varlıklarından yeniden hesaplanan kişisel bir rapor ekliyor.',
+          en: 'The same account works across the web app, the native iOS app and Claude. Through the remote MCP server (OAuth 2.1 + PKCE, 23 tools), an AI assistant can read portfolio and budget data by default and record or undo realized bookkeeping entries with explicit user permission, without submitting brokerage orders or transferring money.',
+          tr: 'Aynı hesap web uygulamasında, iPhone uygulamasında ve Claude üzerinden çalışıyor. Uzaktan çalışan MCP sunucusu (OAuth 2.1 + PKCE, 23 araç) varsayılan olarak salt okunur açılıyor; kullanıcı açık izin verdiğinde gerçekleşmiş işlemleri kişisel kayıt defterine işleyebiliyor ve geri alabiliyor. Aracı kuruma emir iletmiyor veya para transferi yapmıyor.',
         },
       ],
       highlights: [
@@ -399,8 +411,8 @@ const sources: ProjectSource[] = [
           tr: 'KAP finansallarıyla piyasalar ve hisse detay sayfaları',
         },
         {
-          en: 'Gold and silver in every common form — gram, quarter, full, ounce, bar',
-          tr: 'Altın ve gümüş, yaygın tüm biçimleriyle — gram, çeyrek, tam, ons, külçe',
+          en: 'Gold and silver in common forms (gram, quarter, full, ounce, bar)',
+          tr: 'Gram, çeyrek, tam, ons ve külçe altın ile gümüş takibi',
         },
         {
           en: 'Buy, sell and DRIP transaction history, plus watchlists',
@@ -411,13 +423,13 @@ const sources: ProjectSource[] = [
           tr: 'TRY/USD nakit bakiyeleri, aylık gelir-gider, bütçe ve abonelik takibi',
         },
         {
-          en: 'Weekly personal report with Premium, two-week free trial',
-          tr: 'Premium ile haftalık kişisel rapor, iki hafta ücretsiz deneme',
+          en: 'Remote MCP connector and Claude Directory plugin (v0.3.2, 5 skills): 23 read, write and undo tools with OAuth 2.1 + PKCE and AES-256-GCM encrypted audit logs',
+          tr: 'Uzaktan MCP sunucusu ve Claude Directory eklentisi (v0.3.2, 5 skill): OAuth 2.1 + PKCE ve AES-256-GCM şifreli denetim kayıtlarıyla 23 okuma, yazma ve geri alma aracı',
         },
       ],
       now: {
-        en: 'Live on the web and the App Store, with Premium subscriptions. Markets and KAP financials shipped in November 2026; version 1.1 for iPhone is in TestFlight.',
-        tr: 'Web’de ve App Store’da, Premium abonelikle birlikte yayında. Piyasalar ve KAP finansalları Kasım 2026’da yayına alındı; iPhone için 1.1 sürümü TestFlight’ta.',
+        en: 'Free and live on the web and the App Store (iOS 1.3.0; subscriptions and weekly reports were removed in December 2026). The remote MCP connector and plugin bundle (v0.3.2, Community tier) went live in the Claude Directory on 30 December 2026. Clean-install verification from the directory and the OpenAI Plugins Directory submission are next.',
+        tr: 'Web’de ve App Store’da (iOS 1.3.0) ücretsiz olarak yayında; abonelik ve haftalık rapor Aralık 2026’da kaldırıldı. Uzaktan MCP sunucusu ve eklenti paketi (v0.3.2, Community katmanı) 30 Aralık 2026’da Claude Directory’de yayına çıktı. Sırada dizinden sıfırdan kurulum kontrolü ve OpenAI Plugins Directory başvurusu var.',
       },
     },
   },

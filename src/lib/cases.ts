@@ -5,6 +5,7 @@ export type CaseBlock =
   | { kind: 'p'; text: string }
   | { kind: 'ul'; items: string[] }
   | { kind: 'table'; label: string; head: string[]; rows: string[][] }
+  | { kind: 'links'; items: { label: string; href: string }[] }
 
 export type CaseSection = { heading: string; blocks: CaseBlock[] }
 
@@ -165,7 +166,7 @@ export const cases: Record<CaseSlug, Record<Locale, CaseContent>> = {
       title: 'Galata Finance: MCP sunucusunda yazma yetkisi ve geri alma',
       description:
         'Galata Finance için geliştirdiğim MCP sunucusu, bir AI asistanının kullanıcı adına finansal kayıtları okumasına ve değiştirmesine izin veriyor.',
-      lead: 'Galata Finance için geliştirdiğim MCP sunucusu, bir AI asistanının kullanıcı adına finansal kayıtları okumasına ve değiştirmesine izin veriyor. Sunucudaki 23 araç için yazma yetkilerini kayıt türüne göre ayırdım. Tekrarlanan istekleri ve geri alma işlemlerini sahte verilerle test ettim.',
+      lead: 'Galata Finance için geliştirdiğim MCP sunucusu, bir AI asistanının kullanıcı adına finansal kayıtları okumasına ve değiştirmesine izin veriyor. Sunucudaki 23 araç için yazma yetkilerini kayıt türüne göre ayırdım, tekrarlanan istekleri ve geri alma işlemlerini sahte verilerle test ettim. Uzaktan MCP sunucusu ve v0.3.2 eklentisi Aralık 2026’da Claude Directory’de Community katmanında yayına çıktı.',
       sections: [
         {
           heading: 'Problem',
@@ -181,15 +182,19 @@ export const cases: Record<CaseSlug, Record<Locale, CaseContent>> = {
           blocks: [
             {
               kind: 'p',
-              text: 'Bağlantı OAuth 2.1 ile kuruluyor. Yetkilendirme isteğinde PKCE zorunlu, yöntem S256. Böylece kodu alan istemcinin, yetkilendirmeyi başlatan istemci olduğunu doğrulayabiliyorum.',
+              text: 'Streamable HTTP üzerinde çalışan sunucuda bağlantı OAuth 2.1 ile kuruluyor. Yetkilendirme isteğinde PKCE (`S256`) zorunlu; böylece kodu kullanan istemcinin yetkilendirmeyi başlatan istemci olduğunu doğrulayabiliyorum. Toplam 10 yetki kapsamı tanımlı. Bağlantı varsayılan olarak salt okunur kapsamlarla açılıyor; yazma kapsamları ve izleme listesi notları izin ekranında ayrıca seçilirse veriliyor.',
             },
             {
               kind: 'p',
-              text: 'Her yazma aracı, dokunduğu kayıt türü için ayrı bir kapsam ister. İşlem kaydı `transactions:write`, izleme listesi `watchlist:write`, yıllık hedefler `goals:write` ister. Salt okunur bir anahtar yazma aracını doğrudan çağırırsa sunucu reddeder. Sunucu bu yetkiyi servis katmanında kontrol eder.',
+              text: '23 aracın 14’ü okuma, 9’u yazma ve geri alma aracı. Her yazma aracı, dokunduğu kayıt türü için ayrı bir kapsam ister. İşlem kaydı `transactions:write`, izleme listesi `watchlist:write`, yıllık hedefler `goals:write` ister. Salt okunur bir anahtar yazma aracını doğrudan çağırırsa sunucu reddeder. Sunucu bu yetkiyi servis katmanında kontrol eder.',
             },
             {
               kind: 'p',
               text: 'Geri alma da aynı kapsamı ister. Bir aktiviteyi geri almak, o aktivitenin kayıt türünde yazma yapmak demek. Testte, izleme listesi ekleme aktivitesini yalnızca `goals:write` kapsamı olan bir token geri almaya çalıştığında `InsufficientScope` hatası dönüyor. Başka bir kullanıcının aynı aktiviteyi geri almaya çalışması "Activity record not found" yanıtı alıyor ve o aktivite diğer kullanıcının listesinde görünmüyor.',
+            },
+            {
+              kind: 'p',
+              text: '`undo_agent_action` aracı bulunsa da mevcut kaydın üzerine yazan, kaydı silen ya da işlemi geri alan 5 aracın tamamında `destructiveHint: true` işaretli; istemci bu çağrılardan önce kullanıcıdan açık onay istiyor. Galata Finance kişisel bir portföy ve bütçe kayıt defteri olduğu için araçlar yalnız gerçekleşmiş kayıtları deftere işliyor; aracı kuruma emir iletmiyor ve para transferi yapmıyor.',
             },
           ],
         },
@@ -242,6 +247,36 @@ export const cases: Record<CaseSlug, Record<Locale, CaseContent>> = {
           ],
         },
         {
+          heading: 'Claude Directory yayını',
+          blocks: [
+            {
+              kind: 'p',
+              text: '30 Aralık 2026’da uzaktan MCP sunucusu (`https://api.galatafinance.com/api/v1/mcp`) ve 5 skill içeren eklenti paketi (`v0.3.2`) Claude Directory’de `Community` katmanında yayına çıktı; eklenti ile sunucu dizinde otomatik eşleşti. Canlı ortamda `mcp_activity_logs` ve `mcp_idempotency_keys` kayıtları AES-256-GCM ile şifreleniyor ve yazmalar `prisma.$transaction` içinde atomik tamamlanıyor. Yayına çıkarken üç teknik pürüz çözüldü:',
+            },
+            {
+              kind: 'ul',
+              items: [
+                'Sentetik inceleme hesabını (`review@galatafinance.com`) sıfırlayan seed akışı Prisma’nın varsayılan 5 saniyelik etkileşimli transaction sınırına takılıyordu. `prisma.$transaction` için `{ maxWait: 15000, timeout: 60000 }` tanımlandı ve GoTrue `listUsers` sorgusu sayfalı hale getirildi.',
+                'Dizinde sunucu ikonunun uyarı vermeden görünmesi için API kökünde `/favicon.ico` ve `/icon.png` dosyaları `Cross-Origin-Resource-Policy: cross-origin` başlığıyla sunuldu, `/.well-known/oauth-authorization-server` çıktısına `logo_uri` eklendi ve MCP `initialize` içindeki `serverInfo` alanına ikon bilgileri konuldu.',
+                'Eklenti metinlerinde geçen betik adları, CLI komutları ve ayar dosyası isimleri dizinin politika tarayıcısına takıldı. Metinler `v0.3.0` sürümünden `v0.3.2` sürümüne güncellenerek `claude plugin validate --profile directory --strict` kontrolünden geçirildi.',
+              ],
+            },
+            {
+              kind: 'links',
+              items: [
+                {
+                  label: 'Eklenti deposu (GitHub)',
+                  href: 'https://github.com/aardaipek/galata-finance-plugin',
+                },
+                {
+                  label: 'Destek ve kurulum',
+                  href: 'https://galatafinance.com/support.html',
+                },
+              ],
+            },
+          ],
+        },
+        {
           heading: 'Sınırlar',
           blocks: [
             {
@@ -251,6 +286,9 @@ export const cases: Record<CaseSlug, Record<Locale, CaseContent>> = {
                 'Taban ölçülmedi. Bu kontroller olmasaydı kaç kopya kayıt oluşacağını hesaplamadım.',
                 'Modelin doğru kaydı seçme oranı ölçülmedi. Sunucu yetki ve tekrar kurallarını uygular. Modelin kullanıcının niyetini doğru anladığını göstermez.',
                 '23 aracın gerçek kullanımı tek tek ölçülmedi.',
+                'Kayıt Claude Directory’de `Community` katmanında yer alıyor (`Verified` incelemesi tamamlanmış değil).',
+                'Canlı Claude Directory üzerinden sıfırdan kurulum kontrolü (clean-install smoke check) henüz yapılmadı; sıradaki adım bu.',
+                'OpenAI Plugins Directory başvurusu (`galata-finance-openai-plugin-v0.3.0.zip`) henüz tamamlanmadı, hazırlık aşamasında.',
               ],
             },
           ],
@@ -261,7 +299,7 @@ export const cases: Record<CaseSlug, Record<Locale, CaseContent>> = {
       title: 'Galata Finance: write permissions and undo in an MCP server',
       description:
         'I built an MCP server that lets an AI assistant read and update financial records on behalf of a Galata Finance user.',
-      lead: 'I built an MCP server that lets an AI assistant read and update financial records on behalf of a Galata Finance user. The server exposes 23 tools. I scoped writes by record type and tested retries and undo operations with synthetic data.',
+      lead: 'I built an MCP server that lets an AI assistant read and update financial records on behalf of a Galata Finance user. The server exposes 23 tools, scopes writes by record type, and tests retries and undo operations with synthetic data. Both the remote MCP connector and the v0.3.2 plugin went live in the Claude Directory under the Community tier in December 2026.',
       sections: [
         {
           heading: 'Problem',
@@ -277,15 +315,19 @@ export const cases: Record<CaseSlug, Record<Locale, CaseContent>> = {
           blocks: [
             {
               kind: 'p',
-              text: 'Clients authenticate with OAuth 2.1. The authorization request requires PKCE, and the challenge method must be S256. That lets the server check that the client redeeming the code is the one that started the flow.',
+              text: 'Clients connect over Streamable HTTP and authenticate with OAuth 2.1. The authorization request requires PKCE (`S256`), which lets the server check that the client redeeming the code is the one that started the flow. Across 10 scopes, connections open read-only by default; write scopes and watchlist notes stay opt-in on the consent screen.',
             },
             {
               kind: 'p',
-              text: 'Each write tool requires a scope for the record type it touches. Transaction writes need `transactions:write`, watchlist changes need `watchlist:write`, and goals need `goals:write`. A read-only key that calls a write tool directly is rejected by the server. The service layer enforces this check.',
+              text: 'Of the 23 tools, 14 read data and 9 handle writes or undo. Each write tool requires a scope for the record type it touches. Transaction writes need `transactions:write`, watchlist changes need `watchlist:write`, and goals need `goals:write`. A read-only key that calls a write tool directly is rejected by the server. The service layer enforces this check.',
             },
             {
               kind: 'p',
               text: 'Undo uses the same scopes. Reversing an activity is a write against that record type, so the token needs the matching scope. In one test, a token that only had `goals:write` tried to undo a watchlist addition and got `InsufficientScope`. Another user who tries to undo the same activity gets "Activity record not found", and the activity does not appear in their list.',
+            },
+            {
+              kind: 'p',
+              text: 'Even though `undo_agent_action` exists, all 5 tools that overwrite, delete, or undo records carry `destructiveHint: true` so clients ask for confirmation before mutating existing state. Because Galata Finance is a personal portfolio and budget bookkeeping ledger, the tools only record realized entries; they never submit brokerage orders or transfer money.',
             },
           ],
         },
@@ -338,6 +380,36 @@ export const cases: Record<CaseSlug, Record<Locale, CaseContent>> = {
           ],
         },
         {
+          heading: 'Claude Directory release',
+          blocks: [
+            {
+              kind: 'p',
+              text: 'On December 30, 2026, the remote MCP connector (`https://api.galatafinance.com/api/v1/mcp`) and the 5-skill plugin bundle (`v0.3.2`) went live in the Claude Directory under the `Community` tier, with automatic connector matching. In production, `mcp_activity_logs` and `mcp_idempotency_keys` rows are encrypted at rest with AES-256-GCM and committed inside atomic `prisma.$transaction` calls. Shipping to the directory required solving three concrete issues:',
+            },
+            {
+              kind: 'ul',
+              items: [
+                'Resetting the synthetic review account (`review@galatafinance.com`) hit Prisma’s default 5-second interactive transaction timeout. Passing `{ maxWait: 15000, timeout: 60000 }` to `prisma.$transaction` and paginating GoTrue `listUsers` stopped the rollbacks.',
+                'To display the connector icon in the directory without warnings, the API root now serves `/favicon.ico` and `/icon.png` with `Cross-Origin-Resource-Policy: cross-origin`, `/.well-known/oauth-authorization-server` advertises `logo_uri`, and MCP `initialize` includes icons in `serverInfo`.',
+                'The Claude Directory policy scanner rejected references to scripts, CLI commands, and settings filenames inside the plugin text. Cleaning those up from `v0.3.0` to `v0.3.2` got the bundle through `claude plugin validate --profile directory --strict`.',
+              ],
+            },
+            {
+              kind: 'links',
+              items: [
+                {
+                  label: 'Plugin repository (GitHub)',
+                  href: 'https://github.com/aardaipek/galata-finance-plugin',
+                },
+                {
+                  label: 'Support and setup',
+                  href: 'https://galatafinance.com/support.html',
+                },
+              ],
+            },
+          ],
+        },
+        {
           heading: 'Limits',
           blocks: [
             {
@@ -347,6 +419,9 @@ export const cases: Record<CaseSlug, Record<Locale, CaseContent>> = {
                 'No baseline. I did not measure how many duplicate records these controls prevent.',
                 "Model accuracy was not measured. The server enforces scope and repeat rules. That does not show the model understood the user's intent.",
                 'The 23 tools were not measured one by one in real use.',
+                'The listing sits in the `Community` tier of the Claude Directory (`Verified` review has not been completed).',
+                'A clean-install smoke check directly from the live Claude Directory is still next.',
+                'The OpenAI Plugins Directory submission (`galata-finance-openai-plugin-v0.3.0.zip`) is still in progress.',
               ],
             },
           ],

@@ -15,7 +15,7 @@ const pages: CasePage[] = [
     title: 'Galata Finance: write permissions and undo in an MCP server',
     description:
       'I built an MCP server that lets an AI assistant read and update financial records on behalf of a Galata Finance user.',
-    sections: 7,
+    sections: 8,
   },
   {
     url: '/tr/cases/galata-finance',
@@ -23,7 +23,7 @@ const pages: CasePage[] = [
     title: 'Galata Finance: MCP sunucusunda yazma yetkisi ve geri alma',
     description:
       'Galata Finance için geliştirdiğim MCP sunucusu, bir AI asistanının kullanıcı adına finansal kayıtları okumasına ve değiştirmesine izin veriyor.',
-    sections: 7,
+    sections: 8,
   },
   {
     url: '/cases/receipts',
