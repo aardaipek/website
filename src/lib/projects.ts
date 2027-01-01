@@ -81,6 +81,16 @@ export type Project = Omit<ProjectSource, 'tagline' | 'contribution' | 'detail'>
   }
 }
 
+/** Date-free index row. Launch records from `getProjects` are a structural subtype. */
+export type ProjectListRow = {
+  slug: string
+  name: string
+  status: ProjectStatus
+  platforms: Platform[]
+  tagline: string
+  contribution?: string
+}
+
 const sources: ProjectSource[] = [
   {
     slug: 'hiroo-studio',
@@ -649,3 +659,14 @@ export function getProject(locale: Locale, slug: string): Project | undefined {
 
 /** Slugs that have a public detail page under `/projects/[slug]`. */
 export const detailSlugs: string[] = [...publicProjectSlugs]
+
+export function projectIndexHref(locale: Locale, row: ProjectListRow): string | undefined {
+  const path =
+    row.slug === 'kvitto'
+      ? '/projects/kvitto'
+      : detailSlugs.includes(row.slug)
+        ? `/projects/${row.slug}`
+        : undefined
+  if (!path) return undefined
+  return locale === 'en' ? path : `/${locale}${path}`
+}

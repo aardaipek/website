@@ -714,3 +714,370 @@ Sayfa başına 1200×630 PNG (`/og`), LinkedIn ve X’te küçük önizlemede de
 - Alt satır: "Arda İpek" ve "ardaipek.net", üstte ince `#e7e5e4` çizgi. Ana sayfa kartında yalnız unvan (`person.title`) vardır; ad tekrarlanmaz.
 - Yazı kartında başlık yazının başlığıdır; sabit sayfalarda sayfa başlığıdır (TR ve EN, metin `src/lib/social-card-title.ts` ve sözlükten gelir).
 - Font: "Ardaipek Card" (Aspekta OFL türevi; kendi adıyla dağıtılır). Yalnız kart metni için kullanılır; sitenin gövde tipografisi bu değildir.
+
+## 18. Kvitto on ardaipek.net · 31 December 2026
+
+**Job:** `20261231-website-kvitto-and-token-economy` · **Branch:** `hiroo/kvitto-website` · **Base SHA viewed:** `f66889d12f4faec6ea1d7b4799a10b3cff811b30` · **Document language:** English (this section only). · **Revision 1 · 31 December 2026:** date-free list row (not `ProjectSource`); README-aligned unsaved-receipt and estimate copy. · **Revision 2 · 31 December 2026:** shared date-free `ProjectListRow` includes `tagline` (card fallback); `/projects` groups are `ProjectListRow[]`; Kvitto href is the localized static path, not `project.detail`. · **Revision 3 · 31 December 2026:** English canonical URLs are unprefixed (`/`, `/projects`, `/projects/kvitto` 200; `/en/...` 308); `/tr` stays prefixed; homepage has three icon rows; `/projects` stays text-only; `e2e/career.spec.ts` is the list/icon/href gate.
+
+This section adds Kvitto to the public site. It does **not** change CV copy, live deploy, or any file except this document. It **supersedes §16.3** only where that section says the homepage Projects list and `/projects` stay two products (`galata-finance`, `receipts`). Peron stays off both lists. Right-rail `AppLaunchCard`s stay Galata Finance and Receipts. A later article about token economy is out of scope (assumption: article later).
+
+Copy in this section is a **layout sample**. Visible TR/EN strings are selected by the editor and need `icerik-reviewer` PASS (RULES §10.3). Do not treat sample sentences as published copy.
+
+### 18.1 Problem and user
+
+- **Who / at what moment:** A hiring reader lands from X, GitHub, or the homepage and has about ten seconds in the left rail and the Projects list.
+- **Question the screens must answer:** What is Kvitto, what does it refuse to claim, and where is the source?
+- **Success observation (target, unmeasured):** The reader can say it is a local Claude Code cost receipt, name at least two limits, and open `https://github.com/aardaipek/kvitto` without hunting a menu. They do not treat README example dollars as Arda's live usage, and they do not look for an unpublished article.
+
+### 18.2 Scope
+
+**In**
+- Homepage left rail: a control whose visible label is exactly `Open source` on **both** `/` (English) and `/tr`, placed **directly above** the Peron block.
+- Homepage centre Projects list: Kvitto as a third cardless row, same anatomy as Galata Finance and Receipts (36×36 product icon on **home only**).
+- `/projects` (English) and `/tr/projects`: Kvitto in the same **text** list as those two (status group **In the works** / **Yolda**; **no** icons or photos).
+- Localized detail: English `/projects/kvitto`, Turkish `/tr/projects/kvitto`.
+- Source URL only: `https://github.com/aardaipek/kvitto`.
+
+**Locale URLs** (`src/middleware.ts:12–16`, `src/i18n/config.ts:5–26`): English is served **without** a prefix. `localizePath('en', path)` returns the unprefixed path. Canonical **200**: `/`, `/projects`, `/projects/kvitto`. Prefixed English `/en`, `/en/projects`, `/en/projects/kvitto` **308** to those. Turkish **remains** `/tr`, `/tr/projects`, `/tr/projects/kvitto` (200). Do **not** treat `/en/...` as a page that returns 200, and do not put `/en/projects/kvitto` in `href`.
+
+**Out**
+- CV, `/about` product lists, right-rail live app cards, Peron screenshots, Receipts evidence, token-economy article, invented KPIs, npm/Docker Hub “live” badges, star counts, GitHub Shields images, App Store / download / waitlist CTAs, `data/` and Notion.
+
+**Assumptions**
+- “Both projects lists” = homepage Projects (`career-home.tsx` `homeProjects`) and `/projects` (`getProjects` plus the Kvitto `ProjectListRow` / `ProjectCard`). Not the right-rail apps. Not `ProjectSource`. Not unused `home-projects.tsx`.
+- “Literal Open source” = the visible string is `Open source` in both locales, not `Açık kaynak`, not `OSS`.
+- “Mirror Peron conventions” = dedicated static route, identity + limits, no product launch template; not “keep Kvitto off the project index” (§16). Founder instruction for lists wins.
+- First-commit month for a `since` field is **TBD** — not in the Kvitto README. Do **not** invent `startedAt`. Kvitto is a **date-free list entry** (homepage `homeProjects` + `/projects` row from `kvitto-tool.ts`). It is **not** a `ProjectSource` record. `ProjectSource.startedAt` stays **required** for existing launch pages (Galata Finance, Receipts, and other `sources[]` rows). The Peron-shaped Kvitto page omits `since` / launch / solo-launch facts.
+- Kvitto local web UI at `127.0.0.1` was **not viewed as a running page** (`web/index.html` is an empty shell). Do not draw or describe that chrome. Visuals use the CLI receipt pattern from the README, marked as example output.
+
+### 18.3 References
+
+| Source | Viewed (date) | Method taken | Not taken |
+|---|---|---|---|
+| [PayRule README](https://github.com/needim/payrule/blob/main/README.md) (docs site `payrule.com` timed out, not retried) | 31.12.2026 | Lead with what the tool is and is not; put a wait/limits note before install; contrast a wrong model with the stored model in a small table | Calendar product, playground, TypeScript API, Inter/IBM Plex, dark-gray look, Wageso |
+| [smashing.tools](https://smashing.tools) (The Agent Letter, week 53 page) | 31.12.2026 | Catalogue entries are name + one factual line; change notes keep version and date; no demo metrics on the index | Newsletter layout, tool grid, OG illustration, copy, colour |
+| DESIGN.md §16 (`peron` block and `/projects/peron`) | 31.12.2026 | Independent left-rail block; dedicated static folder; Beta-style sibling label; four honest limits; no download | Keep Kvitto off `/projects`; crop shot list; “Beta” on Kvitto |
+| `src/components/career-home.tsx:214–232,358–392`, `career-frame.tsx:19–31`, `career.module.css:160–180,651–721,926–971` | 31.12.2026 | Cardless **home** project rows with 36×36 icons | Sample-data overlays, vitrin cards; **do not** add those icons to `/projects` (`project-card.tsx` is text-only; `e2e/career.spec.ts` projects-plain `img` count 0) |
+| `src/middleware.ts:8–25`, `src/i18n/config.ts:5–26`, `e2e/career.spec.ts:29–55,161–192,253–273` | 31.12.2026 | Unprefixed English 200; `/en/...` 308; `/tr` prefix; home icons vs `/projects` text list | Treating `/en` as a 200 canonical page |
+| `projects/kvitto/README.md` (quick start, privacy, known limits, MIT) | 31.12.2026 | Limits and privacy as first-class copy; example CLI output labelled made-up; GitHub as the install path | Recursive font, readme SVG wordmark as site chrome, `$0.76` / `400,820 tokens` as live stats |
+| `src/app/[locale]/projects/[slug]/page.tsx:60–112` | 31.12.2026 | — | Role “Solo, agentic — … launch”, App Store aside, `startedAt` as product launch |
+
+**Design memory** (PM brief: Notion `fca743a73042`, 14.12.2026; plus existing §3 website records)
+
+| Record | Type | Scope | Basis | Effect on design |
+|---|---|---|---|---|
+| Two different layouts and a hard-data trial; Arda likes PayRule and Smashing.tools | User preference | General method | PM summary, 14.12 | Two directions differ in **information order / interaction**, not palette. No borrowed style. |
+| Cardless personal page, 3-column editorial rhythm | User preference | ardaipek.net only | §3, §12, §13.1 | Kvitto uses existing Aspekta / stone tokens and cardless rows |
+| Literal `Open source` badge, both languages, directly above Peron; Kvitto on homepage Projects and both project indexes; GitHub source | User preference | this job | Founder via PM brief, 31.12.2026 | Placement and lists are not optional |
+| Token-economy article belongs later | Assumption (founder/PM) | this job | Brief | No article link |
+| A compact GitHub jump in the rail plus a full page for limits is easier to scan than expanding limits in 240 px | Agent hypothesis | ardaipek.net | 31.12.2026 | Tested as Direction A; not a user preference |
+
+### 18.4 Two directions (same data) and choice
+
+Shared data: name **Kvitto**; MIT; GitHub `aardaipek/kvitto`; Claude Code session receipts on the local machine; README limits and privacy; no live cost KPI; no article.
+
+#### Direction A — Source on the rail, limits on a Peron-shaped page (chosen)
+
+```
+LEFT 240                         CENTRE                         /projects  (EN canonical)
+AI usage                         Writing …                      Galata Finance  · Live
+───────────────                  Investing …                    Receipts        · Live
+Open source  → GitHub            Projects                       Kvitto          · In development
+Kvitto                           · Galata  36×36 → /projects/…  (text rows only, no img)
+───────────────                  · Receipts 36×36
+Peron · Beta                     · Kvitto  36×36 → localizePath
+ sentence · crop · link          Career                         /tr/projects same list, /tr prefix
+───────────────
+Quality
+
+/projects/kvitto  (static folder, not [slug] product template)
+← Projects
+Kvitto
+what it is (CLI + optional local Docker page)
+what it does (show / scan / share / open — no numbers)
+sources and limits (README facts)
+GitHub ↗  (only outbound)
+```
+
+- **Strength:** The hiring reader reaches source from the first column without hiding Peron. Limits get the same reading width Peron already uses. Lists stay honest: Kvitto is a public repo, Peron is not.
+- **Cost:** One extra left-rail block; 728 grid gains a row; homepage Projects grows to three rows (Writing stays above Projects per §13.1).
+
+#### Direction B — Rail dossier (rejected)
+
+```
+LEFT 240
+AI usage
+Open source  [expanded]
+  Kvitto blurb
+  4 limit lines
+  GitHub
+  (Peron crop pushed below the fold or behind a second click)
+CENTRE Projects still lists Kvitto
+DETAIL uses projects/[slug] (since, solo launch, App Store-shaped aside)
+```
+
+- **Strength:** Limits sit next to the badge; one surface.
+- **Cost:** 240 px cannot hold privacy + known limits without truncating; Peron is no longer “directly below” a short badge; the generic product template implies a launched app (`page.tsx:60–112`). Interaction state (`aria-expanded`) is extra for two locales.
+
+#### Choice
+
+**Direction A.** The user question is understand-the-tool **and** reach-source. Source is one click in the rail; understanding needs a page, not a 240 px accordion. B was rejected because it changes Peron’s promised place and borrows the shipped-product template. **Revisit B** only if Kvitto later ships a public hosted app and the founder wants the rail to be the whole story.
+
+This choice is the designer’s. It is not a new user preference.
+
+### 18.5 Design system
+
+**Code source (existing):** `src/app/[locale]/career.module.css:1–26,160–186,651–721,926–971`, `src/app/[locale]/interior.module.css:3–20`, `src/app/globals.css` (focus ring). **Proposed, not in code:** `.source` / `.sourceHead` in `career.module.css`; `kvitto.module.css` beside the static page (same role as `agent-tool.module.css`). No new colour tokens. Do not import Kvitto Recursive or `#0A2740` into site chrome.
+
+#### Visual character
+
+- **Editorial** — one extra rule and a text badge; not a marketplace shield wall.
+- **Exact** — limits are sentences from the README; not a score ring.
+- **Local** — GitHub is clone/source, not “Open in app”.
+
+#### Focus order
+
+Eye: name/role → Open source (source) → Peron → Projects (Kvitto among three). Keyboard on home (insert after usage): skip link → nav → profile → writing → investing → **projects (incl. Kvitto)** → newsletter → apps → career → **usage → source → tool → quality** → photos → footer. On `/projects/kvitto`: back → GitHub (and in-page headings). Images and example `<pre>` are not tab stops.
+
+#### Typography / colour / space
+
+Reuse §5 and §13.1. Badge: existing label rhythm (Aspekta 12/18 · 600 · 0.1em tracking) in `--ink`, hover/focus underline 2 px `--accent` like `.textlink` (`career.module.css:140–152`). Homepage project row: existing `.projectRow` 36×36 icon, 44 px min height. `/projects` `ProjectCard`: text only, no icon. Detail type: `interior` page title + 16/25 body, 14/20 `--note` captions.
+
+#### Motion
+
+No new motion. Source link: colour/underline only (120 ms, instant under `prefers-reduced-motion`). Kvitto row uses existing project-row `scaleY` mark and arrow (`160–180 ms`); reduced motion already zeroes those transforms (`career.module.css:1000–1016`).
+
+#### Signature detail and clichés
+
+- **Signature:** The left rail shows **source** (Open source → GitHub) immediately **above** the **personal, non-downloadable** tool (Peron). Two different kinds of “tool”, two different next steps.
+- **Avoid:** Shields.io, star counts, “Star on GitHub”, npm version pills, animated gradient OSS banners, demo dollar KPIs, “try it live” for a 127.0.0.1 app.
+
+#### Components
+
+| Piece | Meaning | Source |
+|---|---|---|
+| `SourceBadge` (proposed) | Literal `Open source`; one link to GitHub | New in `career-home.tsx`; styles `.source` in `career.module.css` |
+| `StatusBadge` | Kvitto list status only: `building` | `status-badge.tsx:19–32`. Do **not** use it for Open source |
+| `Tool` | Unchanged Peron block | `career-home.tsx:214–232` |
+| Home project row | Third row, `data-home-project="kvitto"` | `career-home.tsx:44–62,358–392` |
+| `ProjectListRow` (proposed) | Shared date-free index row: `slug`, `name`, `status`, `platforms`, `tagline`, `contribution?` | Proposed export next to `Project` in `projects.ts`. No `startedAt`, no `detail`, no `links`, no `featured` |
+| `ProjectCard` | `/projects` text row; props `project: ProjectListRow`; summary stays `contribution ?? tagline` | `project-card.tsx:8–12,35` (type change, proposed). Do **not** drop `tagline` |
+| `kvittoTool` copy module | Name, slug, TR/EN layout copy, limits, **`listRow(locale): ProjectListRow` without `startedAt`** | Proposed `src/lib/kvitto-tool.ts` (mirror `agent-tool.ts`) |
+| Detail page | Static `projects/kvitto/page.tsx` | Proposed, plus `kvitto.module.css` |
+| Icon | 36×36 **homepage** row only (same as Galata Finance and Receipts) | `public/projects/kvitto-icon.webp` from `projects/kvitto/assets/icon.svg`. **Not** on `/projects` / `ProjectCard` (text rows; `img` count stays 0) |
+
+#### Platform evidence
+
+Web: TR (`/tr…`) and EN (`/` unprefixed) screenshots at 360, 390, 728, 1280 px, light and dark; 200% zoom; keyboard walk; `prefers-reduced-motion`; GitHub link `target`/`rel`; `/`, `/projects`, `/projects/kvitto` 200; `/en/projects/kvitto` 308; `/tr` prefix remains; Peron still absent from `/projects`; no article URL.
+
+### 18.6 Screens and states
+
+#### Homepage — Open source (new `source` slot)
+
+- **Place:** Own `<section class="section source" aria-labelledby="source-title">`, **not** inside `aria-labelledby="tool-title"`. DOM: Usage → **source** → Tool → Quality.
+- **Visible:** heading or link text exactly `Open source` (both locales). Optional one-line note (layout sample, ≤ 72 characters) that names Kvitto without a metric, e.g. EN `Kvitto — local Claude Code receipts` / TR `Kvitto — yerel Claude Code fişi`. If the note is omitted, the link’s accessible name must still include Kvitto (`sr-only`).
+- **Control:** single `<a href="https://github.com/aardaipek/kvitto" target="_blank" rel="noopener noreferrer">`. Min 44×44 px. `↗` `aria-hidden`; sr-only `(opens in a new tab)` / `(yeni sekmede açılır)`. Not a button, not `StatusBadge`, not a second Peron crop.
+- **Does not:** nest under Peron’s `h2`; use `live`/`earlyAccess`; show stars, version, or cost.
+
+**CareerFrame** (`career-frame.tsx:6–31`): add slot `source`.
+
+| Width | Place |
+|---|---|
+| ≥1120 | Left: usage → **source** → tool → quality |
+| 700–1119 | Right column rows: newsletter 1, apps 2, usage 3, **source 4**, tool 5, quality 6, photos 7. `grid-template-rows: repeat(6, max-content) 1fr`; `.center { grid-row: 1 / 8 }` |
+| <700 | `phoneOrder` and CSS `order`: … career, usage **7**, **source 8**, tool **9**, quality **10**, photos **11** |
+
+#### Homepage — Projects row
+
+Order: Galata Finance, Receipts, **Kvitto** (Kvitto last: not a live App Store/web app). Three `a[data-home-project]` rows, each with a **decoded square icon** (design 36×36; `e2e/career.spec.ts` allows rendered 32–48 px, `naturalWidth === naturalHeight` ≥ 32). Same `Link` + icon + name + blurb + `→`. Href: `localizePath(locale, kvittoTool.path)` → English **`/projects/kvitto`**, Turkish **`/tr/projects/kvitto`**. Never `href="/en/projects/kvitto"`. **Do not** look Kvitto up in `getProjects(locale)`: that list stays the two launch records, so `projects.find` on slug would **drop** the third row (`career-home.tsx:302–305`). Name comes from `kvitto-tool.ts`; blurb stays on `homeProjects`. Blurb budget ≤ 90 characters, no dollar figures (layout sample):
+
+| | EN | TR |
+|---|---|---|
+| Blurb | Local receipt for each Claude Code session | Her Claude Code oturumu için yerel fiş |
+
+No right-rail Kvitto card. `kvitto open` is localhost; it is not `AppLaunchCard`.
+
+#### `/projects` index
+
+**Icons:** none. This index stays a text list (`ProjectCard` has no `<img>`; `e2e/career.spec.ts` projects-plain `container.locator('img')` count **0**). Product marks live only on the homepage rows. Do not add Kvitto (or Galata/Receipts) icons here.
+
+Do **not** put Kvitto in `sources: ProjectSource[]` or in `publicProjectSlugs`. Those stay `['galata-finance', 'receipts']` so launch pages keep a required `startedAt` (`projects.ts:49–55`) and `[slug]` still emits only those two.
+
+**Shared row type (`ProjectListRow`, proposed in `projects.ts`):** the fields `ProjectCard` actually reads (`project-card.tsx:19, 28, 32, 35`):
+
+| Field | Required | Why |
+|---|---|---|
+| `slug` | yes | key, view-transition name, href helper |
+| `name` | yes | title |
+| `status` | yes | `StatusBadge`; grouping |
+| `platforms` | yes | joined with ` · `; empty array hides the span |
+| `tagline` | yes | **fallback summary** (`contribution ?? tagline`). Omitting it does not type-check against the card |
+| `contribution` | no | preferred summary when present |
+
+No `startedAt`. No launch `detail` object. Localized `Project` from `getProjects` is a structural subtype (extra fields unused by the card). Kvitto is **only** this row, not a `Project`.
+
+**Kvitto `listRow(locale)`** from `kvitto-tool.ts`: `slug: 'kvitto'`, `name: 'Kvitto'`, `status: 'building'`, `platforms: []`, localized `contribution` (index summary, same budget as the homepage blurb), **`tagline` equal to that same localized sentence** so the fallback is never empty. No `startedAt`, no `detail`.
+
+**Index (`projects/page.tsx`):**
+
+```
+const rows: ProjectListRow[] = [...getProjects(locale), kvittoListRow(locale)]
+const groups: { title: string; items: ProjectListRow[] }[] = [
+  { title: t.shipped, items: rows.filter((p) => p.status === 'live') },
+  { title: t.status.earlyAccess, items: rows.filter((p) => p.status === 'earlyAccess') },
+  { title: t.inTheWorks, items: rows.filter((p) => p.status === 'soon' || p.status === 'building') },
+  { title: t.status.paused, items: rows.filter((p) => p.status === 'paused') },
+]
+```
+
+`status: 'building'` lands Kvitto in **In the works** / **Yolda**, not **Shipped**. Do **not** type `items` as `Project[]` (Kvitto has no `startedAt`). The index never calls `formatMonth`. Peron still absent (`e2e/agent-tool.spec.ts` “two products” → “Peron absent; Kvitto present”).
+
+**Href (do not use `project.detail`):** `ProjectCard` already takes `href?: string` (`project-card.tsx:10, 39–45`). The index supplies it. Today the page gates on `project.detail` (`page.tsx:49–53`); that object is the **launch** template (`projects.ts:64–70`). Kvitto must not grow one, or `[slug]` and the solo-launch page would apply. Helper (proposed, same file or `projects.ts`):
+
+```
+function projectIndexHref(locale, row: ProjectListRow): string | undefined {
+  if (row.slug === 'kvitto') return localizePath(locale, '/projects/kvitto')
+  if (detailSlugs.includes(row.slug)) return localizePath(locale, `/projects/${row.slug}`)
+  return undefined
+}
+```
+
+Kvitto’s whole row therefore links to the localized static page (`localizePath`: EN `/projects/kvitto`, TR `/tr/projects/kvitto`). Galata Finance and Receipts keep linking because they remain in `detailSlugs`. Rows without a public page stay unlinked (`href` undefined → `div`).
+
+`detailSlugs` stays `galata-finance` and `receipts` only so `[slug]` does not emit Kvitto. Sitemap and OG add `/projects/kvitto` the same way as Peron (`agentTool.path` / explicit `['projects', 'kvitto']`), not via `detailSlugs`.
+
+**Other consumers (leave consistent; do not widen them to Kvitto):**
+
+| Consumer | Uses | This job |
+|---|---|---|
+| `project-card.tsx` | `ProjectListRow` + optional `href` | type change; keep `contribution ?? tagline` |
+| `projects/page.tsx` | groups + href helper | as above |
+| `career-home.tsx` | `homeProjects` + `getProjects` for **names** of launch rows | third hardcoded row; Kvitto name/href from `kvitto-tool`, not `projects.find` |
+| `page.tsx` (home) | `projects={getProjects(locale)}` | unchanged argument; still two launch `Project`s |
+| `home-projects.tsx` | full `Project[]` (`featured`, `tagline`, `links`, `detail`) | **no change**; unused by current home; do not pass Kvitto |
+| `projects/[slug]/page.tsx` | `getProject`, `startedAt`, `formatMonth`, `project.detail` | **no change**; Kvitto is the static folder |
+| `status-badge.tsx` | `ProjectStatus` including `building` | no change |
+| `getProject` / `social-card-title.ts` | launch slugs | Kvitto title by **explicit slug**, not `getProject` |
+
+#### Detail `/projects/kvitto` (mirror §16.3, adapted)
+
+- Static folder `src/app/[locale]/projects/kvitto/page.tsx` (wins over `[slug]`). Do not use the product template (launch, solo-launch, App Store). Do not use `cases/[slug]`.
+- Interior `template="tool"` (same shell as Peron) or a dedicated `template="kvitto"` if `tool` CSS assumes Peron screens — prefer **reuse `template="tool"`** and page-local CSS.
+- Back: `← Projects` / `← Projeler` to `localizePath(locale, '/projects')` (Kvitto is in that index; Peron returns home `#tool-title` because it is not).
+- Header: `PageTitle` **Kvitto**. **No Beta badge.** Open source is the homepage rail control; repeating it here as a sibling text link to GitHub is enough.
+- No download, price, waitlist, “coming soon”, user quotes, unpublished article.
+
+| Order | Block | Question | Visual | Copy budget per locale |
+|---|---|---|---|---|
+| 0 | Title + purpose | What is it, who is it for? | none | ≤2 sentences, 220 characters. Local Claude Code receipt; Swedish *kvitto* = receipt may appear once |
+| 1 | What it does | What can I run today? | Example CLI `<pre>` (see 18.6 visuals) | 45 words + caption “Example output, made-up data” / “Örnek çıktı, uydurma veri” |
+| 2 | What it does not claim | What are the numbers? | none | 45 words. EN: The total can be Claude Code’s own estimate, that estimate plus later usage, or the sum from the log. Log totals use standard API prices. Actual charges may differ; a subscription may cover this usage. Unreadable costs say `Could not read`, not zero. TR: Toplam Claude Code’un kendi tahmini, o tahmin artı sonraki kullanım, veya log toplamı olabilir. Log toplamları standart API fiyatlarını kullanır. Gerçek ücret farklı olabilir; abonelik bu kullanımı karşılayabilir. Okunamayan maliyet sıfır değil, `Could not read` yazar. |
+| 3 | Privacy | What is read/written? | none | 45 words. Titles may quote the first message; no internet telemetry from the tool; install pulls npm/Docker Hub |
+| 4 | Sources and limits | What is missing? | none | 1 source sentence + **6 bullets**, ≤15 words each (from README, not invented) |
+| 5 | Source | Where is the code? | none | GitHub link only. No article |
+
+**Mandatory limit bullets (layout samples; both locales required):**
+
+| # | EN (≤15 words) | TR (≤15 words) |
+|---|---|---|
+| 1 | Claude Code sessions only — not Codex or Antigravity. | Yalnız Claude Code oturumları — Codex veya Antigravity değil. |
+| 2 | Not an npm package or a prebuilt Docker image. | npm paketi veya hazır Docker imajı değil. |
+| 3 | Automatic save and `open` are not supported on Windows. | Windows’ta otomatik kayıt ve `open` yok. |
+| 4 | Tried on macOS only; the page only in Chrome. | Yalnız macOS’ta denendi; sayfa yalnız Chrome’da. |
+| 5 | Unsaved receipts still print via show/share until the log is deleted. | Kaydedilmemiş fişler show/share ile basılır; kayıttan önce log silinirse yok. |
+| 6 | MIT licence; clone and build from GitHub. | MIT lisanslı; GitHub’dan klonlayıp derleyin. |
+
+Bullet 5 mirrors README Commands + Known limits: if Docker is not running, `show` and `share` still print the receipt from the log and say it was not saved; Claude Code deletes logs (30 days by default); a session **deleted before it was saved** has no receipt. Do not write “unsaved sessions have no receipt.”
+
+**Visuals (CLI, not the unviewed web UI)**
+
+- One example receipt in a `<pre>` / `<code>` using the **structure** of README `kvitto show` (three share lines, model line, working time, a line that names **which** total was used: Claude Code’s own estimate, that estimate plus later usage, or the sum from the log). Replace README dollars/tokens with clearly fake placeholders (`$0.00`, `0 tokens`) **or** keep the README figures **only** if the caption states they are the README’s made-up example — never as Arda’s usage.
+- Frame: `1px solid var(--line)`, radius 8 px, `--surface-subtle` fill, 14 px tabular/monospace, no device bezel. Light/dark follow `--ink` / `--paper`.
+- Optional later: real screenshots. Until a running UI is viewed, **TBD — not viewed**; do not fake the Docker page.
+
+**EN page:** tool CLI is English; no Turkish-UI note (unlike Peron §16.5).
+
+**Layout widths:** same grid as §16.3 (336 | 760 at ≥1120; single column below). Section 1: text left, `<pre>` right on wide; stack on 728/390. Sections 2–5: 65ch.
+
+### 18.7 Worst-case UI
+
+Result: `handled in design` = paper walkthrough only (RULES §2.2).
+
+| # | Bad data | Concrete input | Expected behaviour | Result |
+|---|---|---|---|---|
+| K1 | Empty lists | `homeProjects` or the `/projects` concatenation omits the Kvitto list row, or homepage still uses `projects.find` only | Fail acceptance; Kvitto must be present without living in `getProjects`; home row must not depend on that find | handled in design |
+| K2 | Peron leak | `/projects` and homepage Projects | “Peron” string count 0 in those lists; Peron block still under source | handled in design |
+| K3 | Generic product template / invented date | Visit `/projects/kvitto`; inspect `sources[]` | No “Solo, agentic — launch”, no App Store; Kvitto **absent** from `ProjectSource` / no `startedAt`; Galata Finance and Receipts still require `startedAt` | handled in design |
+| K4 | Long / unbreakable | 300-character TR blurb; GitHub URL | `overflow-wrap: anywhere`; 219 px badge wraps; no horizontal page scroll | handled in design |
+| K5 | RTL / emoji | Title `كيفيتو 🧾` in a future edit | Isolate with `bdi`; example `<pre>` stays LTR `dir="ltr"` | handled in design |
+| K6 | HTML in copy | `<img onerror=alert(1)>` in a blurb | Plain text; no markup from CMS (static copy) | handled in design |
+| K7 | Missing icon | `kvitto-icon.webp` 404 | Name + blurb + link remain; empty `alt=""` on icon | handled in design |
+| K8 | Stale / live metric | Someone pastes `$0.76` as KPI | Only allowed inside the captioned example; AI usage rail unchanged | handled in design |
+| K9 | Article / 404 | Link to unpublished token-economy post; `/projects/kvitto` missing from sitemap | No article href in DOM; sitemap and `/og/projects/kvitto` exist in both locales | handled in design |
+| K10 | False live app | Right-rail third `AppLaunchCard` to `127.0.0.1:47811` | Forbidden; localhost is not a public app | handled in design |
+| K11 | 728 row collision | Tablet packing after new slot | Source sits above Peron; photos still row 7; centre spans 1–8 | handled in design |
+| K12 | Keyboard / reduced motion | Tab through rail; `prefers-reduced-motion` | Source then Peron; 44 px targets; no extra animation | handled in design |
+| K13 | Locale badge | `/` vs `/tr` (not `/en` as a 200 page) | Visible label `Open source` on both canonical homes | handled in design |
+| K14 | List type / href | Proposed row omits `tagline`; groups typed `Project[]`; href gated on `project.detail` | Shared `ProjectListRow` includes `tagline`; groups are `ProjectListRow[]`; Kvitto href is `localizePath(locale, '/projects/kvitto')` (or `detailSlugs` for launch rows); card keeps `contribution ?? tagline`; no Kvitto `detail` object | handled in design |
+| K15 | Prefixed English URL | Request `/en`, `/en/projects`, `/en/projects/kvitto`; copy or tests treat them as 200 | Middleware **308** to `/`, `/projects`, `/projects/kvitto`; those three return **200**; `/tr` paths stay prefixed **200**; no public `href` uses `/en/` | handled in design |
+| K16 | Icon surface mix-up | Kvitto icon on `/projects`; home still two icons; broken third `img` | Home: three decoded square icons; `/projects`: `img` count 0; K7 still applies if the home icon 404s | handled in design |
+
+Paper: 16 handled · 0 open · 0 N/A.
+
+### 18.8 Developer handoff
+
+**Files to add**
+- `src/lib/kvitto-tool.ts` — `name: 'Kvitto'`, `slug: 'kvitto'`, `path: '/projects/kvitto'`, `repo: 'https://github.com/aardaipek/kvitto'`, `sourceLabel: 'Open source'` (both locales), TR/EN copy fields, and **`listRow(locale): ProjectListRow`** `{ status: 'building', platforms: [], tagline, contribution }` with `tagline` equal to the localized `contribution` — **no `startedAt`**, **no `detail`**.
+- `src/app/[locale]/projects/kvitto/page.tsx` + `kvitto.module.css`.
+- `public/projects/kvitto-icon.webp` (from kvitto `assets/icon.svg`, 36×36 @2x).
+
+**Files to change**
+- `src/lib/projects.ts`: **do not** add a `kvitto` `ProjectSource`. Leave `startedAt: string` required. Leave `publicProjectSlugs` and `detailSlugs` as `galata-finance` and `receipts` only. `getProjects` / `getProject` stay those two launch records. **Export** `ProjectListRow` (`slug`, `name`, `status`, `platforms`, `tagline`, `contribution?`). Optional `projectIndexHref(locale, row)` as specified in §18.6.
+- `src/app/[locale]/projects/page.tsx`: `rows: ProjectListRow[] = [...getProjects(locale), kvittoListRow(locale)]`; type **groups** `{ title: string; items: ProjectListRow[] }`; pass each row to `ProjectCard`; set `href={projectIndexHref(locale, project)}` — **not** `project.detail`.
+- `src/components/project-card.tsx`: `project: ProjectListRow`; keep `{project.contribution ?? project.tagline}`; `Project` remains a structural subtype.
+- `src/components/career-home.tsx`: `homeProjects` third item; `Source` section; pass `source` into `CareerFrame`. Kvitto **name and href from `kvitto-tool`**, not `projects.find` (that array will not contain `kvitto`).
+- `src/app/[locale]/home-projects.tsx`: **no change** (still `Project[]`; Kvitto is not passed).
+- `src/components/career-frame.tsx`: slot + `phoneOrder`.
+- `src/app/[locale]/career.module.css`: `.source`, 728 six `max-content` rows, phone `order` 8–11.
+- `src/app/sitemap.ts`, `src/app/[locale]/og/[[...path]]/route.ts`: add `kvittoTool.path` (`/projects/kvitto`) like Peron, **not** via `detailSlugs`. Sitemap URLs use `localizePath` (EN unprefixed `https://ardaipek.net/projects/kvitto`, TR `/tr/projects/kvitto`).
+- `src/lib/social-card-title.ts`: title **Kvitto** by **explicit slug** (do not route Kvitto through `getProject`).
+- `e2e/career.spec.ts`: **required gate.** Home loop (`pages` already `/` and `/tr`): `a[data-home-project]` **count 3** (today line 162 is 2); third row `data-home-project="kvitto"` href `${view.projectsPrefix}kvitto` (`/projects/kvitto` / `/tr/projects/kvitto`); `iconChecks` **length 3** (today line 182 is 2) with the existing complete/square/32–48 checks. `projects-plain` count 2 → 3 and include Kvitto; still `img` count 0. Homepage navigate test: add Kvitto. Assert `/`, `/projects`, `/projects/kvitto` 200 and `/en/projects/kvitto` 308.
+- `e2e/interior.spec.ts`, `e2e/agent-tool.spec.ts`, `e2e/case-studies.spec.ts`: Kvitto 200 on **canonical** paths; Peron still not on `/projects`; homepage `Open source` above `#tool-title`.
+
+**Do not**
+- Commit/push (this design task); edit CV; deploy; add article URL; put Kvitto on right-rail apps; show localhost; invent token/cost charts; invent `startedAt` / first-commit month; add Kvitto to `ProjectSource`; make `startedAt` optional on launch records; copy Peron `Beta`; use `StatusBadge` `live`; translate the badge away from `Open source`; add icons to `ProjectCard` / `/projects`; treat `/en/...` as a 200 page or put it in `href`.
+
+**Acceptance criteria**
+
+| ID | PASS when |
+|---|---|
+| A1 | Canonical English **`/`**, **`/projects`**, **`/projects/kvitto`** each return **200**. **`/en/projects/kvitto`** (and `/en`, `/en/projects`) **308** to the unprefixed twin. **`/tr`**, **`/tr/projects`**, **`/tr/projects/kvitto` remain** prefixed **200**. On `/` and `/tr` (not `/en` as a 200 page): visible `Open source` immediately above Peron; GitHub `noopener noreferrer` |
+| A2 | Homepage Projects shows Galata Finance, Receipts, Kvitto (**three** `a[data-home-project]` rows) and **three** valid square icons (same decode/size rules as `e2e/career.spec.ts` lines 162 and 182, updated 2→3). Kvitto href is localized: `/` → `/projects/kvitto`, `/tr` → `/tr/projects/kvitto`. `/projects` index stays text-only (`img` 0) |
+| A3 | `/projects` and `/tr/projects` (not `/en/projects` as 200) list Kvitto as a date-free `ProjectListRow` from `kvitto-tool.ts` (not `ProjectSource`, not `Project.detail`); row has `tagline` so `contribution ?? tagline` still works; groups typed `ProjectListRow[]`; whole Kvitto row href is `localizePath` (`/projects/kvitto` / `/tr/projects/kvitto`), not `project.detail`; Peron still absent; Kvitto grouped as in development / building |
+| A4 | `/projects/kvitto` **200**, `/en/projects/kvitto` **308**, `/tr/projects/kvitto` **200**; sitemap + OG on those canonical URLs; six README limits (unsaved = show/share until log deleted unsaved); estimate copy names Claude Code’s own **or** log/API total; GitHub; no article; no launch/App Store/solo-launch template; Galata Finance and Receipts still require `startedAt` |
+| A5 | No live or README-unlabelled dollar/token KPI; AI usage numbers unchanged; no `127.0.0.1` launch card |
+| A6 | 360, 390, 728, 1280, light/dark, 200% zoom, keyboard, reduced motion: no horizontal page scroll; K11 packing holds |
+| A7 | `scripts/verify.sh` exit 0 on the implementation version |
+
+**Test data:** README known-limits list; GitHub URL; made-up CLI example explicitly captioned; missing icon (K7).
+
+### 18.9 Evidence
+
+- **Document:** sources in §18.3; K1–K16 on paper (16 handled). Skills used: `design-handoff`. Skill `frontend-design` was listed in the designer contract but **not available** in this environment (path missing); `design-system` skill file was missing at the expected path — layout follows existing site files instead.
+- **Implementation (later):** raw `scripts/verify.sh`; screenshot set in §18.5.
+- **Not covered by this document:** live usability, real hiring-reader behaviour, contrast measurement on a painted screen, running Kvitto UI.
+
+### 18.10 Review criteria
+
+| Reviewer | Scope | PASS | Required evidence |
+|---|---|---|---|
+| `reviewer` | This section vs implementation | A1–A7 and K1–K16 do not contradict code; Peron list rule updated only as written | `file:line` findings, verify output, screenshots |
+| `icerik-reviewer` | TR/EN visible strings, example caption, limits | No unpublished article; no invented metrics; badge remains `Open source`; claims match README | Copy list mapped to README headings |
+
+Designer does not mark PASS.
+
+### 18.11 Open questions and lesson candidate
+
+- **Open:** First public commit month if a future template wants `since` — TBD, do not invent, do not add Kvitto to `ProjectSource` to fill it. Running web UI screenshots — TBD until viewed.
+- **Project-specific lesson:** A public MIT CLI belongs on the project indexes; a personal Mac app (Peron) does not. The Open source control is the difference, not a Beta badge.
+- **Hypothesis candidate (PM):** Putting source above Peron teaches the reader that “tools on this site” split into cloneable vs personal before they open either page.

@@ -466,6 +466,34 @@
   color: var(--note);
 }
 
+.career h2.sourceHead {
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  margin: 0 0 9px;
+  color: var(--ink);
+}
+
+.sourceLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+  transition: color 120ms ease-out;
+}
+
+.sourceLink:hover,
+.sourceLink:focus-visible {
+  color: var(--accent);
+  text-decoration-thickness: 2px;
+}
+
 .toolHead {
   display: flex;
   flex-wrap: wrap;
@@ -743,6 +771,17 @@
   line-height: 1.35;
 }
 
+.sourceMark {
+  display: inline-block;
+  margin-left: 8px;
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  vertical-align: middle;
+}
+
 .entrySummary {
   display: block;
   margin-top: 4px;
@@ -926,18 +965,19 @@
 @media (max-width: 1119px) {
   .grid {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    grid-template-rows: repeat(5, max-content) 1fr;
+    grid-template-rows: repeat(6, max-content) 1fr;
     column-gap: 24px;
   }
 
-  .center { grid-column: 1; grid-row: 1 / 7; }
+  .center { grid-column: 1; grid-row: 1 / 8; }
   .left, .right { display: contents; }
   .newsletter { grid-column: 2; grid-row: 1; }
   .apps { grid-column: 2; grid-row: 2; }
   .usage { grid-column: 2; grid-row: 3; }
-  .tool { grid-column: 2; grid-row: 4; }
-  .quality { grid-column: 2; grid-row: 5; }
-  .photos { grid-column: 2; grid-row: 6; }
+  .source { grid-column: 2; grid-row: 4; }
+  .tool { grid-column: 2; grid-row: 5; }
+  .quality { grid-column: 2; grid-row: 6; }
+  .photos { grid-column: 2; grid-row: 7; }
 
   .cvgrid {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
@@ -966,9 +1006,10 @@
   .apps { order: 5; }
   .shortCareer { order: 6; }
   .usage { order: 7; }
-  .tool { order: 8; }
-  .quality { order: 9; }
-  .photos { order: 10; }
+  .source { order: 8; }
+  .tool { order: 9; }
+  .quality { order: 10; }
+  .photos { order: 11; }
   .launch { aspect-ratio: 16 / 7; min-height: 92px; }
 
   .profile {

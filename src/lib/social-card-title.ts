@@ -1,6 +1,7 @@
 import type { Locale } from '../i18n/config'
 import { getDictionary } from '../i18n/dictionaries'
 import { agentTool } from './agent-tool'
+import { kvittoTool } from './kvitto-tool'
 import { getCase } from './cases'
 import { person } from './career'
 import { photos } from './photos'
@@ -40,6 +41,7 @@ export function staticCardTitle(locale: Locale, segments: readonly string[]): st
     }
   }
   if (segments.length === 2 && third === undefined) {
+    if (first === 'projects' && second === kvittoTool.slug) return kvittoTool.name
     if (first === 'projects' && second === agentTool.slug) return agentTool.name
     if (first === 'projects') return getProject(locale, second)?.name ?? null
     if (first === 'cases') return getCase(locale, second)?.title ?? null

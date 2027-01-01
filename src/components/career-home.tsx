@@ -4,6 +4,7 @@ import type { Locale } from '@/i18n/config'
 import { localizePath } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { agentTool } from '@/lib/agent-tool'
+import { kvittoTool } from '@/lib/kvitto-tool'
 import type { AgentStats } from '@/lib/agent-metrics'
 import type { ActiveAgentsSample } from '@/lib/agent-activity'
 import { formatCount } from '@/lib/format-count'
@@ -37,12 +38,13 @@ import { TokenBreakdown } from './token-breakdown'
 import styles from '@/app/[locale]/career.module.css'
 import galataShot from '../../public/projects/galata-finance-dashboard.webp'
 import galataIcon from '../../public/projects/galata-finance-icon.webp'
+import kvittoIcon from '../../public/projects/kvitto-icon.webp'
 import receiptsEn from '../../public/projects/receipts-en.webp'
 import receiptsIcon from '../../public/projects/receipts-icon.webp'
 import receiptsTr from '../../public/projects/receipts-tr.webp'
 
 const homeProjects: {
-  slug: 'galata-finance' | 'receipts'
+  slug: 'galata-finance' | 'receipts' | 'kvitto'
   blurb: { tr: string; en: string }
   icon: StaticImageData
 }[] = [
@@ -58,6 +60,14 @@ const homeProjects: {
     slug: 'receipts',
     blurb: { tr: 'WhatsApp sohbetini paylaşılabilir bir fişe çevirir', en: 'Turns a WhatsApp chat into a receipt you can share' },
     icon: receiptsIcon,
+  },
+  {
+    slug: 'kvitto',
+    blurb: {
+      tr: 'Her Claude Code oturumu için yerel fiş',
+      en: 'Local receipt for each Claude Code session',
+    },
+    icon: kvittoIcon,
   },
 ]
 
@@ -211,6 +221,27 @@ function Usage({
   )
 }
 
+function Source({ locale }: { locale: Locale }) {
+  const copy = kvittoTool.copy[locale]
+  return (
+    <section className={`${styles.section} ${styles.source}`} aria-labelledby="source-title">
+      <h2 id="source-title" className={styles.sourceHead}>
+        <a
+          className={styles.sourceLink}
+          href={kvittoTool.repo}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {kvittoTool.sourceLabel}
+          <span aria-hidden="true">↗</span>
+          <span className={styles.srOnly}>{copy.newTab}</span>
+        </a>
+      </h2>
+      <p className={styles.note}>{copy.homeNote}</p>
+    </section>
+  )
+}
+
 function Tool({ locale }: { locale: Locale }) {
   const copy = agentTool.copy[locale]
   return (
@@ -300,8 +331,11 @@ export function HomeCareer({
   const photo = photos[0]
   const receiptImage = locale === 'tr' ? receiptsTr : receiptsEn
   const items = homeProjects.flatMap((item) => {
+    if (item.slug === 'kvitto') {
+      return [{ ...item, name: kvittoTool.name, href: localizePath(locale, kvittoTool.path) }]
+    }
     const project = projects.find((entry) => entry.slug === item.slug)
-    return project ? [{ ...item, name: project.name }] : []
+    return project ? [{ ...item, name: project.name, href: localizePath(locale, `/projects/${item.slug}`) }] : []
   })
 
   return (
@@ -366,7 +400,7 @@ export function HomeCareer({
                     key={item.slug}
                     className={styles.projectRow}
                     data-home-project={item.slug}
-                    href={localizePath(locale, `/projects/${item.slug}`)}
+                    href={item.href}
                   >
                     <Image
                       className={styles.projectIcon}
@@ -377,7 +411,12 @@ export function HomeCareer({
                       sizes="36px"
                     />
                     <span className={styles.info}>
-                      <strong className={styles.entryTitle}>{item.name}</strong>
+                      <strong className={styles.entryTitle}>
+                        {item.name}
+                        {item.slug === 'kvitto' ? (
+                          <span className={styles.sourceMark}>{kvittoTool.sourceLabel}</span>
+                        ) : null}
+                      </strong>
                       <small className={`${styles.note} ${styles.entrySummary}`}>{tx(locale, item.blurb)}</small>
                     </span>
                     <span className={styles.projectArrow} aria-hidden="true">
@@ -401,6 +440,7 @@ export function HomeCareer({
             </section>
           ),
           usage: <Usage locale={locale} stats={stats} activeAgents={activeAgents} retryHref={retry} />,
+          source: <Source locale={locale} />,
           tool: <Tool locale={locale} />,
           quality: <Quality locale={locale} />,
           newsletter: (

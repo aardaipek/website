@@ -8,6 +8,7 @@ const templates = [
   { path: '/investing', name: 'investing', heading: /Investing|Yatırım/ },
   { path: '/projects', name: 'projects', heading: /Projects|Projeler/ },
   { path: '/projects/receipts', name: 'project-receipts', heading: 'Receipts' },
+  { path: '/projects/kvitto', name: 'project-kvitto', heading: 'Kvitto' },
   { path: '/resources', name: 'resources', heading: /Resources|Kaynaklar/ },
   { path: '/bookshelf', name: 'bookshelf', heading: /Bookshelf|Kitaplık/ },
   { path: '/photos', name: 'photos', heading: /Photos|Fotoğraflar/ },

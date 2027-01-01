@@ -9,6 +9,7 @@ export type CareerSlots = {
   projects: ReactNode
   career: ReactNode
   usage: ReactNode
+  source: ReactNode
   tool: ReactNode
   quality: ReactNode
   newsletter: ReactNode
@@ -25,6 +26,7 @@ const phoneOrder: (keyof CareerSlots)[] = [
   'apps',
   'career',
   'usage',
+  'source',
   'tool',
   'quality',
   'photos',
@@ -61,6 +63,7 @@ export function CareerFrame({ slots }: { slots: CareerSlots }) {
       </div>
       <div className={styles.left}>
         {slots.usage}
+        {slots.source}
         {slots.tool}
         {slots.quality}
       </div>

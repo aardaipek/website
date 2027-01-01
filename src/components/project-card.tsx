@@ -1,12 +1,13 @@
-import type { Project } from '@/lib/projects'
+import type { ProjectListRow } from '@/lib/projects'
 import type { Dictionary } from '@/i18n/dictionaries'
+import { kvittoTool } from '@/lib/kvitto-tool'
 import { StatusBadge } from './status-badge'
 import { TransitionLink } from './transition-link'
 import { ViewTransition, projectTitleName } from './view-transition'
 import styles from '@/app/[locale]/interior.module.css'
 
 type Props = {
-  project: Project
+  project: ProjectListRow
   href?: string
   labels: Dictionary['projects']['status']
 }
@@ -27,6 +28,9 @@ export function ProjectCard({ project, href, labels }: Props) {
         >
           <h3 className={styles.rowTitle}>{project.name}</h3>
         </ViewTransition>
+        {project.slug === kvittoTool.slug ? (
+          <span className={styles.sourceMark}>{kvittoTool.sourceLabel}</span>
+        ) : null}
         <span className={styles.projectRowMeta}>
           {platforms ? <span className={styles.projectPlatforms}>{platforms}</span> : null}
           <StatusBadge status={project.status} label={labels[project.status]} />

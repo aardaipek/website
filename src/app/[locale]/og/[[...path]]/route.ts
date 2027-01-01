@@ -18,6 +18,7 @@ export async function generateStaticParams() {
     ['cv'],
     ['projects'],
     ['projects', 'peron'],
+    ['projects', 'kvitto'],
     ...detailSlugs.map((slug) => ['projects', slug]),
     ...caseSlugs.map((slug) => ['cases', slug]),
     ['writing'],

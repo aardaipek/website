@@ -44,18 +44,25 @@ for (const { prefix, locale, back } of locales) {
       await expect(block.getByRole('link', { name: copy.homeLink, exact: true })).toHaveAttribute('href', url)
       await expect(block.locator('img:visible')).toHaveCount(1)
       const usage = await page.locator('section[aria-labelledby="usage-title"]').boundingBox()
+      const source = await page.locator('section[aria-labelledby="source-title"]').boundingBox()
       const tool = await block.boundingBox()
       const quality = await page.locator('section[aria-labelledby="quality-title"]').boundingBox()
-      expect(usage!.y + usage!.height).toBeLessThanOrEqual(tool!.y + 1)
+      const sourceBlock = page.locator('section[aria-labelledby="source-title"]')
+      await expect(sourceBlock.getByRole('link', { name: /Open source/ })).toBeVisible()
+      expect(usage!.y + usage!.height).toBeLessThanOrEqual(source!.y + 1)
+      expect(source!.y + source!.height).toBeLessThanOrEqual(tool!.y + 1)
       expect(tool!.y + tool!.height).toBeLessThanOrEqual(quality!.y + 1)
     })
   }
 }
 
-test('the sitemap lists the tool page in both languages and the project index still has two products', async ({ page, request }) => {
+test('the sitemap lists the tool page in both languages; Peron absent; Kvitto present', async ({ page, request }) => {
   const xml = await (await request.get('/sitemap.xml')).text()
   expect(xml).toContain(`<loc>https://ardaipek.net${agentTool.path}</loc>`)
   expect(xml).toContain(`<loc>https://ardaipek.net/tr${agentTool.path}</loc>`)
+  expect(xml).toContain('<loc>https://ardaipek.net/projects/kvitto</loc>')
+  expect(xml).toContain('<loc>https://ardaipek.net/tr/projects/kvitto</loc>')
   await page.goto('/projects')
   await expect(page.locator('main').getByText(agentTool.name)).toHaveCount(0)
+  await expect(page.locator('main').getByRole('heading', { name: 'Kvitto', exact: true })).toBeVisible()
 })

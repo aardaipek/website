@@ -22,6 +22,7 @@ const staticPaths = [
   ['cv'],
   ['projects'],
   ['projects', 'peron'],
+  ['projects', 'kvitto'],
   ...detailSlugs.map((slug) => ['projects', slug]),
   ...caseSlugs.map((slug) => ['cases', slug]),
   ['writing'],
@@ -70,6 +71,8 @@ test('card titles follow the page title of each language', () => {
   assert.equal(titles.staticCardTitle('en', ['writing']), 'Writing')
   assert.equal(titles.staticCardTitle('tr', ['writing']), 'Yazılar')
   assert.equal(titles.staticCardTitle('en', ['projects', 'peron']), 'Peron')
+  assert.equal(titles.staticCardTitle('en', ['projects', 'kvitto']), 'Kvitto')
+  assert.equal(titles.staticCardTitle('tr', ['projects', 'kvitto']), 'Kvitto')
 })
 
 test('card text is shortened only past 100 characters, at a word boundary', () => {

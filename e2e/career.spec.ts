@@ -147,7 +147,7 @@ for (const view of pages) {
       }
       await checkQuality()
 
-      // A4: Middle column order Writing -> Investing notes -> Projects (cardless 2 rows with real small icons)
+      // A4: Middle column order Writing -> Investing notes -> Projects (cardless 3 rows with real small icons)
       const writingBox = await page.locator('section[aria-labelledby="writing-title"]').boundingBox()
       const investingBox = await page.locator('section[aria-labelledby="investing-title"]').boundingBox()
       const projectsSection = page.locator('section[aria-labelledby="projects-title"]')
@@ -159,11 +159,15 @@ for (const view of pages) {
       expect(investingBox!.y).toBeLessThan(projectsBox!.y)
 
       const projectRows = projectsSection.locator('a[data-home-project]')
-      await expect(projectRows).toHaveCount(2)
+      await expect(projectRows).toHaveCount(3)
       await expect(projectRows.nth(0)).toHaveAttribute('href', `${view.projectsPrefix}galata-finance`)
       await expect(projectRows.nth(0)).toContainText('Galata Finance')
       await expect(projectRows.nth(1)).toHaveAttribute('href', `${view.projectsPrefix}receipts`)
       await expect(projectRows.nth(1)).toContainText('Receipts')
+      await expect(projectRows.nth(2)).toHaveAttribute('data-home-project', 'kvitto')
+      await expect(projectRows.nth(2)).toHaveAttribute('href', `${view.projectsPrefix}kvitto`)
+      await expect(projectRows.nth(2)).toContainText('Kvitto')
+      await expect(projectRows.nth(2)).toContainText('Open source')
 
       await settleImages(page)
       const iconChecks = await projectRows.locator('img').evaluateAll((nodes) =>
@@ -179,7 +183,7 @@ for (const view of pages) {
           }
         }),
       )
-      expect(iconChecks).toHaveLength(2)
+      expect(iconChecks).toHaveLength(3)
       for (const icon of iconChecks) {
         expect(icon.complete).toBeTruthy()
         expect(icon.naturalWidth).toBeGreaterThanOrEqual(32)
@@ -251,11 +255,11 @@ for (const view of pages) {
 }
 
 for (const locale of [
-  { prefix: '', label: 'en', count: 2 },
-  { prefix: '/tr', label: 'tr', count: 2 },
+  { prefix: '', label: 'en', count: 3 },
+  { prefix: '/tr', label: 'tr', count: 3 },
 ]) {
   for (const size of widths) {
-    test(`projects-plain-${locale.label} ${size.name} has only Galata Finance and Receipts, no cards/photos, keyboard accessible`, async ({
+    test(`projects-plain-${locale.label} ${size.name} has Galata Finance, Receipts and Kvitto, no cards/photos, keyboard accessible`, async ({
       page,
     }) => {
       await open(page, `${locale.prefix}/projects`, size.width)
@@ -265,6 +269,9 @@ for (const locale of [
       await expect(links).toHaveCount(locale.count)
       await expect(links.nth(0)).toContainText('Galata Finance')
       await expect(links.nth(1)).toContainText('Receipts')
+      await expect(links.nth(2)).toContainText('Kvitto')
+      await expect(links.nth(2)).toContainText('Open source')
+      await expect(links.nth(2)).toHaveAttribute('href', `${locale.prefix}/projects/kvitto`)
       await expect(container.getByText(/Shopthread|Place Timer|Shiploud|Mülk/)).toHaveCount(0)
       await links.first().focus()
       await expect(links.first()).toBeFocused()
@@ -331,7 +338,7 @@ for (const view of [
   }
 }
 
-test('homepage project rows navigate to Galata Finance and Receipts detail pages in TR and EN', async ({
+test('homepage project rows navigate to Galata Finance, Receipts and Kvitto detail pages in TR and EN', async ({
   page,
 }) => {
   for (const locale of [
@@ -341,6 +348,7 @@ test('homepage project rows navigate to Galata Finance and Receipts detail pages
     for (const item of [
       { slug: 'galata-finance', heading: 'Galata Finance' },
       { slug: 'receipts', heading: 'Receipts' },
+      { slug: 'kvitto', heading: 'Kvitto' },
     ]) {
       await open(page, locale.home, 1280)
       const row = page.locator(`a[data-home-project="${item.slug}"]`)

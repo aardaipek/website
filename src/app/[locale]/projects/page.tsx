@@ -3,10 +3,11 @@ import { notFound } from 'next/navigation'
 import { ProjectCard } from '@/components/project-card'
 import { IndexGroup, Interior, PageTitle } from '@/components/interior-frame'
 import { DirectionalTransition } from '@/components/view-transition'
-import { isLocale, localizePath } from '@/i18n/config'
+import { isLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { pageMetadata } from '@/i18n/metadata'
-import { getProjects, type Project } from '@/lib/projects'
+import { kvittoTool } from '@/lib/kvitto-tool'
+import { getProjects, projectIndexHref, type ProjectListRow } from '@/lib/projects'
 import styles from '../interior.module.css'
 
 type Props = { params: Promise<{ locale: string }> }
@@ -22,13 +23,13 @@ export default async function ProjectsPage({ params }: Props) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
   const t = getDictionary(locale).projects
-  const projects = getProjects(locale)
+  const rows: ProjectListRow[] = [...getProjects(locale), kvittoTool.listRow(locale)]
 
-  const groups: { title: string; items: Project[] }[] = [
-    { title: t.shipped, items: projects.filter((p) => p.status === 'live') },
-    { title: t.status.earlyAccess, items: projects.filter((p) => p.status === 'earlyAccess') },
-    { title: t.inTheWorks, items: projects.filter((p) => p.status === 'soon' || p.status === 'building') },
-    { title: t.status.paused, items: projects.filter((p) => p.status === 'paused') },
+  const groups: { title: string; items: ProjectListRow[] }[] = [
+    { title: t.shipped, items: rows.filter((p) => p.status === 'live') },
+    { title: t.status.earlyAccess, items: rows.filter((p) => p.status === 'earlyAccess') },
+    { title: t.inTheWorks, items: rows.filter((p) => p.status === 'soon' || p.status === 'building') },
+    { title: t.status.paused, items: rows.filter((p) => p.status === 'paused') },
   ]
 
   return (
@@ -46,11 +47,7 @@ export default async function ProjectsPage({ params }: Props) {
                 key={project.slug}
                 project={project}
                 labels={t.status}
-                href={
-                  project.detail
-                    ? localizePath(locale, `/projects/${project.slug}`)
-                    : undefined
-                }
+                href={projectIndexHref(locale, project)}
               />
             ))}
           </IndexGroup>

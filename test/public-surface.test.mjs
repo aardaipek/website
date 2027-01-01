@@ -5,6 +5,7 @@ import { test } from 'node:test'
 const parse = await import(new URL('../src/lib/public-writing-parse.ts', import.meta.url).href)
 const activity = await import(new URL('../src/lib/agent-activity.ts', import.meta.url).href)
 const projects = await import(new URL('../src/lib/projects.ts', import.meta.url).href)
+const kvitto = await import(new URL('../src/lib/kvitto-tool.ts', import.meta.url).href)
 const { html } = await import(new URL('../scripts/build-cv-pdf.mjs', import.meta.url).href)
 
 const rss = `<?xml version="1.0"?>
@@ -258,10 +259,47 @@ test('public project list is only Galata Finance and Receipts with concise contr
       assert.ok(item.contribution && item.contribution.length > 20)
     }
   }
-  for (const hidden of ['shopthread', 'place-timer', 'shiploud', 'mulk', 'hiroo-studio', 'ardaipek-net']) {
+  for (const hidden of ['shopthread', 'place-timer', 'shiploud', 'mulk', 'hiroo-studio', 'ardaipek-net', 'kvitto']) {
     assert.equal(projects.getProject('tr', hidden), undefined)
   }
   assert.deepEqual(projects.detailSlugs, ['galata-finance', 'receipts'])
+  assert.ok(projects.getProjects('en').every((item) => typeof item.startedAt === 'string' && item.startedAt.length > 0))
+})
+
+test('Kvitto is a date-free list row with localized index href, not a ProjectSource', () => {
+  for (const locale of ['en', 'tr']) {
+    const row = kvitto.kvittoTool.listRow(locale)
+    assert.equal(row.slug, 'kvitto')
+    assert.equal(row.name, 'Kvitto')
+    assert.equal(row.status, 'building')
+    assert.deepEqual(row.platforms, [])
+    assert.equal(row.tagline, row.contribution)
+    assert.equal('startedAt' in row, false)
+    assert.equal('detail' in row, false)
+    assert.equal(projects.projectIndexHref(locale, row), locale === 'tr' ? '/tr/projects/kvitto' : '/projects/kvitto')
+  }
+  assert.equal(kvitto.kvittoTool.sourceLabel, 'Open source')
+  assert.equal(kvitto.kvittoTool.copy.en.githubLabel, 'Open source')
+  assert.equal(kvitto.kvittoTool.copy.tr.githubLabel, 'Open source')
+  assert.equal(kvitto.kvittoTool.repo, 'https://github.com/aardaipek/kvitto')
+  assert.match(kvitto.kvittoTool.example, /Estimated total \(USD\) ≈ \$0\.76 · 400,820 tokens/)
+  assert.match(kvitto.kvittoTool.example, /First message\s+\$0\.49\s+65%/)
+  assert.match(kvitto.kvittoTool.example, /2 later messages\s+\$0\.21\s+27%/)
+  assert.match(kvitto.kvittoTool.example, /Re-reading earlier text\s+\$0\.06\s+8%/)
+  assert.equal(kvitto.kvittoTool.example.includes('$0.00'), false)
+  assert.equal(kvitto.kvittoTool.copy.en.exampleCaption, 'This example from the Kvitto README uses made-up data.')
+  assert.equal(kvitto.kvittoTool.copy.tr.exampleCaption, 'Kvitto README’sindeki bu örnekte tüm veriler kurgusaldır.')
+  assert.match(kvitto.kvittoTool.copy.en.numbers, /“Could not read”/)
+  assert.match(kvitto.kvittoTool.copy.tr.numbers, /Kvitto maliyeti okuyamadığında fişte sıfır yerine “Could not read” gösterir/)
+  assert.equal(
+    kvitto.kvittoTool.copy.en.limits[3],
+    'Kvitto has only been tested on macOS. The browser page has only been tested in Chrome.',
+  )
+  assert.equal(
+    kvitto.kvittoTool.copy.tr.limits[3],
+    'Kvitto yalnızca macOS’ta denendi. Web arayüzü yalnızca Chrome’da test edildi.',
+  )
+  assert.equal(projects.projectIndexHref('en', { slug: 'galata-finance', name: 'Galata Finance', status: 'live', platforms: [], tagline: 't' }), '/projects/galata-finance')
 })
 
 test('CV html is single-column ATS from shared source, EN Istanbul, no REST API claim, no phone or separate projects section', () => {
@@ -302,7 +340,7 @@ test('CV html is single-column ATS from shared source, EN Istanbul, no REST API 
 })
 
 test('real optimized product icons exist as small valid WebP files', () => {
-  for (const name of ['galata-finance-icon.webp', 'receipts-icon.webp']) {
+  for (const name of ['galata-finance-icon.webp', 'receipts-icon.webp', 'kvitto-icon.webp']) {
     const fileUrl = new URL(`../public/projects/${name}`, import.meta.url)
     const buf = fs.readFileSync(fileUrl)
     assert.equal(buf.subarray(0, 4).toString('ascii'), 'RIFF', `${name} must start with RIFF`)
